@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Proposed · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -66,7 +66,8 @@ Measured 2026-11-29 in the browser as an admin (1400 px and 390 px wide, light a
 **Data noticed on the way** (notes, not part of this plan)
 
 - The printing's *Lähde* (`imported_string`) holds HTML in 4,406 printings and the form shows it as text: "&lt;b&gt;Vihreä matka&lt;/b&gt;".
-- 1,306 of the 4,033 works without a book series have *Kirjasarjan järjestys* 0 instead of empty.
+- 1,306 of the 4,033 works without a book series have *Kirjasarjan järjestys* 0 instead of empty (decided: the form clears it, see
+  Decisions).
 
 ## Proposed layout
 
@@ -116,8 +117,9 @@ Measured 2026-11-29 in the browser as an admin (1400 px and 390 px wide, light a
 4. **Repeated rows have column names** (Henkilö, Rooli, Lisätieto; Osoite, Sivusto; Alias) on a wide screen and a label in each field on a
    phone, a named delete button per row ("Poista tekijä Herbert, Frank") and an "+ Lisää tekijä" / "+ Lisää linkki" button under the rows.
    Subject tags are tokens with × and an inline "Lisää asiasana…" field in the same box, instead of the separate block button.
-5. **A small description editor:** bold, italic, link, bullet and numbered list, and *Poista muotoilu* (which also removes pasted colours);
-   it grows with the text instead of a fixed 320 px, and the text is shown in the page's serif so it reads as it will on the page.
+5. **The description editor stays PrimeReact's `Editor`** (decided), with its toolbar (`headerTemplate`) cut to bold, italic, link,
+   bullet and numbered list, and *Poista muotoilu* (which also removes pasted colours); it grows with the text instead of a fixed 320 px,
+   and the text is shown in the page's serif so it reads as it will on the page.
 6. **A footer that stays in view** with *Peruuta* and *Tallenna* (on a new record: *Lisää teos*, *Lisää painos*…), and on a wide screen
    the unsaved changes named ("2 muutosta tallentamatta: Muuta, Asiasanat"). While saving: *Tallennetaan…*, both buttons disabled, so one
    click is one save. A changed field gets a thin blue mark at its left edge.
@@ -126,7 +128,10 @@ Measured 2026-11-29 in the browser as an admin (1400 px and 390 px wide, light a
 8. **A failed save keeps the dialog open** with the reason at the top ("Tallennus epäonnistui: …. Muutoksesi ovat yhä tässä ikkunassa"),
    focus moved there, the form as it was. A successful save closes it and says "Tallennettu" (or "Teos lisätty").
 
-**Also:** the story's *Poista* moves to its admin menu with a confirmation, as works and people have it; the dialog is 760 px wide on a
+**Also:** the printing's *Lähde* is shown as it renders on the page (the stored HTML, read-only) with *Muokkaa lähdettä* to edit the
+text (decided); a work without a book series shows *Järjestys* empty and saves it empty, so the 0 is cleared from the data as works are
+saved (decided; the backend already stores an empty value as none); the story's *Poista* moves to its admin menu with a confirmation, as
+works and people have it; the dialog is 760 px wide on a
 wide screen (today half the window: 700 px at 1400 px, 960 px at 1920 px, full width below 1200 px) and full screen on a phone; the
 look is the identity style (Schibsted Grotesk fields, Literata title, ink and catalogue-blue tokens, both themes).
 
@@ -138,24 +143,28 @@ what it is. The printing form becomes 1,344 px.
 
 Uses from [principles.md](../principles.md): the identity style and its dark theme, errors with a message, phone fit, in-app behaviour.
 
-New rules proposed (added to principles.md when agreed):
+New rules (agreed 2026-11-29, added to principles.md):
 - **Forms:** a visible label above every field, hints under it, required fields marked with * and a legend, the error in the hint's place.
 - **No silent data loss:** a form with unsaved changes asks before it closes; a failed save keeps what was typed.
 - **One click, one action:** a button that sends a request is disabled and says so (*Tallennetaan…*) until the answer comes.
 
 ## Implementation steps
 
-The forms are shared by the current and the new pages and only admins see them. No backend changes.
+The forms are shared by the current and the new pages and only admins see them. **Each step goes out for everyone when it is done, with no
+page switch** (decided). **UI only:** no backend or data changes (decided). The blocks are built on PrimeReact components (the repo rule):
+`Dialog`, `ConfirmDialog`, `InputText`, `InputNumber`, `Dropdown`, `AutoComplete`, `SelectButton` for the choices, `Editor`.
 
 1. **Behaviour fixes, in the current look** (a fix, small): a `useUnsavedChanges` guard for the `<Dialog>`s (Esc, ×, outside click,
    leaving the page) with the confirm; keep the dialog open on a failed save and show the message in it; disable *Tallenna* while the
    mutation is pending (`isPending`); move the story's *Poista* to its admin menu. Applies to all twelve forms at once through the shared
    dialog wrapper. Files: a new `src/components/forms/form-dialog.tsx` (dialog, footer, guard, error banner), each form's submit handler.
 2. **Shared field building blocks:** `FormField` (label above, hint, error), `FormSection`, `FormRows` (column names, named add and
-   delete), `ChoiceChips` (single and multiple), `TokenInput` for subject tags, a trimmed `FormEditor` toolbar; the `form-*.tsx` fields
+   delete), `ChoiceChips` (PrimeReact `SelectButton`, single and multiple, styled as chips), subject tags as PrimeReact `AutoComplete`
+   `multiple` with an inline field, `FormEditor` keeping PrimeReact's `Editor` with the cut toolbar; the `form-*.tsx` fields
    rewritten on them with the same `name` / `methods` / `rules` props, so the forms change little. `form-error-message.tsx` stops
    reserving a line. Vitest tests for each.
-3. **Work and printing forms** into sections (the two most used), with the hints and choices above.
+3. **Work and printing forms** into sections (the two most used), with the hints and choices above; the work form clears *Järjestys*
+   without a series; the printing's *Lähde* rendered with *Muokkaa lähdettä*.
 4. **Person and short story forms**, then the eight smaller ones.
 5. **Identity look** for the dialog and the fields (`src/components/forms/forms.css`, tokens as in `src/features/work/new/`), both themes.
 6. **Wiki:** `Ylläpito.md`, the editing sections and their screenshots.
@@ -172,15 +181,14 @@ The forms are shared by the current and the new pages and only admins see them. 
 
 ## Open questions
 
-1. **Rollout.** Only admins see these dialogs, and both the current and the new pages use them. Should step 1 (the behaviour fixes) go
-   straight in as a bug fix, and steps 2–5 (layout and look) too, or behind the page switch so the current pages keep the old dialogs
-   until the new pages become the default?
-2. **Choices in view:** genres as 18 toggle chips and the work type as 6 chips (as in the mockup), or keep the dropdowns for them?
-3. **Description editor:** is bold, italic, link, lists and *Poista muotoilu* enough? (Headings are used in 4 descriptions and alignment
-   in 14.) Should *Poista muotoilu* also be applied when text is pasted, to stop the colour styles coming in?
-4. **Printing *Lähde*:** show the stored HTML as it renders on the page (read-only, with a way to edit the raw text), or leave it as text?
-5. **The work's *Järjestys* 0** for works without a series: clear it to empty in the data (1,306 works), or only in the form?
+_None._
 
 ## Decisions
 
-_None yet._
+2026-11-29, project owner:
+1. **Rollout:** each step goes out for everyone as it is implemented, in both the current and the new pages; no page switch.
+2. **Choices in view:** genres and the work type (and the printing's binding, dust jacket and cover) as chips.
+3. **Description editor:** PrimeReact's `Editor`, as today (its toolbar cut to the formats in use).
+4. **Printing *Lähde*:** shown as it renders on the page, with a way to edit the text.
+5. ***Järjestys* 0:** cleared. **UI only, the backend does not change:** the form shows and saves an empty value for a work without a
+   series, so the zeros go as works are saved; no data migration.

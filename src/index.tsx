@@ -31,11 +31,11 @@ const LoginView = lazy(() => import('./features/user/components/login-view'));
 const ForgotPasswordView = lazy(() => import('./features/user/components/forgot-password-view').then(m => ({ default: m.ForgotPasswordView })));
 const ResetPasswordView = lazy(() => import('./features/user/components/reset-password-view').then(m => ({ default: m.ResetPasswordView })));
 const BookseriesPage = lazy(() => import('./features/bookseries/routes/bookseries-page').then(m => ({ default: m.BookseriesPage })));
-const PubseriesPage = lazy(() => import('./features/pubseries/routes/pubseries-page').then(m => ({ default: m.PubseriesPage })));
+const PubseriesPageSwitch = lazy(() => import('./features/pubseries/routes/pubseries-switches').then(m => ({ default: m.PubseriesPageSwitch })));
 const PublisherPageSwitch = lazy(() => import('./features/publisher/routes/publisher-page-switch').then(m => ({ default: m.PublisherPageSwitch })));
 const PublisherListSwitch = lazy(() => import('./features/publisher/routes/publisher-list-switch').then(m => ({ default: m.PublisherListSwitch })));
 const BookseriesListPage = lazy(() => import('./features/bookseries/routes/bookseries-list-page').then(m => ({ default: m.BookseriesListPage })));
-const PubseriesListPage = lazy(() => import('./features/pubseries/routes/pubseries-list-page').then(m => ({ default: m.PubseriesListPage })));
+const PubseriesListSwitch = lazy(() => import('./features/pubseries/routes/pubseries-switches').then(m => ({ default: m.PubseriesListSwitch })));
 const ShortSearchPage = lazy(() => import('./features/short/routes/short-search-page').then(m => ({ default: m.ShortSearchPage })));
 const BookIndexSwitch = lazy(() => import('./features/work/routes/book-index-switch').then(m => ({ default: m.BookIndexSwitch })));
 const TagsPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagsPageSwitch })));
@@ -87,8 +87,8 @@ root.render(
             <Route path="editions/:itemId" element={<WorkPageSwitch />} />
             <Route path="bookseries" element={<BookseriesListPage />} />
             <Route path="bookseries/:itemId" element={<BookseriesPage id={null} />} />
-            <Route path="pubseries" element={<PubseriesListPage />} />
-            <Route path="pubseries/:itemId" element={<PubseriesPage id={null} />} />
+            <Route path="pubseries" element={<PubseriesListSwitch />} />
+            <Route path="pubseries/:itemId" element={<PubseriesPageSwitch />} />
             <Route path="publishers/:itemId" element={<PublisherPageSwitch />} />
             <Route path="publishers" element={<PublisherListSwitch />} />
             <Route path="shorts/:itemId" element={<ShortPageSwitch />} />

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { thumbUrl } from "@utils/cover-url";
-import { coverTiles, EditionRow, isForeign, printingNote, yearGroups } from "./edition-rows-utils";
+import { coverTiles, decadeGroups, EditionRow, isForeign, printingNote, yearGroups } from "./edition-rows-utils";
 
 type PersonBrief = EditionRow["translators"][number];
 const personName = (p: PersonBrief) =>
@@ -34,15 +34,18 @@ const Mark = ({ e }: { e: EditionRow }) => (
  * (2026-11-27): "Ursula K. Le Guin: Maameren velho (A Wizard of Earthsea, 1968). Maameren tarinat 1. Suom. Kristiina Rikman."
  * and genres on the right.
  */
-const Row = ({ e, showYear }: { e: EditionRow; showYear: boolean }) => {
+const Row = ({ e, showYear, series }: { e: EditionRow; showYear: boolean; series?: number }) => {
     const w = e.work;
     const note = printingNote(e);
     const editor = /\(toim\.\)/.test(w?.author_str ?? "");
     // a few printings have an empty title in the data: the work's title then, never a blank row
     const title = e.title?.trim() || w?.title || "Nimetön";
+    // on its own series' page a row gives the number in front, not the series again (pubseries.md)
+    const own = series !== undefined && e.pubseries?.id === series;
     return (
         <li className="er-row">
             <p className="er-line">
+                {own && e.pubseriesnum !== null && <span className="er-num">{e.pubseriesnum}.</span>}
                 <Mark e={e} />
                 {w && (w.authors.length > 0 || w.author_str) && (
                     <><span className="er-a">{w.authors.length > 0 && !editor ? <People people={w.authors} /> : naturalAuthors(w.author_str)}</span>: </>
@@ -59,7 +62,7 @@ const Row = ({ e, showYear }: { e: EditionRow; showYear: boolean }) => {
                     </span>
                 )}
                 {e.translators.length > 0 && <span className="er-tr">Suom. <People people={e.translators} sep=", " />. </span>}
-                {e.pubseries && <span className="er-ser"><Link to={`/pubseries/${e.pubseries.id}`}>{e.pubseries.name}</Link>{e.pubseriesnum ? ` ${e.pubseriesnum}` : ""}. </span>}
+                {e.pubseries && !own && <span className="er-ser"><Link to={`/pubseries/${e.pubseries.id}`}>{e.pubseries.name}</Link>{e.pubseriesnum ? ` ${e.pubseriesnum}` : ""}. </span>}
                 {showYear && <span className="er-y">{e.pubyear ?? "?"}.</span>}
             </p>
             <span className="er-genres">{(w?.genres ?? []).map(g => (
@@ -81,6 +84,10 @@ interface Props {
     editions: EditionRow[];
     /** Year headings ("1976 · 42 painosta") when the list is sorted by year; otherwise the year ends each row. */
     byYear: boolean;
+    /** Decade headings ("1970-luku") instead, for a long list in publication order; the year still ends each row. */
+    byDecade?: boolean;
+    /** The publisher series whose page this is: its rows show their number instead of the series. */
+    series?: number;
     /** The same printings as a cover grid (the "Kannet" button). */
     covers?: boolean;
 }
@@ -95,7 +102,7 @@ const tileYears = (t: ReturnType<typeof coverTiles>[number]) => {
  * A list of printings, one a row, text first; or their covers, each cover file once (owner, 2026-11-26: many reprints share a
  * scan). Identity style, tokens of its own so any page can use it.
  */
-export const EditionRows = ({ editions, byYear, covers = false }: Props) => {
+export const EditionRows = ({ editions, byYear, byDecade = false, series, covers = false }: Props) => {
     if (covers) {
         // no year headings here: a shared cover spans years, which its caption gives instead
         return (
@@ -103,12 +110,26 @@ export const EditionRows = ({ editions, byYear, covers = false }: Props) => {
                 <ul className="er-covers">
                     {coverTiles(editions).map(t => (
                         <li key={t.edition.id}>
-                            <Link to={`/editions/${t.edition.id}`}><Cover e={t.edition} /><span className="er-ct">{t.edition.title?.trim() || t.edition.work?.title || "Nimetön"}</span></Link>
+                            <Link to={`/editions/${t.edition.id}`}><Cover e={t.edition} /><span className="er-ct">
+                                {series !== undefined && t.edition.pubseries?.id === series && t.edition.pubseriesnum !== null && `${t.edition.pubseriesnum}. `}
+                                {t.edition.title?.trim() || t.edition.work?.title || "Nimetön"}</span></Link>
                             <span className="er-ca">{naturalAuthors(t.edition.work?.author_str)}</span>
                             {tileYears(t) && <span className="er-ca er-cy">{tileYears(t)}</span>}
                         </li>
                     ))}
                 </ul>
+            </div>
+        );
+    }
+    if (byDecade) {
+        return (
+            <div className="er">
+                {decadeGroups(editions).map(g => (
+                    <section key={g.key} aria-label={g.label}>
+                        <h3 className="er-year">{g.label}<small>{n(g.rows.length)} {g.rows.length === 1 ? "kirja" : "kirjaa"}</small></h3>
+                        <ul className="er-rows">{g.rows.map(e => <Row key={e.id} e={e} showYear series={series} />)}</ul>
+                    </section>
+                ))}
             </div>
         );
     }
@@ -118,7 +139,7 @@ export const EditionRows = ({ editions, byYear, covers = false }: Props) => {
             {groups.map(g => (
                 <section key={g.key} aria-label={byYear ? String(g.year ?? "Vuosi ei tiedossa") : undefined}>
                     {byYear && <h3 className="er-year">{g.year ?? "Vuosi ei tiedossa"}<small>{n(g.rows.length)} {g.rows.length === 1 ? "painos" : "painosta"}</small></h3>}
-                    <ul className="er-rows">{g.rows.map(e => <Row key={e.id} e={e} showYear={!byYear} />)}</ul>
+                    <ul className="er-rows">{g.rows.map(e => <Row key={e.id} e={e} showYear={!byYear} series={series} />)}</ul>
                 </section>
             ))}
         </div>

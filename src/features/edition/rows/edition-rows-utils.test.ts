@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { coverTiles, EditionRow, printingNote, yearGroups, isForeign } from "./edition-rows-utils";
+import { coverTiles, decadeGroups, EditionRow, printingNote, yearGroups, isForeign } from "./edition-rows-utils";
 
 const row = (id: number, pubyear: number | null, version: number | null, editionnum: number | null, extra: Partial<EditionRow> = {}): EditionRow => ({
     id, title: "Säätiö", subtitle: null, pubyear, version, editionnum, pubseries: null, pubseriesnum: null, translators: [],
@@ -53,5 +53,13 @@ describe("coverTiles", () => {
 
     it("keeps every printing without a cover as its own tile", () => {
         expect(coverTiles([row(1, 1976, 1, 1), row(2, 1976, 1, 1)]).map(t => t.edition.id)).toEqual([1, 2]);
+    });
+});
+
+describe("decadeGroups", () => {
+    const r = (id: number, pubyear: number | null) => ({ id, pubyear } as Parameters<typeof decadeGroups>[0][number]);
+    it("groups consecutive rows by decade in the server's order; no year is its own group", () => {
+        const groups = decadeGroups([r(1, 1974), r(2, 1979), r(3, 1980), r(4, 1996), r(5, null)]);
+        expect(groups.map(g => [g.label, g.rows.map(x => x.id)])).toEqual([["1970-luku", [1, 2]], ["1980-luku", [3]], ["1990-luku", [4]], ["Vuosi ei tiedossa", [5]]]);
     });
 });

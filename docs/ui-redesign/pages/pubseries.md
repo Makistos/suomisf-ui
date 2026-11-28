@@ -2,7 +2,7 @@
 
 **Routes:** `/pubseries` (list) and `/pubseries/:id` · **Code:** `src/features/pubseries/routes/pubseries-list-page.tsx`, `pubseries-page.tsx`,
 `src/features/edition/components/edition-list.tsx`; backend `GET /api/pubseries`, `/api/pubseries/:id`
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; both pages implemented as admin-only trials in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Sample:** WSOY's Sci-fi-sarja (55 books 1974–1996, https://www.sf-bibliografia.fi/pubseries/180).
 **Mockup:** [`../mockups/series.html`](../mockups/series.html) with [`series-data.js`](../mockups/series-data.js) (real data): `?v=ps` Sci-fi-sarja, `?v=pslist` the list.
 Shares its pattern with the [book series](bookseries.md) plan.
@@ -35,6 +35,49 @@ More: [before, whole page](../images/pubseries/before-ps-scifi-full.png) · [aft
 3. **Sidebar:** genre bars and the series' most frequent authors with counts. Admins keep the SpeedDial (edit, delete).
 4. **List page:** filter bar (name, publisher), table with name, publisher, number of books and years; every column sorts;
    state in the URL; cards on a phone.
+
+## Implementation (2026-11-28): both pages as admin-only trials
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi sarjaluettelo*
+(`suomisf.pubseriesListVersion`) and *Uusi sarjasivu* (`suomisf.pubseriesPageVersion`), or Shift+U; everyone else gets the current
+pages. Code: `src/features/pubseries/new/` (pages, `pubseries-state.ts` with Vitest tests, `pubseries-new.css`), switches in
+`src/features/pubseries/routes/pubseries-switches.tsx`.
+
+- **Backend:** `GET /api/pubseriesindex` (42 kB, 0.02 s; the current list's endpoint sends every edition, 4.3 MB, 2.9 s), names
+  trimmed; `GET /api/pubseries/:id/summary` (facts, numbered or not, genres in works, the 10 writers with the most books) and
+  `/editions`, the publisher page's endpoint scoped to the series (`_filtered` in `impl_publisherpage.py` now takes the scope) with
+  a `series` sort: by series number when the series is numbered, otherwise by year.
+- **Series page:** crumbs Kustantajien sarjat / publisher; name, "Kustantajan sarja", the facts line (linked publisher, books and
+  years, "numeroitu sarja" / "numeroimaton sarja"), description and links; genre bars and the most frequent writers in the sidebar.
+  The books are the publisher page's **shared edition rows** (`EditionRows`, one printing a row, the reader's ★ and bookmark), with two
+  additions made there for any page: on a series' own page a row starts with its number and doesn't repeat the series (`series`), and
+  decade headings (`byDecade`) for an unnumbered series in its own order. Order Sarjan järjestys / Kirjoittaja / Nimi; Lista (default)
+  or Kannet (title, author, year; the number before the title); paging 50/100/200; the reader's own count above the list. URL:
+  `jarjestys`, `kannet=1`, `sivu`, `riveja`. "Merkittävä sarja" is not shown (decided).
+- **List page:** header "291 sarjaa 92 kustantajalta."; name and publisher search (as typed); a table of name, publisher (linked),
+  books and years where every column sorts (series without books last); cards with a sort select on a phone. URL: `nimi`,
+  `kustantaja`, `jarjestys`, `suunta`.
+- **Admin tools** as on the current page: Muokkaa (the current form, with the whole series loaded when opened) and Poista, off while
+  the series has books. The delete command checks this itself: a disabled SpeedDial item still runs its command when a click event
+  reaches it (found by the test).
+- **Tests:** backend `tests/api/test_pubseriespage.py` (and `test_publisherpage.py` after the refactor); Vitest `pubseries-state.test.ts`,
+  `decadeGroups` in `edition-rows-utils.test.ts`; Playwright `tests/admin/pubseries-new.spec.ts`, the dial in `identity-dial.spec.ts`,
+  `tests/anon|user/pubseries-version.spec.ts`.
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New pages (dev database) |
+|---|---|---|---|
+| Series | 292 | 292 | 291 (older database) |
+| Sci-fi -sarja | 55 books 1974–1996 | 55, 1974–1996 | 55, 1974–1996, unnumbered |
+| Kariston nuorisonkirjoja | | 119, 1918–1969 | 118 (older database), numbered |
+
+### Notes: possible issues on the live site (not fixed here)
+
+1. The current series page's *Poista* is disabled only for the mouse: the same SpeedDial pattern runs the delete command when a
+   click event reaches the item (the backend still refuses a series with books).
+2. Reprints in a numbered series carry the first printing's number (Kariston nuorisonkirjoja 33: four printings of *Tarzanin paluu*),
+   so a number can repeat in the list.
 
 ## Shared principles used or added
 

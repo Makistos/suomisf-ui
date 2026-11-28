@@ -45,6 +45,16 @@ export const yearGroups = (rows: EditionRow[]) =>
         return groups;
     }, []);
 
+/** Consecutive rows of the same decade ("1970-luku"), for a list in publication order (a publisher series, pubseries.md). */
+export const decadeGroups = (rows: EditionRow[]) =>
+    rows.reduce<{ key: string; label: string; rows: EditionRow[] }[]>((groups, r) => {
+        const label = r.pubyear === null ? "Vuosi ei tiedossa" : `${Math.floor(r.pubyear / 10) * 10}-luku`;
+        const last = groups[groups.length - 1];
+        if (last && last.label === label) last.rows.push(r);
+        else groups.push({ key: `${groups.length}:${label}`, label, rows: [r] });
+        return groups;
+    }, []);
+
 /**
  * The Kannet view's tiles: each cover file once, placed at its first printing in the list and linking to the earliest of the
  * printings that share it (owner, 2026-11-26: Hobitti's 28 reprints share one scan). Printings without a cover stay one a tile.

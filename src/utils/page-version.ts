@@ -33,6 +33,7 @@ export const CHANGES_PAGE_VERSION_KEY = "suomisf.changesPageVersion";
 export const STATS_PAGE_VERSION_KEY = "suomisf.statsPageVersion";
 export const SEARCH_PAGE_VERSION_KEY = "suomisf.searchPageVersion";
 export const FAQ_PAGE_VERSION_KEY = "suomisf.faqPageVersion";
+export const SUGGESTION_PAGE_VERSION_KEY = "suomisf.suggestionPageVersion";
 export const PAGE_VERSION_HOTKEY = "Shift+U";
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };

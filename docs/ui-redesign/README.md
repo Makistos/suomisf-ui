@@ -68,6 +68,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Statistics | `/stats` | [../stats-plan.md](../stats-plan.md) | Done 2026-10-13; identity frame in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Account pages live; FAQ admin trial, 2026-11-28 |
+| Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Proposed 2026-11-28, awaiting review | Admin trial, 2026-11-28 |
 
 Status values: **Not started** → **Reviewed** (current page looked at, problems listed) → **Proposal** (layout and mockup) →
 **Agreed** (open questions answered) → **In progress** → **Done** (with the commit or PR).
@@ -102,7 +103,6 @@ Things agreed for after the redesign is implemented:
 - **Change history for short stories,** like works and people have (see [short.md](pages/short.md)).
 - **Original-year differences between translations:** find out why translations of the same story have different original years
   (e.g. *The Tell-Tale Heart* 1843 vs 1850). If they aren't errors, remove the admin note added by the short story plan.
-- **Suggestions page** (`/suggestions`, Kirjaehdotukset): not part of this redesign; it stays as it is for now (see [misc.md](pages/misc.md)).
 
 ## Adding a plan
 

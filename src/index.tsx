@@ -53,7 +53,7 @@ const NonfictionSwitch = lazy(() => import('@features/work/routes/nonfiction-swi
 const StatsSwitch = lazy(() => import('@features/stats/routes/stats-switch').then(m => ({ default: m.StatsSwitch })));
 const SearchSwitch = lazy(() => import('@features/search/routes/search-switch').then(m => ({ default: m.SearchSwitch })));
 const AdminPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.AdminPageSwitch })));
-const SuggestionPage = lazy(() => import('@features/suggestion').then(m => ({ default: m.SuggestionPage })));
+const SuggestionSwitch = lazy(() => import('@features/suggestion/routes/suggestion-switch').then(m => ({ default: m.SuggestionSwitch })));
 
 // console.log(process.env)
 
@@ -104,7 +104,7 @@ root.render(
             <Route path="/faq" element={<FaqSwitch />} />
             <Route path="/nonfiction" element={<NonfictionSwitch />} />
             <Route path="/stats" element={<StatsSwitch />} />
-            <Route path="/suggestions" element={<SuggestionPage />} />
+            <Route path="/suggestions" element={<SuggestionSwitch />} />
             <Route path="/home-alt" element={<HomeAlt />} />
             <Route path="/users" element={<UsersPageSwitch />} />
             <Route path="/admin" element={<AdminPageSwitch />} />

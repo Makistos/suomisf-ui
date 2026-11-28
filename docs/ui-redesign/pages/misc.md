@@ -5,7 +5,7 @@
 (login and register dialogs), `src/faq.tsx`; backend `app/impl_users.py`
 **Status:** Agreed; the account pages live for everyone, the FAQ an admin-only trial in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** https://www.sf-bibliografia.fi/login, /forgot-password, /reset-password without a token, /faq.
-The suggestions page (`/suggestions`) was in this plan's original scope; it stays as it is for now (decided).
+The suggestions page (`/suggestions`) was in this plan's original scope; it was left out (decided) and got its own plan on 2026-11-28: [suggestions.md](suggestions.md).
 **Mockup:** [`../mockups/misc.html`](../mockups/misc.html): `?v=login`, `?v=register`, `?v=forgot`, `?v=faq`. The yellow bar switches light / dark.
 
 | Before | After (mockup, light) | After (mockup, dark) |
@@ -108,4 +108,4 @@ _None._
 2026-11-23, project owner:
 - Kirjaudu and Luo tunnus in the menu open the account pages; the login and register dialogs go.
 - The first FAQ answer is written as in the mockup.
-- The suggestions page (`/suggestions`) stays as it is for now.
+- The suggestions page (`/suggestions`) stays as it is for now (2026-11-28: now planned separately in [suggestions.md](suggestions.md)).

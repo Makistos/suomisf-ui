@@ -42,8 +42,8 @@ const TagsPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch
 const TagPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagPageSwitch })));
 const AwardsPageSwitch = lazy(() => import('./features/award/routes/award-switches').then(m => ({ default: m.AwardsPageSwitch })));
 const AwardPageSwitch = lazy(() => import('./features/award/routes/award-switches').then(m => ({ default: m.AwardPageSwitch })));
-const Changes = lazy(() => import('./features/changes/routes/changes-page').then(m => ({ default: m.Changes })));
-const LatestAdditions = lazy(() => import('./features/latest/routes/latest-additions').then(m => ({ default: m.LatestAdditions })));
+const ChangesSwitch = lazy(() => import('./features/latest/routes/latest-switches').then(m => ({ default: m.ChangesSwitch })));
+const LatestSwitch = lazy(() => import('./features/latest/routes/latest-switches').then(m => ({ default: m.LatestSwitch })));
 const FAQ = lazy(() => import('./faq').then(m => ({ default: m.FAQ })));
 const ProfilePageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.ProfilePageSwitch })));
 const UsersPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.UsersPageSwitch })));
@@ -97,8 +97,8 @@ root.render(
             <Route path="/login" element={<main className="all-content"><LoginView /></main>} />
             <Route path="/forgot-password" element={<ForgotPasswordView />} />
             <Route path="/reset-password" element={<ResetPasswordView />} />
-            <Route path="/changes" element={<Changes />} />
-            <Route path="/latest" element={<LatestAdditions />} />
+            <Route path="/changes" element={<ChangesSwitch />} />
+            <Route path="/latest" element={<LatestSwitch />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/nonfiction" element={<NonfictionSwitch />} />
             <Route path="/stats" element={<StatsPage />} />

@@ -13,6 +13,8 @@ export interface EditionRow {
     editionnum: number | null;
     pubseries: { id: number; name: string } | null;
     pubseriesnum: number | null;
+    /** in a list that mixes publishers (the latest additions) */
+    publisher?: { id: number; name: string } | null;
     translators: PersonBrief[];
     work: {
         id: number; title: string; orig_title: string | null; pubyear: number | null; author_str: string | null; type: number;

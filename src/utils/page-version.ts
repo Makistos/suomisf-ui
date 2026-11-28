@@ -28,6 +28,8 @@ export const SHORTINDEX_PAGE_VERSION_KEY = "suomisf.shortindexPageVersion";
 export const PROFILE_PAGE_VERSION_KEY = "suomisf.profilePageVersion";
 export const USERS_PAGE_VERSION_KEY = "suomisf.usersPageVersion";
 export const ADMIN_PAGE_VERSION_KEY = "suomisf.adminPageVersion";
+export const LATEST_PAGE_VERSION_KEY = "suomisf.latestPageVersion";
+export const CHANGES_PAGE_VERSION_KEY = "suomisf.changesPageVersion";
 export const PAGE_VERSION_HOTKEY = "Shift+U";
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };

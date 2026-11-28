@@ -2,7 +2,7 @@
 
 **Routes:** `/latest` and `/changes` · **Code:** `src/features/latest/routes/latest-additions.tsx`, `src/features/*/components/*-latest.tsx`,
 `src/features/changes/routes/changes-page.tsx`, `change-history-dialog.tsx`; backend `GET /api/latest/<type>/<count>`, `/api/changes` (`app/impl.py: get_changes`)
-**Status:** Agreed · **Updated:** 2026-11-23
+**Status:** Agreed; both pages implemented as admin-only trials in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** live data on 2026-11-23: the 20 newest works, editions and covers, and the change log (11,349 rows from 24.10.–23.11.2026).
 **Mockup:** [`../mockups/latest.html`](../mockups/latest.html) with [`latest-data.js`](../mockups/latest-data.js) (real data): `?v=works`, `?v=editions`,
 `?v=covers`, `?v=changes`. The yellow bar switches visitor / admin and light / dark.
@@ -52,6 +52,44 @@ phones: [latest before](../images/latest/before-latest-mobile.png), [latest afte
    the action as a chip, and the changed fields joined ("Asiasanat, Linkit"). **"Historia"** opens the change history dialog (agreed rule)
    for old values. The user column is shown to admins only.
 4. "Vanhemmat muutokset" loads the next days (paged on the server).
+
+## Implementation (2026-11-28): both pages as admin-only trials
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi uusimpien sivu*
+(`suomisf.latestPageVersion`) and *Uusi muutossivu* (`suomisf.changesPageVersion`), or Shift+U; everyone else gets the current pages.
+Code: `src/features/latest/new/` (pages, `latest-state.ts` with Vitest tests, `latest-new.css`), switches in
+`src/features/latest/routes/latest-switches.tsx`.
+
+- **Backend:** the index endpoints take `sort=added` (the newest record first) and `rows=20` (`/api/bookindex`, `/api/shortindex`,
+  `/api/peopleindex`; their defaults unchanged); `GET /api/latesteditions` gives the newest printings in the publisher page's rows;
+  the covers keep `GET /api/latest/covers/<count>`. `GET /api/changefeed` (`app/impl_changefeed.py`) instead of changing
+  `/api/changes`: grouped by object, day, action and user with the fields joined, per-day counts for the period, three days a page
+  (`before` for older), the name search, type and action filters, and user names and the user filter for admins only (decided);
+  no old values. The first page is about 100 kB (the current page loads 1.9 MB).
+- **Shared header:** "Uusimmat lisäykset | Muutokset", so the two pages find each other.
+- **Latest additions:** tabs Teokset, Painokset, Novellit, Henkilöt, Kannet by name in the URL (`tyyppi`), in order of addition with the
+  shared rows (the book index's work row, the edition rows with each printing's publisher, the story rows; people as name, years,
+  nationality and roles; Kannet the one cover grid); *Näytä seuraavat 20*.
+- **Changes:** the count sentence; a bar per day for the 30 days (busy days stand out; a click scrolls to a loaded day or starts the
+  feed from it, `alkaen`); name search, type chips (Kaikki, Teokset, Painokset, Asiasanat, Henkilöt, Muut), action chips (Lisätty,
+  Muutettu, Poistettu), a user select for admins; a feed of days, newest first: time, the object linked to its page unless deleted, its
+  type, the fields joined, the user for admins, the action as a chip, and *Historia* for works and their printings (the change history
+  dialog covers works); *Vanhemmat muutokset*. URL: `haku`, `tyyppi`, `toiminto`, `kayttaja`, `alkaen`.
+- **Tests:** backend `tests/api/test_latestfeed.py`; Vitest `latest-state.test.ts`; Playwright `tests/admin/latest-changes-new.spec.ts`,
+  `tests/anon|user/latest-changes-version.spec.ts`.
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New pages (dev database) |
+|---|---|---|---|
+| Changes in 30 days | 11,349 (24.10.–23.11.) | 12,154 | 6,905 (older database) |
+| Newest works | | Kohtalon välisoitto, … | Dyynin jumalkeisari, … (older database) |
+
+### Notes: possible issues on the live site (not fixed here)
+
+1. `GET /api/changes`, which the current changes page uses, returns every row's user name and old value to anyone; the decision
+   (2026-11-23) is admins only. The new feed follows it; the old endpoint needs the same rule before or when the new page becomes
+   the default.
 
 ## Shared principles used or added
 

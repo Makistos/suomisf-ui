@@ -22,14 +22,14 @@ import { VisitorStats } from '../components/visitor-stats';
 import { PageviewTable } from '../components/pageview-table';
 import './stats-page.css';
 
-interface StatsTab {
+export interface StatsTab {
     key: string;
     header: string;
     content: () => React.JSX.Element;
     adminOnly?: boolean;
 }
 
-const TABS: StatsTab[] = [
+export const TABS: StatsTab[] = [
     { key: 'yleiskatsaus', header: 'Yleistä', content: () => <OverviewTab /> },
     { key: 'julkaisut', header: 'Julkaisut ajallisesti', content: () => <PublicationsTab /> },
     { key: 'sisalto', header: 'Sisältö', content: () => <ContentTab /> },

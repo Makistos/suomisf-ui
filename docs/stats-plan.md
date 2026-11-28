@@ -319,3 +319,19 @@ Differences from the plan:
 
 Open: with 11 tabs the tab bar scrolls at desktop width; tab names were
 to be revisited once all tabs exist (decision 3).
+
+## 6. Identity style (2026-11-28): admin-only trial
+
+Built to the [UI redesign's build rules](ui-redesign/README.md#rules-for-every-redesigned-page-decided-2026-11-24): the page's
+behaviour and charts stay as above; the frame takes the identity style. Admins switch with *Uusi tilastosivu*
+(`suomisf.statsPageVersion`) or Shift+U; everyone else gets the current page.
+
+- **Frame:** `src/features/stats/new/stats-page-new.tsx`: header "Tilastot" with one sentence, the tabs as text tabs on one rule (the
+  chosen one underlined; they wrap on a wide screen and scroll on a phone), the same tabs, admin tabs and `?tab=` addresses as the
+  current page, so links to a tab keep working. Each tab still mounts and fetches its data when opened.
+- **Cards, tiles, filter rows:** the shared components unchanged; `stats-new.css` restyles them inside the trial page only: cards as a
+  rule and space instead of a shadowed box (serif titles, the unit line in the quieter ink), headline tiles as a number over its label
+  beside a rule, the filter row on a rule. The charts keep their palette and theme colours.
+- **No new backend:** the figures come from the same `/api/stats/*` endpoints as the current page.
+- **Tests:** Playwright `tests/admin/stats-new.spec.ts` (every tab opened, cards as rules, table views, phone, accessibility of the
+  whole page), `tests/anon|user/stats-version.spec.ts`.

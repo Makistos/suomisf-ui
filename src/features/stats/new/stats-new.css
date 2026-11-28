@@ -1,0 +1,52 @@
+/* Statistics in the identity style (work-identity.md tokens and type): the frame, tabs, cards, tiles and filter rows. The tabs and
+   charts themselves are the current ones (docs/stats-plan.md); this file restyles their PrimeReact cards inside .st only, so the
+   current page keeps its look. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.st {
+    --st-paper: Canvas; --st-sheet: #FFFFFF; --st-ink: #1D1F2B; --st-ink-2: #4F5262; --st-ink-3: #66697A;
+    --st-rule: #DADBD4; --st-rule-2: #C4C6BE; --st-blue: #2B44B8; --st-hover: #ECEEE8;
+    --st-serif: 'PN Literata', Georgia, serif; --st-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--st-paper); color: var(--st-ink); font: 16px/1.55 var(--st-sans); width: 100%; padding: 0 24px 72px;
+}
+@media (prefers-color-scheme: dark) {
+    .st {
+        --st-sheet: #1B1C23; --st-ink: #E9E8E3; --st-ink-2: #B4B4BE; --st-ink-3: #8B8C97; --st-rule: #2E3039; --st-rule-2: #3D3F4A;
+        --st-blue: #A3B3FF; --st-hover: #21232B;
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.st a:where(:not(.p-speeddial-action)) { color: var(--st-blue); text-decoration: none; }
+.st a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.st :focus-visible { outline: 2px solid var(--st-blue); outline-offset: 2px; border-radius: 2px; }
+
+.st-head { padding: 26px 0 14px; }
+.st-head h1 { font: 650 46px/1.05 var(--st-serif); letter-spacing: -.02em; margin: 0 0 8px; color: var(--st-ink); }
+.st-head p { font: 17px/1.55 var(--st-serif); color: var(--st-ink-2); margin: 0; max-width: 75ch; }
+/* text tabs on one rule, the chosen one underlined; they wrap rather than scroll on a wide screen */
+.st-tabs { display: flex; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid var(--st-rule-2); margin-bottom: 18px; }
+.st-tabs button { border: 0; background: none; padding: 10px 0 9px; cursor: pointer; font: 15.5px var(--st-sans); color: var(--st-ink-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.st-tabs button:hover { color: var(--st-ink); }
+.st-tabs button[aria-selected="true"] { color: var(--st-ink); font-weight: 650; border-bottom-color: var(--st-ink); }
+
+/* cards: rules and space instead of shadowed boxes */
+.st .stat-card.p-card { background: none !important; box-shadow: none !important; border-radius: 0 !important; border-top: 2px solid var(--st-ink); color: var(--st-ink); }
+.st .stat-card .p-card-body, .st .stat-card .p-card-content { padding: 0; }
+.st .stat-card .p-card-body { padding-top: 10px; }
+.st .stat-card h3 { font: 650 20px/1.3 var(--st-serif); color: var(--st-ink); }
+.st .stat-card p.text-600, .st .stat-card .text-600 { color: var(--st-ink-3) !important; font-family: var(--st-sans); }
+.st details summary { color: var(--st-blue) !important; font-size: 14px; }
+/* headline tiles: a number over its label, separated by rules */
+.st .surface-card.shadow-1 { background: none !important; box-shadow: none !important; border-radius: 0 !important; border-left: 3px solid var(--st-rule-2);
+    padding: 4px 0 4px 14px !important; }
+.st .surface-card .text-3xl { font: 650 30px/1.2 var(--st-serif) !important; color: var(--st-ink); }
+.st .surface-card .text-600 { color: var(--st-ink-3) !important; }
+.st .stats-filter-bar { border-bottom: 1px solid var(--st-rule); padding-bottom: 12px; }
+
+@media (max-width: 639px) {
+    .st { padding: 0 16px 56px; }
+    .st-head h1 { font-size: 34px; }
+    .st-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .st-tabs button { flex: 0 0 auto; }
+}

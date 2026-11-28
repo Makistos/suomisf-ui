@@ -68,7 +68,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Statistics | `/stats` | [../stats-plan.md](../stats-plan.md) | Done 2026-10-13; identity frame in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Account pages live; FAQ admin trial, 2026-11-28 |
-| Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Proposed 2026-11-28, awaiting review | Admin trial, 2026-11-28 |
+| Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Admin trial, 2026-11-28 |
 
 Status values: **Not started** → **Reviewed** (current page looked at, problems listed) → **Proposal** (layout and mockup) →
 **Agreed** (open questions answered) → **In progress** → **Done** (with the commit or PR).
@@ -100,6 +100,8 @@ Things agreed for after the redesign is implemented:
 
 - **Colour scheme in user settings:** a logged-in user can choose follow the browser / always light / always dark for this site,
   saved with their account, overriding the browser setting (see the dark theme rule in [principles.md](principles.md)).
+- **Work popup on the suggestions page:** a popup window with the work's details (description and more) from a suggestion card,
+  instead of a description line on the card (decided 2026-11-28, see [suggestions.md](pages/suggestions.md)).
 - **Change history for short stories,** like works and people have (see [short.md](pages/short.md)).
 - **Original-year differences between translations:** find out why translations of the same story have different original years
   (e.g. *The Tell-Tale Heart* 1843 vs 1850). If they aren't errors, remove the admin note added by the short story plan.

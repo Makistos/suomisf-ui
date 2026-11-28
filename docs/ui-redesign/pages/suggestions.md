@@ -2,7 +2,7 @@
 
 **Route:** `/suggestions` · **Code:** `src/features/suggestion/routes/suggestion-page.tsx` (current),
 `src/features/suggestion/new/` (new); backend `POST /api/searchworks` (`app/impl_works.py`, `search_books`: `random` and `facets` modes)
-**Status:** Proposed and built as an admin-only trial in identity style, 2026-11-28; awaiting the owner's review · **Updated:** 2026-11-28
+**Status:** Agreed (2026-11-28); built as an admin-only trial in identity style · **Updated:** 2026-11-28
 **Samples:** no choices; Science Fiction from the 1980s and 1990s; Fantasia; a set of choices that leaves nothing.
 
 Added to the redesign on 2026-11-28 at the owner's request; earlier it was left out ([misc.md](misc.md)).
@@ -81,11 +81,12 @@ The suggestions are random, so the comparison is of the options for Science Fict
 | Decades | 14 | 14 |
 | Matching works | not given (new field) | 1,856 |
 
-## For the owner to decide
+## Decisions
 
-- Whether the page should show ten random suggestions before any choice (built so) or wait as today.
-- Whether *Vain omistamani* and *Piilota jo lukemani* belong under *Muut* (built so) or at the top for logged-in users.
-- Whether the cards could show a line of the description, which the current answer already carries.
+2026-11-28, project owner:
+- Ten random suggestions show before any choice (as built).
+- *Vain omistamani* and *Piilota jo lukemani* stay under *Muut* for now.
+- No description line on the cards: a popup window with the work's details comes later instead (see the README's later list).
 
 ## Shared principles used or added
 

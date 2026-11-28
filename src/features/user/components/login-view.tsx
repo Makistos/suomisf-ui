@@ -1,110 +1,57 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { SubmitHandler, useForm } from "react-hook-form";
 
-import { Button } from "primereact/button";
-import { InputText } from "primereact/inputtext";
-import { classNames } from "primereact/utils";
+import { getCurrenUser, login } from "@services/auth-service";
+import { safeReturnPath } from "../utils/return-path";
+import { AccountCard, AccountField } from "./account-card";
 
-import { login } from "../../../services/auth-service";
+type FormData = { username: string; password: string };
 
-type FormData = {
-    username: string,
-    password: string
-}
-
-const defaultValues: FormData = {
-    username: "",
-    password: "",
-};
-
+/** Kirjaudu (misc.md 1–2): returns to the page the user came from (`?paluu=`). */
 export const LoginView = () => {
-    //const { control, handleSubmit, formState: { errors } } = useForm<IFormData>({ defaultValues: defaultValues });
-    const form = useForm<FormData>({ defaultValues: defaultValues });
-    const [loading, setLoading] = useState<boolean>(false);
-    const [message, setMessage] = useState<string>("");
+    const [params] = useSearchParams();
+    const back = safeReturnPath(params.get("paluu"));
+    // the title of the page the menu was opened on, when it passed one
+    const from = (useLocation().state as { title?: string } | null)?.title;
+    const form = useForm<FormData>({ defaultValues: { username: "", password: "" } });
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const user = getCurrenUser();
+    const errors = form.formState.errors;
 
-    const onSubmit: SubmitHandler<FormData> = (data) => {
-
+    const onSubmit: SubmitHandler<FormData> = data => {
         setMessage("");
         setLoading(true);
-
         login(data.username, data.password).then(
-            () => {
-                window.location.reload();
-            },
-            (error) => {
-                const resMessage = error.response.data.msg;
+            // a full load: the menu and every page read the user when they start
+            () => window.location.assign(back),
+            error => {
                 setLoading(false);
-                setMessage(resMessage);
-            }
-        );
+                setMessage(error?.response?.data?.msg ?? "Kirjautuminen epäonnistui.");
+            });
     };
+    const registerLink = back === "/" ? "/register" : `/register?paluu=${encodeURIComponent(back)}`;
+
     return (
-        <div className="col-md-12">
-            <div className="card card-container">
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <div className="flex align-items-center justify-content-center mb-5">
-                        <div className="surface-card">
-                            <div className="text-center mb-5">
-                                <div className="text-900 text-3x1 font-medium mb-3" role="heading" aria-level={1}>Tervetuloa</div>
-                                <span className="text-600 font-medium line-height-3">Ei tunnusta?</span>
-                                <Link to={`/register`} className="font-medium no-underline ml-2 text-primary cursor-pointer">Luo tunnus!</Link>
-                            </div>
-                            <div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="username">Käyttäjätunnus</label>
-                                        <Controller name="username" control={form.control}
-                                            render={({ field, fieldState }) => (
-                                                <InputText
-                                                    id={field.name} {...field} autoFocus
-                                                    {...form.register("username", { required: true })}
-                                                    className={classNames({ 'p-invalid': fieldState.error },
-                                                        "w-full mb-3")}
-                                                />
-                                            )} />
-                                    </span>
-                                </div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="password">Salasana</label>
-                                        <Controller name="password" control={form.control}
-                                            render={({ field, fieldState }) => (
-                                                <InputText
-                                                    id={field.name} {...field}
-                                                    {...form.register("password", { required: true })}
-                                                    type="password"
-                                                    className={classNames({ 'p-invalid': fieldState.error },
-                                                        "w-full mb-3")}
-                                                />
-                                            )} />
-                                    </span>
-                                </div>
-                                <Button type="submit" icon="pi pi-user" className="w-full" disabled={loading}>
-                                    {loading && (
-                                        <span className="spinner-border spinner-border-sm"></span>
-                                    )}
-                                    <span>Kirjaudu</span>
-                                </Button>
-                                <div className="text-center mt-3">
-                                    <Link to={`/forgot-password`} className="font-medium no-underline text-primary cursor-pointer">Unohtuiko salasana?</Link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {message && (
-                        <div className="form-group">
-                            <div className="alert alert-danger" role="alert">
-                                {message}
-                            </div>
-                        </div>
-                    )}
-                </form>
-            </div>
-        </div>
+        <AccountCard page="login" title="Kirjaudu"
+            lead={<>Kirjautuneena voit merkitä omistamasi ja lukemasi kirjat ja pitää muistilistaa.
+                {back !== "/" && <> Kirjaudu sisään, niin palaat {from ? <>sivulle <i>{from}</i></> : "sivulle, jolta tulit"}.</>}</>}
+            links={<>
+                <Link to="/forgot-password">Unohtuiko salasana?</Link>
+                <span>Ei tunnusta? <Link to={registerLink}>Luo tunnus</Link></span>
+            </>}>
+            {user && <p className="acc-done" role="status">Olet jo kirjautunut nimellä {user.name}. Voit kirjautua toisella tunnuksella.</p>}
+            {message && <p className="acc-alert" role="alert">{message}</p>}
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+                <AccountField id="username" label="Käyttäjätunnus" autoComplete="username" autoFocus
+                    error={errors.username?.message} {...form.register("username", { required: "Anna käyttäjätunnus" })} />
+                <AccountField id="password" label="Salasana" type="password" autoComplete="current-password" reveal
+                    error={errors.password?.message} {...form.register("password", { required: "Anna salasana" })} />
+                <button type="submit" className="acc-submit" disabled={loading}>Kirjaudu</button>
+            </form>
+        </AccountCard>
     );
 };
-
 
 export default LoginView;

@@ -8,12 +8,11 @@ import { getCurrenUser } from '../services/auth-service';
 import { logout } from '../services/auth-service';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { SearchBox } from '@features/search/components/search-box';
+import { accountPath } from '@features/user/utils/return-path';
 
 // The menu is on every page, but these only open in its dialogs. Loading
 // them on demand keeps the forms (and their editors, tables and pickers)
 // out of the bundle every visitor downloads before the first paint.
-const LoginView = lazy(() => import('@features/user/components/login-view'));
-const RegisterView = lazy(() => import('@features/user/components/register-view').then(m => ({ default: m.RegisterView })));
 const WorkForm = lazy(() => import('../features/work/components/work-form').then(m => ({ default: m.WorkForm })));
 const PersonForm = lazy(() => import('../features/person/components/person-form').then(m => ({ default: m.PersonForm })));
 
@@ -27,17 +26,12 @@ export default function MainMenu() {
     const user = useMemo(() => { return getCurrenUser() }, []);
     const navigate = useNavigate();
     //const [currentUser, setCurrentUser] = useState<User | null>(user);
-    const [loginVisible, setLoginVisible] = useState(false);
-    const [registerVisible, setRegisterVisible] = useState(false);
     const [workFormVisible, setWorkFormVisible] = useState(false);
     const [personFormVisible, setPersonFormVisible] = useState(false);
     // Path to navigate to once the corresponding creation dialog has closed.
     const [pendingNav, setPendingNav] = useState<string | null>(null);
 
 
-    const onHide = () => {
-        setLoginVisible(false);
-    }
 
     // The forms are told not to self-navigate (navigateOnSuccess={false}) and
     // instead hand us the new item id. The Dialog is a React portal that lives
@@ -64,9 +58,9 @@ export default function MainMenu() {
             navigate(target);
         }
     }, [pendingNav, workFormVisible, personFormVisible, navigate]);
-    const loginScreen = () => {
-        setLoginVisible(true);
-    }
+    // The account pages (misc.md, decided: pages, not dialogs), told where to return and that page's title.
+    const accountPage = (page: '/login' | '/register') =>
+        navigate(accountPath(page, window.location.pathname + window.location.search), { state: { title: document.title } });
 
     const userName = (): string => {
         //return currentUser !== null ? currentUser.user : "";
@@ -133,15 +127,11 @@ export default function MainMenu() {
             items: [
                 {
                     label: 'Kirjaudu',
-                    command: () => {
-                        loginScreen();
-                    }
+                    command: () => accountPage('/login')
                 },
                 {
                     label: 'Rekisteröidy',
-                    command: () => {
-                        setRegisterVisible(true);
-                    }
+                    command: () => accountPage('/register')
                 }
             ]
         }
@@ -251,16 +241,6 @@ export default function MainMenu() {
     const start = <span><a href="/" > <b>SuomiSF </b></a > </span>
     return (
         <nav aria-label="Päävalikko">
-            <Dialog visible={loginVisible} onHide={() => onHide()}
-                breakpoints={{ '960px': '75vw', '640px': '100vw' }} style={{ width: '50vw' }}
-            >
-                <Suspense fallback={dialogFallback}><LoginView /></Suspense>
-            </Dialog>
-            <Dialog visible={registerVisible} onHide={() => setRegisterVisible(false)}
-                breakpoints={{ '960px': '75vw', '640px': '100vw' }} style={{ width: '50vw' }}
-            >
-                <Suspense fallback={dialogFallback}><RegisterView /></Suspense>
-            </Dialog>
             {workFormVisible &&
                 <Dialog maximizable blockScroll
                     className="w-full lg:w-6"

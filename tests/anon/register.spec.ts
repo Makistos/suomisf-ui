@@ -1,13 +1,15 @@
 import { test, expect } from '../fixtures/guard';
 import { Page } from '@playwright/test';
 
+// The menu opens the register page (misc.md, decided: pages, not dialogs).
 async function openRegister(page: Page) {
     await page.goto('/');
     await page.getByRole('menuitem', { name: 'Käyttäjätili' }).click();
     await page.getByRole('menuitem', { name: 'Rekisteröidy' }).click();
-    const dialog = page.getByRole('dialog').filter({ hasText: 'Salasana uudestaan' });
-    await expect(dialog).toBeVisible();
-    return dialog;
+    await expect(page).toHaveURL(/\/register$/);
+    const form = page.locator('[data-account-page="register"]');
+    await expect(form.getByRole('heading', { name: 'Luo tunnus', level: 1 })).toBeVisible({ timeout: 20000 });
+    return form;
 }
 
 test('registering a new account logs it in', async ({ page }) => {
@@ -39,7 +41,8 @@ test('registration needs the password twice, the same', async ({ page }) => {
     await dialog.locator('#password2').fill('e2e-second');
     await dialog.getByRole('button', { name: 'Luo tunnus' }).click();
 
-    await expect(dialog.locator('#password2')).toHaveClass(/p-invalid/);
+    await expect(dialog.locator('#password2')).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByText('Salasanat eivät täsmää')).toBeVisible();
     expect(registerCalls).toBe(0);
 });
 
@@ -53,10 +56,4 @@ test('the account menu shows its item labels to visitors', async ({ page }) => {
         await expect(item.getByText(label, { exact: true })).toBeVisible();
         expect((await item.getByText(label, { exact: true }).boundingBox())!.width).toBeGreaterThan(20);
     }
-});
-
-test('the register dialog closes from its close button', async ({ page }) => {
-    const dialog = await openRegister(page);
-    await dialog.getByRole('button', { name: /close|sulje/i }).click();
-    await expect(dialog).toHaveCount(0);
 });

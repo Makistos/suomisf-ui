@@ -1,0 +1,40 @@
+/* The account pages (misc.md): one centred card per task, identity tokens and type. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.acc {
+    --acc-ink: #1D1F2B; --acc-ink-2: #4F5262; --acc-ink-3: #66697A; --acc-rule: #DADBD4; --acc-rule-2: #A9ABA3; --acc-blue: #2B44B8;
+    --acc-red: #A32B2B; --acc-ok: #1E6B3A; --acc-sheet: #FFFFFF;
+    --acc-serif: 'PN Literata', Georgia, serif; --acc-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: Canvas; color: var(--acc-ink); font: 16px/1.5 var(--acc-sans); width: 100%; padding: 40px 16px 72px;
+    display: flex; justify-content: center;
+}
+@media (prefers-color-scheme: dark) {
+    .acc { --acc-ink: #E9E8E3; --acc-ink-2: #B4B4BE; --acc-ink-3: #8B8C97; --acc-rule: #2E3039; --acc-rule-2: #4A4C57; --acc-blue: #A3B3FF;
+        --acc-red: #FF9C9C; --acc-ok: #8FD6A6; --acc-sheet: #1B1C23; }
+}
+.acc a:where(:not(.p-speeddial-action)) { color: var(--acc-blue); text-decoration: none; }
+.acc a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.acc :focus-visible { outline: 2px solid var(--acc-blue); outline-offset: 2px; }
+.acc-card { width: 100%; max-width: 420px; background: var(--acc-sheet); border: 1px solid var(--acc-rule); border-top: 3px solid var(--acc-ink);
+    padding: 26px 28px 24px; }
+.acc-card h1 { font: 650 32px/1.15 var(--acc-serif); letter-spacing: -.01em; margin: 0 0 8px; color: var(--acc-ink); }
+.acc-lead { margin: 0 0 20px; color: var(--acc-ink-2); }
+.acc-field { display: block; margin-bottom: 16px; }
+.acc-field > label, .acc-field > .acc-label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.acc-field label small { font-weight: 400; color: var(--acc-ink-3); }
+.acc-input { display: flex; border: 1px solid var(--acc-rule-2); border-radius: 6px; background: transparent; }
+.acc-input:focus-within { outline: 2px solid var(--acc-blue); outline-offset: 1px; }
+.acc-input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--acc-ink); font: 16px var(--acc-sans); padding: 9px 11px; outline: none; }
+.acc-input button { border: 0; background: none; color: var(--acc-blue); font: 600 14px var(--acc-sans); padding: 0 12px; cursor: pointer; }
+.acc-invalid .acc-input { border-color: var(--acc-red); }
+.acc-hint, .acc-error { display: block; margin-top: 4px; font-size: 14px; color: var(--acc-ink-3); }
+.acc-error { color: var(--acc-red); }
+.acc-submit { width: 100%; margin-top: 4px; border: 0; border-radius: 6px; background: var(--acc-ink); color: #FFF; font: 650 16px var(--acc-sans);
+    padding: 11px; cursor: pointer; }
+@media (prefers-color-scheme: dark) { .acc-submit { color: #14151B; } }
+.acc-submit:disabled { opacity: .6; cursor: progress; }
+.acc-alert { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--acc-red); color: var(--acc-red); background: transparent; }
+.acc-done { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--acc-ok); color: var(--acc-ink); }
+.acc-links { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--acc-rule); display: flex; flex-direction: column; gap: 6px; color: var(--acc-ink-2); font-size: 15px; }
+.acc-note { margin: 14px 0 0; color: var(--acc-ink-3); font-size: 14px; }
+@media (max-width: 479px) { .acc { padding: 20px 12px 56px; } .acc-card { padding: 20px 18px; } .acc-card h1 { font-size: 28px; } }

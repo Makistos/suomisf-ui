@@ -3,7 +3,7 @@
 **Routes:** `/login`, `/register` (missing today), `/forgot-password`, `/reset-password`, `/faq` · **Code:** `src/features/user/components/login-view.tsx`,
 `register-view.tsx`, `forgot-password-view.tsx`, `reset-password-view.tsx`, `src/features/user/utils/password-rules.ts`, `src/components/mainmenu.tsx`
 (login and register dialogs), `src/faq.tsx`; backend `app/impl_users.py`
-**Status:** Agreed · **Updated:** 2026-11-23
+**Status:** Agreed; the account pages live for everyone, the FAQ an admin-only trial in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** https://www.sf-bibliografia.fi/login, /forgot-password, /reset-password without a token, /faq.
 The suggestions page (`/suggestions`) was in this plan's original scope; it stays as it is for now (decided).
 **Mockup:** [`../mockups/misc.html`](../mockups/misc.html): `?v=login`, `?v=register`, `?v=forgot`, `?v=faq`. The yellow bar switches light / dark.
@@ -55,6 +55,30 @@ title, one sentence on what the page is for, fields with hints, one primary butt
 6. **Answers in a readable column** (about 72 characters a line), each with an anchor (`/faq#laitos`) so an answer can be linked from elsewhere,
    for example from the edition table's "Laitos" heading. The missing first answer is written (the front page's description, shortened).
    Term pairs become short definition lists, with the longer explanation kept as text.
+
+## Implementation (2026-11-28)
+
+The owner's choice (2026-11-28): **the account pages go to everyone** (an admin-only trial can't be used on pages for logged-out
+visitors); **the FAQ is an admin-only trial** (*Uusi tietosivu*, `suomisf.faqPageVersion`, or Shift+U) to the
+[build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24).
+
+- **Account pages:** `src/features/user/components/account-card.tsx` (the card and a labelled field with its hint, the error in its
+  place, Näytä / Piilota for passwords) and `account.css` (identity tokens); `login-view.tsx`, `register-view.tsx`,
+  `forgot-password-view.tsx`, `reset-password-view.tsx` rewritten on it with the plan's texts. `/register` is a route now (the dead
+  "Luo tunnus!" link). The menu's *Kirjaudu* and *Rekisteröidy* open the pages with `?paluu=` and the page's title; the login and
+  register dialogs are gone. After logging in or registering the user returns there; `utils/return-path.ts` accepts only a path on
+  this site that isn't an account page (no `//host`, no other address). A logged-in user on `/login` is told so. Empty fields are
+  named under the field without a request. *Unohtunut salasana* adds "Linkki on voimassa tunnin" and what to do without an email.
+- **FAQ:** `src/features/faq/`: the questions and answers in one list (`faq-data.tsx`), so the question list and the anchors come from
+  one place; title "Tietoja sivustosta", a breadcrumb and one-line intro, the questions in a sticky list beside the answers (above them
+  on a phone) marking the one being read, answers in a 72-character column with an anchor each (`/faq#laitos`), the first answer
+  written (decided) and the term pairs as definition lists. The current page (`src/faq.tsx`) stays for everyone else.
+- **No backend changes.**
+- **Tests:** Vitest `return-path.test.ts`, `password-forms.test.tsx` (the hints and rule before submitting); Playwright
+  `tests/anon/account.spec.ts` (Luo tunnus opens `/register`, return to the work page after logging in, no return off the site,
+  show / hide password, empty fields, hints, the reset page without a token, phone and accessibility on all four pages),
+  `tests/anon/register.spec.ts` (the menu opens the page), `tests/admin/faq-new.spec.ts`, `tests/anon|user/faq-version.spec.ts`.
+  The wiki's account help and its two screenshots are updated.
 
 ## Shared principles used or added
 

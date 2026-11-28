@@ -53,10 +53,11 @@ for (const [path, heading] of PAGES) {
     });
 }
 
-test('login and register dialogs have no accessibility violations', async ({ page }) => {
+// The login and register dialogs became pages (misc.md); tests/anon/account.spec.ts checks all four account pages.
+test('the menu opens the register page, which has no accessibility violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('menuitem', { name: 'Käyttäjätili' }).click();
     await page.getByRole('menuitem', { name: 'Rekisteröidy' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expectAccessible(page, { include: '.p-dialog' });
+    await expect(page.locator('.acc-card')).toBeVisible({ timeout: 20000 });
+    await expectAccessible(page, { include: '.acc' });
 });

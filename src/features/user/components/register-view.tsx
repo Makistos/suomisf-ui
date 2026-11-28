@@ -1,146 +1,56 @@
-import { register } from '@services/auth-service';
-import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { classNames } from 'primereact/utils';
-import React, { useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { SubmitHandler, useForm } from "react-hook-form";
 
-import { passwordRules } from '../utils/password-rules';
+import { register } from "@services/auth-service";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, passwordRules } from "../utils/password-rules";
+import { safeReturnPath } from "../utils/return-path";
+import { AccountCard, AccountField } from "./account-card";
 
-type FormData = {
-    username: string,
-    email: string,
-    password: string,
-    password2: string
-}
-const defaultValues: FormData = {
-    username: "",
-    email: "",
-    password: "",
-    password2: ""
-};
+type FormData = { username: string; email: string; password: string; password2: string };
 
+/** Luo tunnus (misc.md 3): hints under the fields, the password rule before submitting, errors under the field. */
 export const RegisterView = () => {
-    const form = useForm<FormData>({ defaultValues: defaultValues });
-    const [loading, setLoading] = useState<boolean>(false);
-    const [message, setMessage] = useState<string>("");
+    const [params] = useSearchParams();
+    const back = safeReturnPath(params.get("paluu"));
+    const form = useForm<FormData>({ defaultValues: { username: "", email: "", password: "", password2: "" } });
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const errors = form.formState.errors;
 
-    const onSubmit: SubmitHandler<FormData> = (data) => {
+    const onSubmit: SubmitHandler<FormData> = data => {
+        setMessage("");
         setLoading(true);
-        register(data.username, data.password, data.email).then(
-            () => {
-                window.location.reload();
-            }
-        ).catch((error) => {
-            const resMessage = error.response.data.msg;
-            setLoading(false);
-            setMessage(resMessage);
-        }
-        );
+        register(data.username, data.password, data.email)
+            .then(() => window.location.assign(back))
+            .catch(error => {
+                setLoading(false);
+                setMessage(error?.response?.data?.msg ?? "Tunnuksen luonti epäonnistui.");
+            });
     };
 
     return (
-        <div className="col-md-12">
-            <div className="card card-container">
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <div className="flex align-items-center justify-content-center mb-5">
-                        <div className="surface-card">
-                            <div className="text-center mb-5">
-                                <div className="text-900 text-3x1 font-medium mb-3">Rekisteröidy</div>
-                            </div>
-                            <div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="username">Käyttäjätunnus</label>
-                                        <Controller name="username" control={form.control}
-                                            render={({ field, fieldState }) => (
-                                                <InputText
-                                                    id={field.name} {...field} autoFocus
-                                                    {...form.register("username", { required: true })}
-                                                    className={classNames({ 'p-invalid': fieldState.error },
-                                                        "w-full mb-3")}
-                                                />
-                                            )} />
-                                    </span>
-                                </div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="email">Sähköposti (salasanan palautusta varten)</label>
-                                        <Controller name="email" control={form.control}
-                                            render={({ field, fieldState }) => (
-                                                <InputText
-                                                    id={field.name} {...field}
-                                                    {...form.register("email")}
-                                                    type="email"
-                                                    className={classNames({ 'p-invalid': fieldState.error },
-                                                        "w-full mb-3")}
-                                                />
-                                            )} />
-                                    </span>
-                                </div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="password">Salasana</label>
-                                        <Controller name="password" control={form.control}
-                                            rules={passwordRules}
-                                            render={({ field, fieldState }) => (
-                                                <>
-                                                    <InputText
-                                                        id={field.name} {...field}
-                                                        type="password"
-                                                        className={classNames({ 'p-invalid': fieldState.error },
-                                                            "w-full mb-3")}
-                                                    />
-                                                    {fieldState.error && (
-                                                        <small className="p-error block mb-3">{fieldState.error.message}</small>
-                                                    )}
-                                                </>
-                                            )} />
-                                    </span>
-                                </div>
-                                <div className="field">
-                                    <span>
-                                        <label htmlFor="password2">Salasana uudestaan</label>
-                                        <Controller name="password2" control={form.control}
-                                            rules={{
-                                                required: "Salasana on pakollinen",
-                                                validate: (value) => value === form.getValues('password')
-                                                    || "Salasanat eivät täsmää"
-                                            }}
-                                            render={({ field, fieldState }) => (
-                                                <>
-                                                    <InputText
-                                                        id={field.name} {...field}
-                                                        type="password"
-                                                        className={classNames({ 'p-invalid': fieldState.error },
-                                                            "w-full mb-3")}
-                                                    />
-                                                    {fieldState.error && (
-                                                        <small className="p-error block mb-3">{fieldState.error.message}</small>
-                                                    )}
-                                                </>
-                                            )} />
-                                    </span>
-                                </div>
-                                <Button type="submit" icon="pi pi-user" className="w-full" disabled={loading}>
-                                    {loading && (
-                                        <span className="spinner-border spinner-border-sm"></span>
-                                    )}
-                                    <span>Luo tunnus</span>
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
-                    {message && (
-                        <div className="form-group">
-                            <div className="alert alert-danger" role="alert">
-                                {message}
-                            </div>
-                        </div>
-                    )}
-                </form>
-            </div>
-
-        </div>
+        <AccountCard page="register" title="Luo tunnus"
+            lead="Tunnus on maksuton. Sillä voit merkitä kokoelmasi, luetut ja muistilistan; ne näkyvät kaikille profiilissasi."
+            links={<span>Onko sinulla jo tunnus? <Link to={back === "/" ? "/login" : `/login?paluu=${encodeURIComponent(back)}`}>Kirjaudu</Link></span>}>
+            {message && <p className="acc-alert" role="alert">{message}</p>}
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+                <AccountField id="username" label="Käyttäjätunnus" autoComplete="username" autoFocus hint="Näkyy muille käyttäjille."
+                    error={errors.username?.message} {...form.register("username", { required: "Käyttäjätunnus on pakollinen" })} />
+                <AccountField id="email" label={<>Sähköposti <small>(valinnainen)</small></>} type="email" autoComplete="email"
+                    hint="Vain salasanan palauttamiseen; ei näy muille." {...form.register("email")} />
+                <AccountField id="password" label="Salasana" type="password" autoComplete="new-password" reveal
+                    hint={`${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} merkkiä.`} error={errors.password?.message}
+                    {...form.register("password", passwordRules)} />
+                <AccountField id="password2" label="Salasana uudestaan" type="password" autoComplete="new-password"
+                    error={errors.password2?.message} {...form.register("password2", {
+                        required: "Salasana on pakollinen",
+                        validate: value => value === form.getValues("password") || "Salasanat eivät täsmää",
+                    })} />
+                <button type="submit" className="acc-submit" disabled={loading}>Luo tunnus</button>
+            </form>
+        </AccountCard>
     );
-}
+};
+
+export default RegisterView;

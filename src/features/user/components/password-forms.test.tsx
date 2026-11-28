@@ -38,6 +38,13 @@ afterEach(() => {
 });
 
 describe("RegisterView password rule", () => {
+    it("shows the rule and the field hints before submitting", () => {
+        render(<RegisterView />);
+        expect(byText("8–128 merkkiä.")).toHaveLength(1);
+        expect(byText("Näkyy muille käyttäjille.")).toHaveLength(1);
+        expect(byText("Vain salasanan palauttamiseen; ei näy muille.")).toHaveLength(1);
+    });
+
     const fill = (password: string) => {
         render(<RegisterView />);
         type("username", "uusi");

@@ -28,6 +28,7 @@ const PersonPageSwitch = lazy(() => import('./features/person').then(m => ({ def
 // Admins can switch to the new work page under trial (Shift+U); everyone else gets the current one.
 const WorkPageSwitch = lazy(() => import('./features/work').then(m => ({ default: m.WorkPageSwitch })));
 const LoginView = lazy(() => import('./features/user/components/login-view'));
+const RegisterView = lazy(() => import('./features/user/components/register-view').then(m => ({ default: m.RegisterView })));
 const ForgotPasswordView = lazy(() => import('./features/user/components/forgot-password-view').then(m => ({ default: m.ForgotPasswordView })));
 const ResetPasswordView = lazy(() => import('./features/user/components/reset-password-view').then(m => ({ default: m.ResetPasswordView })));
 const BookseriesPageSwitch = lazy(() => import('./features/bookseries/routes/bookseries-switches').then(m => ({ default: m.BookseriesPageSwitch })));
@@ -44,7 +45,7 @@ const AwardsPageSwitch = lazy(() => import('./features/award/routes/award-switch
 const AwardPageSwitch = lazy(() => import('./features/award/routes/award-switches').then(m => ({ default: m.AwardPageSwitch })));
 const ChangesSwitch = lazy(() => import('./features/latest/routes/latest-switches').then(m => ({ default: m.ChangesSwitch })));
 const LatestSwitch = lazy(() => import('./features/latest/routes/latest-switches').then(m => ({ default: m.LatestSwitch })));
-const FAQ = lazy(() => import('./faq').then(m => ({ default: m.FAQ })));
+const FaqSwitch = lazy(() => import('./features/faq/faq-switch').then(m => ({ default: m.FaqSwitch })));
 const ProfilePageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.ProfilePageSwitch })));
 const UsersPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.UsersPageSwitch })));
 const ShortPageSwitch = lazy(() => import('@features/short/routes/short-page-switch').then(m => ({ default: m.ShortPageSwitch })));
@@ -76,7 +77,7 @@ root.render(
             <Route path="awards" element={<AwardsPageSwitch />} />
             <Route path="awards/:itemId" element={<AwardPageSwitch />} />
             <Route path="bookindex" element={<BookIndexSwitch />} />
-            <Route path="faq" element={<FAQ />} />
+            <Route path="faq" element={<FaqSwitch />} />
             <Route path="shortstoryindex" element={<ShortIndexSwitch />} />
             <Route path="people" element={<PeoplePageSwitch />} />
             <Route path="people/:itemId" element={<PersonPageSwitch id={null} />} />
@@ -94,12 +95,13 @@ root.render(
             <Route path="shorts/:itemId" element={<ShortPageSwitch />} />
             <Route path="tags" element={<TagsPageSwitch />} />
             <Route path="tags/:tagid" element={<TagPageSwitch />} />
-            <Route path="/login" element={<main className="all-content"><LoginView /></main>} />
+            <Route path="/login" element={<LoginView />} />
+            <Route path="/register" element={<RegisterView />} />
             <Route path="/forgot-password" element={<ForgotPasswordView />} />
             <Route path="/reset-password" element={<ResetPasswordView />} />
             <Route path="/changes" element={<ChangesSwitch />} />
             <Route path="/latest" element={<LatestSwitch />} />
-            <Route path="/faq" element={<FAQ />} />
+            <Route path="/faq" element={<FaqSwitch />} />
             <Route path="/nonfiction" element={<NonfictionSwitch />} />
             <Route path="/stats" element={<StatsSwitch />} />
             <Route path="/suggestions" element={<SuggestionPage />} />

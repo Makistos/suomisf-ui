@@ -59,7 +59,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Book index, works by type, non-fiction | `/bookindex`, `/nonfiction` | [book-index.md](pages/book-index.md) | Agreed; `/bookindex` in admin-only trial, 2026-11-26 | Admin trial: `/bookindex` 2026-11-26, `/nonfiction` 2026-11-28 |
 | Short story index | `/shortstoryindex` | [short-index.md](pages/short-index.md) | Agreed | Not started |
 | Magazines, magazine, issue | `/magazines`, `/magazines/:id`, `/issues/:id` | [magazines.md](pages/magazines.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
-| Book series | `/bookseries`, `/bookseries/:id` | [bookseries.md](pages/bookseries.md) | Agreed | Not started |
+| Book series | `/bookseries`, `/bookseries/:id` | [bookseries.md](pages/bookseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Publisher series | `/pubseries`, `/pubseries/:id` | [pubseries.md](pages/pubseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Publishers | `/publishers`, `/publishers/:id` | [publishers.md](pages/publishers.md) | Agreed; `/publishers` and `/publishers/:id` in admin-only trial, 2026-11-26 | Admin trial, 2026-11-26 |
 | Awards | `/awards`, `/awards/:id` | [awards.md](pages/awards.md) | Agreed; both in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |

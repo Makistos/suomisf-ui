@@ -1,0 +1,140 @@
+/* Book series list and page in the identity style (work-identity.md tokens and type), layout from bookseries.md.
+   Scoped under .bsr so the rest of the site keeps its look; the site's own page background, as on every identity page.
+   The books use the book index's rows, so the series page carries .bn too (book-index-new.css). */
+@import "../../../components/identity-fonts/fonts.css";
+
+.bsr {
+    --bsr-paper: Canvas; --bsr-sheet: #FFFFFF; --bsr-ink: #1D1F2B; --bsr-ink-2: #4F5262; --bsr-ink-3: #66697A;
+    --bsr-rule: #DADBD4; --bsr-rule-2: #C4C6BE; --bsr-blue: #2B44B8; --bsr-hover: #ECEEE8; --bsr-outline: rgba(0, 0, 0, 0);
+    --bsr-serif: 'PN Literata', Georgia, serif; --bsr-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--bsr-paper); color: var(--bsr-ink); font: 16px/1.55 var(--bsr-sans); width: 100%; padding: 0 24px 72px;
+}
+@media (prefers-color-scheme: dark) {
+    .bsr {
+        --bsr-sheet: #1B1C23; --bsr-ink: #E9E8E3; --bsr-ink-2: #B4B4BE; --bsr-ink-3: #8B8C97; --bsr-rule: #2E3039; --bsr-rule-2: #3D3F4A;
+        --bsr-blue: #A3B3FF; --bsr-hover: #21232B; --bsr-outline: rgba(255, 255, 255, .3);
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.bsr a:where(:not(.p-speeddial-action)) { color: var(--bsr-blue); text-decoration: none; }
+.bsr a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.bsr :focus-visible { outline: 2px solid var(--bsr-blue); outline-offset: 2px; border-radius: 2px; }
+.bsr h1, .bsr h2, .bsr h3 { color: var(--bsr-ink); }
+.bsr button { font: inherit; color: inherit; }
+.bsr button.bsr-link { border: 0; background: none; padding: 0; color: var(--bsr-blue); cursor: pointer; }
+.bsr button.bsr-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bsr input, .bsr select { font: 15px var(--bsr-sans); color: var(--bsr-ink); background: var(--bsr-sheet); border: 1px solid var(--bsr-rule-2);
+    border-radius: 4px; padding: 7px 10px; min-width: 0; }
+
+.bsr-crumbs { padding: 18px 0 0; font-size: 14px; color: var(--bsr-ink-3); }
+.bsr-head { padding: 22px 0 18px; }
+.bsr-head h1 { font: 650 46px/1.05 var(--bsr-serif); letter-spacing: -.02em; margin: 0 0 4px; overflow-wrap: anywhere; }
+.bsr-head .bsr-orig { font: italic 19px/1.4 var(--bsr-serif); color: var(--bsr-ink-2); margin: 0 0 8px; }
+.bsr-head .bsr-lead { font: 17px/1.55 var(--bsr-serif); color: var(--bsr-ink-2); margin: 0; max-width: 75ch; }
+.bsr-kind { display: inline-block; font-size: 13.5px; color: var(--bsr-ink-2); border: 1px solid var(--bsr-rule-2); border-radius: 4px; padding: 1px 8px; margin: 4px 0 10px; }
+.bsr-head .bsr-facts { font: 16px/1.55 var(--bsr-sans); margin: 0 0 4px; color: var(--bsr-ink-2); }
+.bsr-facts b { color: var(--bsr-ink); font-weight: 650; }
+.bsr-desc { font: 16.5px/1.6 var(--bsr-serif); max-width: 70ch; margin-top: 8px; }
+.bsr-empty, .bsr-err { font: 16.5px/1.5 var(--bsr-serif); padding: 18px 0; }
+.bsr-err button { display: block; margin-top: 10px; border: 1px solid var(--bsr-rule-2); background: var(--bsr-sheet); border-radius: 6px;
+    padding: 6px 14px; cursor: pointer; font-weight: 600; }
+
+/* series page */
+.bsr-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 48px; align-items: start; }
+.bsr-side { padding-top: 26px; display: flex; flex-direction: column; gap: 18px; }
+.bsr-side h2 { font: 700 14.5px var(--bsr-sans); margin: 0; }
+.bsr-snote { margin: 2px 0 8px; font-size: 12.5px; color: var(--bsr-ink-3); }
+.bsr-gbar { display: grid; grid-template-columns: 140px minmax(0, 1fr) 36px; gap: 10px; align-items: center; font-size: 14px; padding: 2px 0; }
+.bsr-gbar > span:first-child { overflow-wrap: anywhere; }
+.bsr-track { height: 8px; background: var(--bsr-rule); }
+.bsr-track i { display: block; height: 100%; min-width: 2px; box-shadow: inset 0 0 0 1px var(--bsr-outline); }
+.bsr-gbar b { font-weight: 400; color: var(--bsr-ink-3); text-align: right; }
+.bsr-side ul { list-style: none; margin: 0; padding: 0; }
+.bsr-side li { font-size: 15px; padding: 1px 0; overflow-wrap: anywhere; }
+.bsr-side .pi { font-size: 11px; margin-right: 6px; color: var(--bsr-ink-3); }
+/* subseries: a card each, as text with rules (identity style) */
+.bsr-sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--bsr-rule-2); padding: 18px 0 8px; }
+.bsr-sechead h2 { font: 650 22px/1.2 var(--bsr-serif); margin: 0; }
+.bsr-sechead h2 small { font: 400 14px var(--bsr-sans); color: var(--bsr-ink-3); margin-left: 8px; }
+.bsr-subs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 28px; }
+.bsr-subs li { padding: 8px 0; border-bottom: 1px solid var(--bsr-rule); }
+.bsr-subs a { font: 600 16px/1.35 var(--bsr-serif); }
+.bsr-subs small { display: block; font-size: 13.5px; color: var(--bsr-ink-3); }
+.bsr-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; border-top: 2px solid var(--bsr-ink);
+    padding: 12px 0 10px; margin-top: 18px; }
+.bsr-tools p { margin: 0; font: 17px/1.4 var(--bsr-serif); }
+.bsr-tools p span { color: var(--bsr-ink-2); font-size: 15px; }
+.bsr-tools > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 14px; color: var(--bsr-ink-2); }
+.bsr-tools label { display: inline-flex; align-items: center; gap: 8px; }
+.bsr-view { display: inline-flex; border: 1px solid var(--bsr-rule-2); border-radius: 5px; overflow: hidden; }
+.bsr-view button { border: 0; background: none; padding: 5px 12px; font-size: 14px !important; cursor: pointer; color: var(--bsr-ink-2) !important; }
+.bsr-view button[aria-pressed="true"] { background: var(--bsr-ink); color: var(--bsr-paper) !important; font-weight: 650 !important; }
+.bsr-books[aria-busy="true"] .bn-rows, .bsr-books[aria-busy="true"] .bsr-covers { opacity: .6; transition: opacity .2s; }
+/* the series number in front of each book */
+.bsr-num { display: inline-block; min-width: 2.4em; font: 600 16px/1.35 var(--bsr-sans); color: var(--bsr-ink-3); }
+.bsr-early { margin: 0; font-size: 13px; color: var(--bsr-ink-3); font-style: italic; }
+.bsr-covers { list-style: none; margin: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 16px; }
+.bsr-covers a { display: flex; flex-direction: column; gap: 4px; color: var(--bsr-ink) !important; font: 600 14.5px/1.3 var(--bsr-serif); }
+.bsr-cover { position: relative; display: block; aspect-ratio: 7 / 10; background: var(--bsr-hover); border: 1px solid var(--bsr-rule); overflow: hidden; }
+.bsr-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the number on the cover (bookseries.md) */
+.bsr-cover b { position: absolute; left: 6px; top: 6px; background: var(--bsr-ink); color: var(--bsr-paper); font: 700 13px var(--bsr-sans); padding: 1px 6px; border-radius: 3px; }
+.bsr-covers small { font: 13px var(--bsr-sans); color: var(--bsr-ink-3); }
+.bsr-paging { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-top: 18px; font-size: 14.5px; color: var(--bsr-ink-2); }
+.bsr-pages { display: inline-flex; align-items: center; gap: 14px; }
+.bsr-pages button { border: 1px solid var(--bsr-rule-2); background: var(--bsr-sheet); border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+.bsr-pages button:disabled { opacity: .45; cursor: default; }
+
+/* list page */
+.bsr-filters { border-top: 2px solid var(--bsr-ink); border-bottom: 1px solid var(--bsr-rule); padding: 16px 0 14px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; }
+.bsr-filters label.bsr-field { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--bsr-ink-3); flex: 1 1 220px; max-width: 340px; }
+.bsr-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--bsr-ink-2); padding-bottom: 8px; }
+.bsr .bsr-check input { width: 16px; height: 16px; padding: 0; }
+.bsr-rhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 16px; padding: 14px 0 8px; }
+.bsr-rhead p { margin: 0; font: 17px/1.4 var(--bsr-serif); }
+.bsr-sort { display: none !important; }
+.bsr-table { width: 100%; border-collapse: collapse; }
+.bsr-table th { text-align: left; font: 500 13.5px var(--bsr-sans); color: var(--bsr-ink-3); border-bottom: 1px solid var(--bsr-rule-2); padding: 6px 14px 6px 0; }
+.bsr-table th button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--bsr-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.bsr-table th[aria-sort="ascending"] button, .bsr-table th[aria-sort="descending"] button { color: var(--bsr-ink); font-weight: 650; }
+.bsr-table th .pi { font-size: 11px; color: var(--bsr-ink-3); }
+.bsr-table td { border-bottom: 1px solid var(--bsr-rule); padding: 6px 14px 6px 0; vertical-align: baseline; }
+.bsr-table .bsr-name { overflow-wrap: anywhere; }
+.bsr-table .bsr-name a { font: 600 16px/1.35 var(--bsr-serif); color: var(--bsr-ink); }
+.bsr-table .bsr-name a:hover { color: var(--bsr-blue); }
+.bsr-table .bsr-name small { display: block; font-size: 13px; color: var(--bsr-ink-3); }
+.bsr-table .bsr-name small a { font: 13px var(--bsr-sans); color: var(--bsr-blue); }
+.bsr-table .bsr-onm { width: 24%; font-family: var(--bsr-serif); font-style: italic; color: var(--bsr-ink-2); overflow-wrap: anywhere; }
+.bsr-table th.bsr-onm { font: 500 13.5px var(--bsr-sans); }
+.bsr-table .bsr-au { width: 22%; font-size: 14.5px; overflow-wrap: anywhere; }
+.bsr-table .bsr-n { width: 84px; text-align: right; }
+.bsr-table th.bsr-n button { flex-direction: row-reverse; }
+.bsr-table .bsr-y { width: 110px; white-space: nowrap; color: var(--bsr-ink-2); }
+.bsr-table .bsr-zero { color: var(--bsr-ink-3); font-style: italic; font-size: 14px; }
+.bsr-unit { display: none; }
+
+/* the site places the admin SpeedDial only under the current pages' classes; PrimeReact's 4rem, as on the current series page */
+.bsr .fixed-dial { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
+.bsr .fixed-dial .p-speeddial-button, .bsr.bn .fixed-dial .p-speeddial-button { width: 4rem; height: 4rem; }
+
+@media (max-width: 899px) {
+    .bsr-top { grid-template-columns: minmax(0, 1fr); }
+    .bsr-side { padding: 0 0 12px; max-width: 480px; }
+    .bsr-table .bsr-onm { display: none; }
+}
+@media (max-width: 639px) {
+    .bsr { padding: 0 16px 56px; }
+    .bsr-head h1 { font-size: 34px; }
+    .bsr-filters label.bsr-field { max-width: none; }
+    .bsr-sort { display: inline-flex !important; }
+    .bsr-table thead { display: none; }
+    .bsr-table, .bsr-table tbody, .bsr-table tr, .bsr-table td { display: block; width: auto !important; }
+    .bsr-table tr { padding: 8px 0; border-bottom: 1px solid var(--bsr-rule); }
+    .bsr-table td { border: 0; padding: 0; text-align: left !important; }
+    .bsr-table .bsr-au { font-size: 14px; color: var(--bsr-ink-2); }
+    .bsr-table .bsr-n, .bsr-table .bsr-y { display: inline; font-size: 14px; }
+    .bsr-table .bsr-y:not(:empty)::before { content: " · "; }
+    .bsr-unit { display: inline; }
+    .bsr-gbar { grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 36px; }
+}

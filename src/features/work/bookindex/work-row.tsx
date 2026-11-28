@@ -28,6 +28,9 @@ export interface IndexRow {
     editions: IndexEdition[];
     /** with a tag's similar tags (tag page): which of them the work has, the tag first */
     matched_tags?: { id: number; name: string }[];
+    first_edition?: { id: number; pubyear: number | null } | null;
+    /** with covers=1 (book series page, Kannet): the first printing's cover */
+    cover?: { image_src: string; thumb_src?: string | null } | null;
 }
 export interface IndexPage { total: number; page: number; rows: number; works: IndexRow[] }
 
@@ -64,7 +67,8 @@ const Publication = ({ e, translators }: { e: IndexEdition; translators: boolean
  * then every other printing on its own line with its title when it differs from the work's, translators when they change,
  * publisher, year and series. A reprint that differs only by number and year is left out (printingLines).
  */
-export const WorkRow = ({ w, showAuthor, note }: { w: IndexRow; showAuthor: boolean; note?: ReactNode }) => {
+/** lead: something in front of the title, such as a book series' number on the series page, where hideSeries leaves the series out. */
+export const WorkRow = ({ w, showAuthor, note, lead, hideSeries = false }: { w: IndexRow; showAuthor: boolean; note?: ReactNode; lead?: ReactNode; hideSeries?: boolean }) => {
     const [firstLine, ...rest] = printingLines(w.editions);
     const first = firstLine?.edition;
     const foreign = !!w.orig_title && w.orig_title !== w.title;
@@ -72,6 +76,7 @@ export const WorkRow = ({ w, showAuthor, note }: { w: IndexRow; showAuthor: bool
         <li className="bn-row">
             <div className="bn-row-main">
                 <p className="bn-tline">
+                    {lead}
                     {showAuthor && (
                         <><span className="bn-a">{w.authors.length > 0 && !/\(toim\.\)/.test(w.author_str ?? "") ? <People people={w.authors} /> : naturalAuthors(w.author_str)}</span>: </>
                     )}
@@ -83,7 +88,7 @@ export const WorkRow = ({ w, showAuthor, note }: { w: IndexRow; showAuthor: bool
                 </p>
                 <p className="bn-s bn-first">
                     {first && <Mark e={first} />}
-                    {w.bookseries && (
+                    {w.bookseries && !hideSeries && (
                         <span className="bn-ser">
                             {w.bookseries.partof && <><Link to={`/bookseries/${w.bookseries.partof.id}`}>{w.bookseries.partof.name}</Link> › </>}
                             <Link to={`/bookseries/${w.bookseries.id}`}>{w.bookseries.name}</Link>{w.bookseriesnum ? ` ${w.bookseriesnum}` : ""}.{" "}

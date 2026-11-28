@@ -2,7 +2,7 @@
 
 **Routes:** `/bookseries` (list) and `/bookseries/:id` · **Code:** `src/features/bookseries/routes/bookseries-list-page.tsx`, `bookseries-page.tsx`,
 `src/features/work/components/work-list.tsx`; backend `GET /api/bookseries`, `/api/bookseries/:id`
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; both pages implemented as admin-only trials in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** Kiekkomaailma (Discworld, 34 books, https://www.sf-bibliografia.fi/bookseries/488) and Soturikissat (Warriors, 10 subseries, https://www.sf-bibliografia.fi/bookseries/374).
 **Mockup:** [`../mockups/series.html`](../mockups/series.html) with [`series-data.js`](../mockups/series-data.js) (real data): `?v=bs` Kiekkomaailma, `?v=sub` Soturikissat,
 `?v=bslist` the list. The same mockup has the [publisher series](pubseries.md). The yellow bar switches visitor / logged-in / admin and light / dark.
@@ -44,6 +44,43 @@ More: [before, whole Discworld page](../images/bookseries/before-bs-discworld-fu
 4. **Sidebar:** genre bars and links. Admins keep the SpeedDial (new series, edit, delete).
 5. **List page:** filter bar (name, author, "Vain pääsarjat"), table with name, original name, authors, number of books and
    years; subseries show "osa sarjaa …" under the name; every column sorts; state in the URL; cards on a phone.
+
+## Implementation (2026-11-28): both pages as admin-only trials
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi kirjasarjaluettelo*
+(`suomisf.bookseriesListVersion`) and *Uusi kirjasarjan sivu* (`suomisf.bookseriesPageVersion`), or Shift+U; everyone else gets the
+current pages. Code: `src/features/bookseries/new/` (pages, `bookseries-state.ts` with Vitest tests, `bookseries-new.css`), switches in
+`src/features/bookseries/routes/bookseries-switches.tsx`.
+
+- **Backend:** `GET /api/bookseriesindex` (200 kB, 0.04 s; the current list sends every work, 4.4 MB) and
+  `GET /api/bookseries/:id/summary` (authors, own and subseries counts, first Finnish year, publishers of the first printings, genres,
+  subseries cards). The books come from `GET /api/bookindex` with the new `bookseries` filter and sorts `series` (`bookseriesorder`,
+  then the number) and `finnish` (each work's first printing), and `covers=1` for Kannet.
+- **Series page:** crumbs (with the parent for a subseries); name, the original name only when there is one (fixes the empty `<h2>`),
+  "Kirjasarja", "Osa sarjaa …" for a subseries; the facts line "Terry Pratchett. 34 kirjaa, suomeksi vuodesta 1993. Karisto." (and "ja N
+  alasarjoissa"); description; genre bars and links in the sidebar. *Alasarjat*: a card per subseries with its original name, books and
+  years, oldest first, and the total in the heading ("10 sarjaa, 61 kirjaa"). Books in **Sarjan järjestys** by default, then
+  Suomennosjärjestys or Nimi; Lista (default) or Kannet (the number on each cover). URL: `jarjestys`, `kannet=1`, `sivu`.
+- **Rows:** the book index's text row (owner, 2026-11-26: the agreed row is reused on every work list) instead of the plan's cover row,
+  with the series number in front (`lead`) and the series not repeated on its own page (`hideSeries`); a one-writer series leaves the
+  writer out of the rows, as the header names them. "ennen aiempia osia" (kept, decided) under a book whose first Finnish printing is
+  earlier than that of a book before it in reading order (`publishedBeforeEarlier`): in Discworld Mort, Noitasiskokset, Vartijat hoi!
+  and Viikatemies.
+- **List page:** header with the count and how many are subseries; name (or original name) and writer search, *Vain pääsarjat*; a table
+  of name ("osa sarjaa …" under a subseries), original name, writers, books and years, the count and years sorting; cards on a phone.
+  URL: `nimi`, `tekija`, `paasarjat=1`, `jarjestys`, `suunta`. "Merkittävä sarja" is not shown (decided).
+- **Admin tools** as on the current page: Uusi kirjasarja, Muokkaa (the current form, the series loaded when opened), Poista (off while
+  the series has books, and guarded in the command).
+- **Tests:** backend `tests/api/test_bookseriespage.py`; Vitest `bookseries-state.test.ts`; Playwright `tests/admin/bookseries-new.spec.ts`,
+  the dial in `identity-dial.spec.ts`, `tests/anon|user/bookseries-version.spec.ts`.
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New pages (dev database) |
+|---|---|---|---|
+| Series | 867 | 867 | 867 |
+| Kiekkomaailma | 34 books | 34, no subseries | 34; first Finnish printing 1993 (Noitasiskokset) |
+| Soturikissat | 10 subseries | 6 books, 10 subseries | 6 books and 61 in 10 subseries |
 
 ## Shared principles used or added
 

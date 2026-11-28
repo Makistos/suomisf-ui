@@ -20,9 +20,9 @@ import FrontPageSwitch from './features/front/front-page-switch';
 // own chunk, loaded on demand. Before this the whole app — every stats
 // chart, every admin form, every rarely-visited page — shipped in one
 // 2.58 MB main bundle regardless of which page a visitor landed on.
-const MagazinesPage = lazy(() => import('./features/magazine/routes/magazines-page').then(m => ({ default: m.MagazinesPage })));
-const MagazinePage = lazy(() => import('./features/magazine/routes/magazine-page').then(m => ({ default: m.MagazinePage })));
-const IssuePage = lazy(() => import('./features/issue/routes/issue-page').then(m => ({ default: m.IssuePage })));
+const MagazinesPageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.MagazinesPageSwitch })));
+const MagazinePageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.MagazinePageSwitch })));
+const IssuePageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.IssuePageSwitch })));
 const PeoplePage = lazy(() => import('./features/person').then(m => ({ default: m.PeoplePage })));
 const PersonPageSwitch = lazy(() => import('./features/person').then(m => ({ default: m.PersonPageSwitch })));
 // Admins can switch to the new work page under trial (Shift+U); everyone else gets the current one.
@@ -80,9 +80,9 @@ root.render(
             <Route path="shortstoryindex" element={<ShortSearchPage />} />
             <Route path="people" element={<PeoplePage />} />
             <Route path="people/:itemId" element={<PersonPageSwitch id={null} />} />
-            <Route path="magazines" element={<MagazinesPage />} />
-            <Route path="magazines/:magazineId" element={<MagazinePage />} />
-            <Route path="issues/:itemId" element={<IssuePage id={null} />} />
+            <Route path="magazines" element={<MagazinesPageSwitch />} />
+            <Route path="magazines/:magazineId" element={<MagazinePageSwitch />} />
+            <Route path="issues/:itemId" element={<IssuePageSwitch />} />
             <Route path="works/:itemId" element={<WorkPageSwitch />} />
             <Route path="editions/:itemId" element={<WorkPageSwitch />} />
             <Route path="bookseries" element={<BookseriesListPage />} />

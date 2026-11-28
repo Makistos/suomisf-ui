@@ -9,6 +9,8 @@ const PAGES = [
     { name: 'short story', key: 'suomisf.shortPageVersion', url: '/shorts/1028' },
     { name: 'publisher', key: 'suomisf.publisherPageVersion', url: '/publishers/387' },
     { name: 'tag', key: 'suomisf.tagPageVersion', url: '/tags/303' },
+    { name: 'magazine', key: 'suomisf.magazinePageVersion', url: '/magazines/47' },
+    { name: 'issue', key: 'suomisf.issuePageVersion', url: '/issues/767' },
 ];
 // Every new page with an admin SpeedDial goes here (2026-11-27: the publisher page's icons came out link-blue again).
 // src/components/identity-css.test.ts checks the stylesheets of all identity pages for the same mistake.

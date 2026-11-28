@@ -58,7 +58,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | People list | `/people` | [people-list.md](pages/people-list.md) | Agreed | Not started |
 | Book index, works by type, non-fiction | `/bookindex`, `/nonfiction` | [book-index.md](pages/book-index.md) | Agreed; `/bookindex` in admin-only trial, 2026-11-26 | Admin trial: `/bookindex` 2026-11-26, `/nonfiction` 2026-11-28 |
 | Short story index | `/shortstoryindex` | [short-index.md](pages/short-index.md) | Agreed | Not started |
-| Magazines, magazine, issue | `/magazines`, `/magazines/:id`, `/issues/:id` | [magazines.md](pages/magazines.md) | Agreed | Not started |
+| Magazines, magazine, issue | `/magazines`, `/magazines/:id`, `/issues/:id` | [magazines.md](pages/magazines.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Book series | `/bookseries`, `/bookseries/:id` | [bookseries.md](pages/bookseries.md) | Agreed | Not started |
 | Publisher series | `/pubseries`, `/pubseries/:id` | [pubseries.md](pages/pubseries.md) | Agreed | Not started |
 | Publishers | `/publishers`, `/publishers/:id` | [publishers.md](pages/publishers.md) | Agreed; `/publishers` and `/publishers/:id` in admin-only trial, 2026-11-26 | Admin trial, 2026-11-26 |

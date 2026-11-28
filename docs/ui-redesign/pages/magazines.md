@@ -2,7 +2,7 @@
 
 **Routes:** `/magazines`, `/magazines/:id`, `/issues/:id` · **Code:** `src/features/magazine/routes/magazines-page.tsx`, `magazine-page.tsx`,
 `src/features/issue/routes/issue-page.tsx`; backend `GET /api/magazines`, `/api/magazines/:id`, `/api/issues/:id`
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; all three pages implemented as admin-only trials in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** the list (58 magazines), Tähtivaeltaja (168 issues, https://www.sf-bibliografia.fi/magazines/47) and its issue 2/2000 (https://www.sf-bibliografia.fi/issues/767).
 **Mockup:** [`../mockups/magazines.html`](../mockups/magazines.html) with [`magazines-data.js`](../mockups/magazines-data.js) (real data): `?v=list`, `?v=mag`, `?v=issue`.
 The yellow bar switches visitor / admin and light / dark.
@@ -56,6 +56,49 @@ phones: [list](../images/magazines/after-list-mobile.png), [magazine](../images/
 2. **Named navigation:** "‹ Edellinen 1 / 2000 | Kaikki numerot | Seuraava 3 / 2000 ›".
 3. **Contents grouped by type** (Novellit, Artikkelit, Runot…) as tables with title (original title and year under it), author and translator.
    All groups use the same column widths. Admins keep the SpeedDial (edit issue, edit contents, delete).
+
+## Implementation (2026-11-28): the three pages as admin-only trials
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi lehtiluettelo*
+(`suomisf.magazinesPageVersion`), *Uusi lehden sivu* (`suomisf.magazinePageVersion`) and *Uusi numerosivu* (`suomisf.issuePageVersion`),
+or Shift+U; everyone else gets the current pages. Code: `src/features/magazine/new/` (list, magazine, `magazine-state.ts` with Vitest
+tests, `magazine-new.css`), `src/features/issue/new/issue-page-new.tsx`, switches in `src/features/magazine/routes/magazine-switches.tsx`.
+
+- **Backend, additive only** (the current pages ignore the new fields): `GET /api/magazines/:id` adds `current_editors` and
+  `current_issue` (the Päätoimittaja of the latest issue that names one); `GET /api/issues/:id` adds `prev_cover_number` and
+  `next_cover_number`. The list needed no change: `GET /api/magazines` already gives each issue's year (40 kB for 58 magazines), so
+  the page counts issues and years itself.
+- **List:** header with the count sentence and the intro as a quiet note; name search (as typed), type chips (the types that have
+  magazines: Kaikki, Fanzine, SF-lehdet), *Vain luetteloidut*; a table of name, type, years and issues where every column sorts
+  (magazines without issues last in the year and count sorts, with "numeroita ei ole vielä luetteloitu"); cards with a sort select on
+  a phone. URL: `haku`, `tyyppi`, `luetteloidut=1`, `jarjestys`, `suunta`. Issues with no year recorded show "vuosi puuttuu" (Aikalisä).
+- **Magazine:** crumbs; name, type, the facts line (linked publisher, issues and years, ISSN); "Päätoimittaja Toni Jerrman (viimeisin
+  tieto: numero 4/2025)", both linked; the description; *Kotisivu* with its address in the sidebar. *Numerot*: Lista (default) with a
+  row a year and the numbers without the year (`shortIssueNumber`), each with the full name in its tooltip; *Kannet* the covers by year
+  with the number under each (`nakyma=kannet`). Admin dial as on the current page (Uusi lehti, Uusi numero, Muokkaa, Poista).
+- **Issue:** crumbs Lehdet / magazine; the cover (with the current page's upload and delete for admins), the magazine linked above the
+  number, the subtitle, *Päätoimittaja*, *Kansikuva* (with "oik." and the role's description as before) and *Sivuja* as labelled rows,
+  the link and notes; named previous / next by running count with *Kaikki numerot*; contents grouped by type (Novellit, …, Artikkelit,
+  Esipuheet, Jälkisanat) in tables of title (original title, year and genres under it), writer and translator with the same column
+  widths, cards on a phone. Admin dial as on the current page (Muokkaa, Artikkelit ja novellit, Poista numero).
+- **Left out:** the sidebar's "Kaikki lehden novellit ja artikkelit": the short story search takes no filters from the URL, so there
+  is nothing to link to yet; it belongs to the [short story index](short-index.md) redesign.
+- **Tests:** backend `test_magazines_issues.py` (current editor, named neighbours); Playwright `tests/admin/magazines-new.spec.ts`,
+  `magazine-new.spec.ts`, `issue-new.spec.ts`, both dials in `identity-dial.spec.ts`, `tests/anon|user/magazines-version.spec.ts`.
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New pages (dev database) |
+|---|---|---|---|
+| Magazines, catalogued | 58, 43 | 58, 43 | 58, 43 |
+| Tähtivaeltaja issues, years | 168 | 168, 1984–2025 | 168, 1984–2025 |
+| Current editor | Toni Jerrman (4/2025) | Toni Jerrman edits the latest issues | Toni Jerrman, numero 4/2025 |
+| 2 / 2000 contents | Novellit (2), Artikkelit (3) | 2 Novelli, 3 Artikkeli; editor Toni Jerrman, cover Eliza Maria Sandell | the same |
+
+### Notes: possible issues on the live site (not fixed here)
+
+1. One magazine (Aikalisä) has catalogued issues without a year; the current list then prints nothing for its years.
+2. The current issue page's *Poista numero* passes the issue id where the confirm popup expects a click event.
 
 ## Shared principles used or added
 

@@ -45,13 +45,13 @@ const AwardPageSwitch = lazy(() => import('./features/award/routes/award-switche
 const Changes = lazy(() => import('./features/changes/routes/changes-page').then(m => ({ default: m.Changes })));
 const LatestAdditions = lazy(() => import('./features/latest/routes/latest-additions').then(m => ({ default: m.LatestAdditions })));
 const FAQ = lazy(() => import('./faq').then(m => ({ default: m.FAQ })));
-const ProfilePage = lazy(() => import('@features/user/routes/profile-page'));
-const UsersPage = lazy(() => import('@features/user/routes/users-page').then(m => ({ default: m.UsersPage })));
+const ProfilePageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.ProfilePageSwitch })));
+const UsersPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.UsersPageSwitch })));
 const ShortPageSwitch = lazy(() => import('@features/short/routes/short-page-switch').then(m => ({ default: m.ShortPageSwitch })));
 const NonfictionSwitch = lazy(() => import('@features/work/routes/nonfiction-switch').then(m => ({ default: m.NonfictionSwitch })));
 const StatsPage = lazy(() => import('@features/stats').then(m => ({ default: m.StatsPage })));
 const SearchResultsPage = lazy(() => import('@features/search/routes/search-results-page'));
-const AdminPage = lazy(() => import('@features/admin/routes/admin-page'));
+const AdminPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.AdminPageSwitch })));
 const SuggestionPage = lazy(() => import('@features/suggestion').then(m => ({ default: m.SuggestionPage })));
 
 // console.log(process.env)
@@ -104,10 +104,10 @@ root.render(
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/suggestions" element={<SuggestionPage />} />
             <Route path="/home-alt" element={<HomeAlt />} />
-            <Route path="/users" element={<UsersPage />} />
-            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/users" element={<UsersPageSwitch />} />
+            <Route path="/admin" element={<AdminPageSwitch />} />
             <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="/users/:itemId" element={<ProfilePage id={null} />} />
+            <Route path="/users/:itemId" element={<ProfilePageSwitch />} />
             <Route path="*" element={<LoadError notFoundTitle="Sivua ei löydy" notFoundText="Tarkista osoite." />} />
           </Route>
         </Routes>

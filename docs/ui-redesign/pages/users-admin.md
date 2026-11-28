@@ -4,7 +4,7 @@
 `src/features/user/components/` (owned-books, read-books, user-stats, collection-stats-dialog, user-collection-charts),
 `src/features/admin/routes/admin-page.tsx` and its components; backend `GET /api/users`, `/api/users/:id`, `/api/editions/owned/:id`,
 `/api/editions/wishlist/:id`, `/api/works/read/:id`, `/api/users/:id/stats/genres`, `/api/user/:id/collection/stats`
-**Status:** Agreed · **Updated:** 2026-11-23
+**Status:** Agreed; all three pages implemented as admin-only trials in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Samples:** the user list (12 users) and the profile of user 2 (986 editions owned, 47 on the wishlist, 27 read, https://www.sf-bibliografia.fi/users/2).
 The admin page needs an admin login, so its before state is described from the code.
 **Mockup:** [`../mockups/users.html`](../mockups/users.html) with [`users-data.js`](../mockups/users-data.js) (real data): `?v=owned`, `?v=read`, `?v=stats`,
@@ -64,6 +64,42 @@ before: [luetut](../images/users/before-profile-read.png), [admin page as a visi
 3. **One tool visible at a time** on the same page (decided), the chosen tool in the URL (`/admin?tyokalu=asiasanaparit`), so only that tool loads
    its data. The tools keep their current UI, restyled. The mockup's rows in the similar-tags tool are made-up examples (the real data needs an admin login).
    On a phone the list becomes a scrolling row above the tool.
+
+## Implementation (2026-11-28): the three pages as admin-only trials
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi profiilisivu*
+(`suomisf.profilePageVersion`), *Uusi käyttäjäluettelo* (`suomisf.usersPageVersion`) and *Uusi ylläpitosivu*
+(`suomisf.adminPageVersion`), or Shift+U; everyone else gets the current pages. Code: `src/features/user/new/` (profile, user list,
+`user-state.ts` with Vitest tests, `user-new.css`), `src/features/admin/new/admin-page-new.tsx`, switches in
+`src/features/user/routes/user-switches.tsx`.
+
+- **Backend:** a new route, `GET /api/users/:id/books` (`app/impl_userbooks.py`), instead of changing the three list endpoints the
+  current profile uses (build rule 3): one list a request with paging (25/50), search, the condition or opinion filter, sorts, the
+  three counts, and prices for the page's rows only. A collection page is 9 kB in 0.03 s (the whole collection: 333 kB).
+- **Profile:** crumbs; name with a soft "Ylläpitäjä" chip; the facts line; for the owner, a note that everything is visible to all
+  (decided: public); tabs Kokoelma, Muistilista, Luetut, Tilastot with counts, by name in the URL (`nakyma`). The lists: search (Enter),
+  sort, condition chips K5–K1 (collection) or opinion chips (Luetut); a table of book (title linked to the work, author in natural
+  order), publisher (linked) and year, printing written out ("2. laitos, 9. painos"), condition, price with its match in words
+  ("täsmälleen sama painos", "hyvä vastine"…) instead of unexplained colours, and note; the wishlist has no condition column. Paged on
+  the server. *Lataa CSV* for the owner (the whole list, from the current endpoints); the PDF export is not carried over yet.
+  **Tilastot:** four numbers (editions, value, pages, shelf space), the value line with *Kokoelman arvon erittely* (the current dialog),
+  and bars for genres (genre colours), the ten biggest publishers, printing decades, and read genres when there are any. Cards on a
+  phone. URL: `nakyma`, `haku`, `jarjestys`, `kunto`, `mielipide`, `sivu`, `riveja`. Finnish loading and error texts.
+- **User list:** the count sentence; name search and chips Kaikki / Ylläpitäjät / Kokoelma luetteloitu (`haku`, `rajaus`); a table
+  sorted by collection size with a soft role chip and "–" for empty counts; the user named "?" shows as "nimetön käyttäjä (id 6)".
+- **Admin:** quick actions (Uusi teos, Uusi henkilö: the same forms as the menu; Muutokset; Käyttäjät); the tool buttons, each with
+  a sentence, in a row above the chosen tool (owner, 2026-11-28: on top instead of the plan's list on the left; the tool has no heading
+  of its own, as its button names it), only that tool rendered and loading its data (`tyokalu`: `keskeneraiset`, `kirjasampo`,
+  `asiasanaparit`, `linkkilahteet`); the tools themselves unchanged. On a narrow screen the row scrolls sideways.
+- **Tests:** backend `tests/api/test_userbooks.py`; Vitest `user-state.test.ts`; Playwright `tests/admin/user-pages-new.spec.ts`,
+  `tests/anon|user/user-pages-version.spec.ts` (including "Ei käyttöoikeutta" at `/admin`).
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New pages (dev database) |
+|---|---|---|---|
+| Users | 12 | 12 | 14 (the test users are added to the dev database) |
+| User 2: collection, wishlist, read | 986, 47, 27 | 986, 47, 27 | 984, 48, 0 (older database; no read marks) |
 
 ## Shared principles used or added
 

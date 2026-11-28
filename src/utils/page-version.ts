@@ -25,6 +25,9 @@ export const PUBSERIES_PAGE_VERSION_KEY = "suomisf.pubseriesPageVersion";
 export const BOOKSERIES_LIST_VERSION_KEY = "suomisf.bookseriesListVersion";
 export const BOOKSERIES_PAGE_VERSION_KEY = "suomisf.bookseriesPageVersion";
 export const SHORTINDEX_PAGE_VERSION_KEY = "suomisf.shortindexPageVersion";
+export const PROFILE_PAGE_VERSION_KEY = "suomisf.profilePageVersion";
+export const USERS_PAGE_VERSION_KEY = "suomisf.usersPageVersion";
+export const ADMIN_PAGE_VERSION_KEY = "suomisf.adminPageVersion";
 export const PAGE_VERSION_HOTKEY = "Shift+U";
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };

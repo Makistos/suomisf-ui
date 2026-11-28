@@ -1,0 +1,129 @@
+/* Profile, user list and admin page in the identity style (work-identity.md tokens and type), layout from users-admin.md.
+   Scoped under .usr so the rest of the site keeps its look; the site's own page background, as on every identity page. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.usr {
+    --usr-paper: Canvas; --usr-sheet: #FFFFFF; --usr-ink: #1D1F2B; --usr-ink-2: #4F5262; --usr-ink-3: #66697A;
+    --usr-rule: #DADBD4; --usr-rule-2: #C4C6BE; --usr-blue: #2B44B8; --usr-hover: #ECEEE8; --usr-outline: rgba(0, 0, 0, 0);
+    --usr-serif: 'PN Literata', Georgia, serif; --usr-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--usr-paper); color: var(--usr-ink); font: 16px/1.55 var(--usr-sans); width: 100%; padding: 0 24px 72px;
+}
+@media (prefers-color-scheme: dark) {
+    .usr {
+        --usr-sheet: #1B1C23; --usr-ink: #E9E8E3; --usr-ink-2: #B4B4BE; --usr-ink-3: #8B8C97; --usr-rule: #2E3039; --usr-rule-2: #3D3F4A;
+        --usr-blue: #A3B3FF; --usr-hover: #21232B; --usr-outline: rgba(255, 255, 255, .3);
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.usr a:where(:not(.p-speeddial-action)) { color: var(--usr-blue); text-decoration: none; }
+.usr a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.usr :focus-visible { outline: 2px solid var(--usr-blue); outline-offset: 2px; border-radius: 2px; }
+.usr h1, .usr h2, .usr h3 { color: var(--usr-ink); }
+.usr button { font: inherit; color: inherit; }
+.usr button.usr-link { border: 0; background: none; padding: 0; color: var(--usr-blue); cursor: pointer; }
+.usr button.usr-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the admin tools keep their PrimeReact fields (the icon padding of a search field) */
+.usr input:where(:not(.p-inputtext)), .usr select:where(:not(.p-inputtext)) { font: 15px var(--usr-sans); color: var(--usr-ink); background: var(--usr-sheet); border: 1px solid var(--usr-rule-2);
+    border-radius: 4px; padding: 7px 10px; min-width: 0; }
+
+.usr-crumbs { padding: 18px 0 0; font-size: 14px; color: var(--usr-ink-3); }
+.usr-head { padding: 22px 0 16px; }
+.usr-head h1 { font: 650 46px/1.05 var(--usr-serif); letter-spacing: -.02em; margin: 0 0 8px; overflow-wrap: anywhere; }
+.usr-head .usr-lead { font: 17px/1.55 var(--usr-serif); color: var(--usr-ink-2); margin: 0; max-width: 75ch; }
+.usr-role { display: inline-block; font: 400 13px/1.5 var(--usr-sans); letter-spacing: 0; color: var(--usr-ink-2); border: 1px solid var(--usr-rule-2); border-radius: 4px; padding: 0 7px; margin-left: 8px; vertical-align: 2px; }
+.usr-head .usr-facts { font: 16px/1.55 var(--usr-sans); color: var(--usr-ink-2); margin: 4px 0 0; }
+.usr-facts b { color: var(--usr-ink); font-weight: 650; }
+.usr-head .usr-note { font: 14px/1.55 var(--usr-sans); color: var(--usr-ink-2); margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--usr-rule-2); max-width: 75ch; }
+.usr-empty, .usr-err { font: 16.5px/1.5 var(--usr-serif); padding: 18px 0; }
+.usr-err button { display: block; margin-top: 10px; border: 1px solid var(--usr-rule-2); background: var(--usr-sheet); border-radius: 6px;
+    padding: 6px 14px; cursor: pointer; font-weight: 600; }
+
+/* tabs with counts, the chosen one underlined */
+.usr-tabs { display: flex; flex-wrap: wrap; gap: 0 26px; border-bottom: 1px solid var(--usr-rule-2); }
+.usr-tabs button { border: 0; background: none; padding: 10px 0 9px; cursor: pointer; font-size: 15.5px !important; color: var(--usr-ink-2) !important;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.usr-tabs button[aria-selected="true"] { color: var(--usr-ink) !important; font-weight: 650 !important; border-bottom-color: var(--usr-ink); }
+.usr-tabs small { font-size: 13px; color: var(--usr-ink-3); margin-left: 6px; font-weight: 400; }
+
+/* filters above the list */
+.usr-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; padding: 14px 0 10px; border-bottom: 1px solid var(--usr-rule); }
+.usr-filters label { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--usr-ink-3); }
+.usr-search { flex: 1 1 240px; max-width: 360px; }
+.usr-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 4px; }
+.usr-chip { border: 1px solid var(--usr-rule-2); background: var(--usr-sheet); border-radius: 999px; padding: 4px 12px; font-size: 14px !important; cursor: pointer; }
+.usr-chip[aria-pressed="true"] { background: var(--usr-ink); border-color: var(--usr-ink); color: var(--usr-paper) !important; }
+.usr-export { display: inline-flex; gap: 10px; margin-left: auto; padding-bottom: 6px; font-size: 14px; }
+.usr-rhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 16px; padding: 12px 0 6px; }
+.usr-rhead p { margin: 0; font: 17px/1.4 var(--usr-serif); }
+.usr-list[aria-busy="true"] tbody { opacity: .6; transition: opacity .2s; }
+
+/* tables (cards on a phone) */
+.usr-table { width: 100%; border-collapse: collapse; }
+.usr-table th { text-align: left; font: 500 13.5px var(--usr-sans); color: var(--usr-ink-3); border-bottom: 1px solid var(--usr-rule-2); padding: 6px 14px 6px 0; }
+.usr-table td { border-bottom: 1px solid var(--usr-rule); padding: 6px 14px 6px 0; vertical-align: baseline; overflow-wrap: anywhere; }
+.usr-table .usr-book a { font: 600 16px/1.35 var(--usr-serif); }
+.usr-table .usr-book small { display: block; font-size: 13.5px; color: var(--usr-ink-2); }
+.usr-table .usr-n { text-align: right; white-space: nowrap; width: 90px; }
+.usr-table .usr-dim { color: var(--usr-ink-3); }
+.usr-table .usr-price { white-space: nowrap; text-align: right; }
+.usr-table .usr-price small { display: block; font-size: 12.5px; color: var(--usr-ink-3); }
+.usr-table .usr-cond { white-space: nowrap; }
+.usr-label { display: none; color: var(--usr-ink-3); }
+.usr-paging { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-top: 16px; font-size: 14.5px; color: var(--usr-ink-2); }
+.usr-pages { display: inline-flex; align-items: center; gap: 14px; }
+.usr-pages button { border: 1px solid var(--usr-rule-2); background: var(--usr-sheet); border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+.usr-pages button:disabled { opacity: .45; cursor: default; }
+
+/* statistics: summary numbers, the value panel, bars */
+.usr-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--usr-rule); }
+.usr-numbers div { display: flex; flex-direction: column; }
+.usr-numbers b { font: 650 28px/1.2 var(--usr-serif); }
+.usr-numbers span { font-size: 13.5px; color: var(--usr-ink-3); }
+.usr-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--usr-rule); }
+.usr-value p { margin: 0; }
+.usr-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 40px; padding-top: 16px; }
+.usr-bars h3 { font: 700 14.5px var(--usr-sans); margin: 0; }
+.usr-snote { margin: 2px 0 8px; font-size: 12.5px; color: var(--usr-ink-3); }
+.usr-bar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 14px; padding: 2px 0; }
+.usr-bar > span:first-child { overflow-wrap: anywhere; }
+.usr-track { height: 8px; background: var(--usr-rule); }
+.usr-track i { display: block; height: 100%; min-width: 2px; background: var(--usr-ink-3); box-shadow: inset 0 0 0 1px var(--usr-outline); }
+.usr-bar b { font-weight: 400; color: var(--usr-ink-3); text-align: right; }
+
+/* admin: the tool buttons above the chosen tool (owner, 2026-11-28) */
+.usr-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 15px; }
+.usr-actions button { border: 1px solid var(--usr-rule-2); background: var(--usr-sheet); border-radius: 5px; padding: 5px 12px; cursor: pointer; }
+.usr-admin { border-top: 2px solid var(--usr-ink); padding-top: 12px; }
+.usr-tools { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    border-bottom: 1px solid var(--usr-rule-2); }
+.usr-tools button { display: block; width: 100%; height: 100%; text-align: left; border: 0; border-bottom: 3px solid transparent; background: none;
+    padding: 8px 12px 10px; margin-bottom: -1px; cursor: pointer; }
+.usr-tools button b { display: block; font: 600 15.5px var(--usr-sans); }
+.usr-tools button span { display: block; font-size: 13px; color: var(--usr-ink-3); }
+.usr-tools button[aria-current="true"] { border-bottom-color: var(--usr-ink); background: var(--usr-hover); }
+
+/* the site places the admin SpeedDial only under the current pages' classes (none on these pages) */
+.usr .fixed-dial { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
+.usr .fixed-dial .p-speeddial-button { width: 4rem; height: 4rem; }
+
+@media (max-width: 899px) {
+    .usr-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .usr-tools { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: thin; }
+    .usr-tools li { flex: 0 0 auto; }
+    .usr-tools button span { display: none; }
+}
+@media (max-width: 639px) {
+    .usr { padding: 0 16px 56px; }
+    .usr-head h1 { font-size: 34px; }
+    .usr-search { max-width: none; }
+    .usr-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .usr-tabs button { flex: 0 0 auto; }
+    .usr-table thead { display: none; }
+    .usr-table, .usr-table tbody, .usr-table tr, .usr-table td { display: block; width: auto !important; }
+    .usr-table tr { padding: 8px 0; border-bottom: 1px solid var(--usr-rule); }
+    .usr-table td { border: 0; padding: 0; text-align: left !important; font-size: 14.5px; }
+    .usr-table td:empty { display: none; }
+    .usr-label { display: inline; }
+    .usr-table .usr-price small { display: inline; margin-left: 6px; }
+    .usr-bar { grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 40px; }
+}

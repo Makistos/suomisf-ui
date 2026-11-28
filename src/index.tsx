@@ -40,8 +40,8 @@ const ShortSearchPage = lazy(() => import('./features/short/routes/short-search-
 const BookIndexSwitch = lazy(() => import('./features/work/routes/book-index-switch').then(m => ({ default: m.BookIndexSwitch })));
 const TagsPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagsPageSwitch })));
 const TagPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagPageSwitch })));
-const Awards = lazy(() => import('./features/award/routes/awards-page').then(m => ({ default: m.Awards })));
-const AwardPage = lazy(() => import('./features/award/routes/award-page').then(m => ({ default: m.AwardPage })));
+const AwardsPageSwitch = lazy(() => import('./features/award/routes/award-switches').then(m => ({ default: m.AwardsPageSwitch })));
+const AwardPageSwitch = lazy(() => import('./features/award/routes/award-switches').then(m => ({ default: m.AwardPageSwitch })));
 const Changes = lazy(() => import('./features/changes/routes/changes-page').then(m => ({ default: m.Changes })));
 const LatestAdditions = lazy(() => import('./features/latest/routes/latest-additions').then(m => ({ default: m.LatestAdditions })));
 const FAQ = lazy(() => import('./faq').then(m => ({ default: m.FAQ })));
@@ -73,8 +73,8 @@ root.render(
         <Routes>
           <Route path="/" element={<App />}>
             <Route index element={<FrontPageSwitch />} />
-            <Route path="awards" element={<Awards />} />
-            <Route path="awards/:itemId" element={<AwardPage id={null} />} />
+            <Route path="awards" element={<AwardsPageSwitch />} />
+            <Route path="awards/:itemId" element={<AwardPageSwitch />} />
             <Route path="bookindex" element={<BookIndexSwitch />} />
             <Route path="faq" element={<FAQ />} />
             <Route path="shortstoryindex" element={<ShortSearchPage />} />

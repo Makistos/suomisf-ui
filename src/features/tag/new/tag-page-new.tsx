@@ -79,14 +79,16 @@ const StoryRow = ({ s, showType }: { s: Short; showType: boolean }) => {
 const Description = ({ html }: { html: string }) => {
     const ref = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
-    const [long, setLong] = useState(false);
+    // null while measuring: clamped to see whether it overflows; a text that fits loses the clamp and its fade.
+    // The caller keys it by the text, so a new text is measured afresh.
+    const [long, setLong] = useState<boolean | null>(null);
     useLayoutEffect(() => {
         const el = ref.current;
-        if (el && !open) setLong(el.scrollHeight > el.clientHeight + 2);
-    }, [html, open]);
+        if (el && long === null) setLong(el.scrollHeight > el.clientHeight + 2);
+    }, [long]);
     return (
         <>
-            <div ref={ref} id="tg-desc" className={`tg-desc html-content${open ? "" : " tg-clamped"}`} dangerouslySetInnerHTML={safeHtml(html)} />
+            <div ref={ref} id="tg-desc" className={`tg-desc html-content${open || long === false ? "" : " tg-clamped"}`} dangerouslySetInnerHTML={safeHtml(html)} />
             {long && (
                 <button type="button" className="tg-link" aria-expanded={open} aria-controls="tg-desc" onClick={() => setOpen(!open)}>
                     {open ? "Näytä vähemmän" : "Näytä koko kuvaus"}
@@ -193,7 +195,7 @@ export const TagPageNew = () => {
                             <h1>{data.name}</h1>
                             <span className="tg-type">{group.one}</span>
                             <p className="tg-facts">{tagFacts(works, fiction.length, articles.length) || "Ei teoksia eikä novelleja."}</p>
-                            {data.description && <Description html={data.description} />}
+                            {data.description && <Description key={data.description} html={data.description} />}
                         </header>
                         {similar.length > 0 && (
                             <aside className="tg-side" aria-labelledby="tg-similar-h">

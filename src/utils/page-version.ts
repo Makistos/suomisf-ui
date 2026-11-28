@@ -17,6 +17,8 @@ export const TAG_PAGE_VERSION_KEY = "suomisf.tagPageVersion";
 export const MAGAZINES_PAGE_VERSION_KEY = "suomisf.magazinesPageVersion";
 export const MAGAZINE_PAGE_VERSION_KEY = "suomisf.magazinePageVersion";
 export const ISSUE_PAGE_VERSION_KEY = "suomisf.issuePageVersion";
+export const AWARDS_PAGE_VERSION_KEY = "suomisf.awardsPageVersion";
+export const AWARD_PAGE_VERSION_KEY = "suomisf.awardPageVersion";
 export const PAGE_VERSION_HOTKEY = "Shift+U";
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };

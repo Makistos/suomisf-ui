@@ -1,0 +1,128 @@
+/* Award list and award page in the identity style (work-identity.md tokens and type), layout from awards.md.
+   Scoped under .aw so the rest of the site keeps its look; the site's own page background, as on every identity page. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.aw {
+    --aw-paper: Canvas; --aw-sheet: #FFFFFF; --aw-ink: #1D1F2B; --aw-ink-2: #4F5262; --aw-ink-3: #66697A;
+    --aw-rule: #DADBD4; --aw-rule-2: #C4C6BE; --aw-blue: #2B44B8; --aw-hover: #ECEEE8;
+    --aw-serif: 'PN Literata', Georgia, serif; --aw-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--aw-paper); color: var(--aw-ink); font: 16px/1.55 var(--aw-sans); width: 100%; padding: 0 24px 72px;
+}
+@media (prefers-color-scheme: dark) {
+    .aw {
+        --aw-sheet: #1B1C23; --aw-ink: #E9E8E3; --aw-ink-2: #B4B4BE; --aw-ink-3: #8B8C97; --aw-rule: #2E3039; --aw-rule-2: #3D3F4A;
+        --aw-blue: #A3B3FF; --aw-hover: #21232B;
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.aw a:where(:not(.p-speeddial-action)) { color: var(--aw-blue); text-decoration: none; }
+.aw a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.aw :focus-visible { outline: 2px solid var(--aw-blue); outline-offset: 2px; border-radius: 2px; }
+.aw h1, .aw h2, .aw h3 { color: var(--aw-ink); }
+.aw button { font: inherit; color: inherit; }
+.aw button.aw-link { border: 0; background: none; padding: 0; color: var(--aw-blue); cursor: pointer; }
+.aw button.aw-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.aw input, .aw select { font: 15px var(--aw-sans); color: var(--aw-ink); background: var(--aw-sheet); border: 1px solid var(--aw-rule-2);
+    border-radius: 4px; padding: 7px 10px; min-width: 0; }
+
+.aw-crumbs { padding: 18px 0 0; font-size: 14px; color: var(--aw-ink-3); }
+.aw-head { padding: 22px 0 18px; }
+.aw-head h1 { font: 650 46px/1.05 var(--aw-serif); letter-spacing: -.02em; margin: 0 0 8px; overflow-wrap: anywhere; }
+.aw-head .aw-lead { font: 17px/1.55 var(--aw-serif); color: var(--aw-ink-2); margin: 0; max-width: 75ch; }
+/* the caveat: a quiet note with a rule, not italic body text (awards.md) */
+.aw-head .aw-note { font: 14px/1.55 var(--aw-sans); color: var(--aw-ink-2); max-width: 75ch; margin: 12px 0 0; padding-left: 12px; border-left: 3px solid var(--aw-rule-2); }
+.aw-new { margin-top: 12px; border: 1px solid var(--aw-rule-2); background: var(--aw-sheet); border-radius: 5px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+.aw-empty, .aw-err { font: 16.5px/1.5 var(--aw-serif); padding: 18px 0; }
+.aw-err button { display: block; margin-top: 10px; border: 1px solid var(--aw-rule-2); background: var(--aw-sheet); border-radius: 6px;
+    padding: 6px 14px; cursor: pointer; font-weight: 600; }
+
+/* list */
+.aw-filters { border-top: 2px solid var(--aw-ink); border-bottom: 1px solid var(--aw-rule); padding: 16px 0 14px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; }
+.aw-search { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--aw-ink-3); flex: 1 1 260px; max-width: 380px; }
+.aw-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 4px; }
+.aw-chip { border: 1px solid var(--aw-rule-2); background: var(--aw-sheet); border-radius: 999px; padding: 4px 12px; font-size: 14px !important; cursor: pointer; }
+.aw-chip small { color: var(--aw-ink-3); margin-left: 5px; font-size: 12.5px; }
+.aw-chip[aria-pressed="true"] { background: var(--aw-ink); border-color: var(--aw-ink); color: var(--aw-paper) !important; }
+.aw-chip[aria-pressed="true"] small { color: inherit; opacity: .75; }
+.aw-sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 22px 0 6px; }
+.aw-sechead h2 { font: 650 24px/1.2 var(--aw-serif); margin: 0; }
+.aw-sechead h2 small { font: 400 14px var(--aw-sans); color: var(--aw-ink-3); margin-left: 8px; }
+.aw-sort { display: none; align-items: center; gap: 8px; font-size: 14px; color: var(--aw-ink-2); }
+.aw-table { width: 100%; border-collapse: collapse; }
+.aw-table th { text-align: left; font: 500 13.5px var(--aw-sans); color: var(--aw-ink-3); border-bottom: 1px solid var(--aw-rule-2); padding: 6px 14px 6px 0; }
+.aw-table th button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--aw-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.aw-table th[aria-sort="ascending"] button, .aw-table th[aria-sort="descending"] button { color: var(--aw-ink); font-weight: 650; }
+.aw-table th .pi { font-size: 11px; color: var(--aw-ink-3); }
+.aw-table td { border-bottom: 1px solid var(--aw-rule); padding: 8px 14px 8px 0; vertical-align: baseline; }
+.aw-table .aw-name { overflow-wrap: anywhere; }
+.aw-table .aw-name a { font: 600 16px/1.35 var(--aw-serif); color: var(--aw-ink); }
+.aw-table .aw-name a:hover { color: var(--aw-blue); }
+/* the description clamped to two lines (awards.md) */
+.aw-table .aw-name p { margin: 2px 0 0; font-size: 14px; color: var(--aw-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aw-table .aw-y { width: 120px; white-space: nowrap; color: var(--aw-ink-2); }
+.aw-table .aw-n { width: 96px; text-align: right; }
+.aw-table th.aw-n button { flex-direction: row-reverse; }
+.aw-table .aw-zero { color: var(--aw-ink-3); font-style: italic; font-size: 14px; }
+.aw-unit { display: none; }
+
+/* award page */
+.aw-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 48px; align-items: start; }
+.aw-kind { display: inline-block; font-size: 13.5px; color: var(--aw-ink-2); border: 1px solid var(--aw-rule-2); border-radius: 4px; padding: 1px 8px; margin-bottom: 10px; }
+.aw-head .aw-facts { font: 16px/1.55 var(--aw-sans); margin: 0 0 10px; color: var(--aw-ink-2); }
+.aw-facts b { color: var(--aw-ink); font-weight: 650; }
+.aw-desc { font: 16.5px/1.6 var(--aw-serif); max-width: 70ch; }
+.aw-desc.aw-clamped { max-height: 8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.aw-desc p { margin: 0 0 .7em; }
+.aw-side { padding-top: 26px; }
+.aw-side h2 { font: 700 14.5px var(--aw-sans); margin: 0 0 6px; }
+.aw-side ul { list-style: none; margin: 0; padding: 0; }
+.aw-side li { padding: 2px 0; font-size: 15px; overflow-wrap: anywhere; }
+.aw-side .pi { font-size: 11px; margin-right: 6px; color: var(--aw-ink-3); }
+.aw-source { font-size: 13.5px; color: var(--aw-ink-3); margin: 10px 0 0; }
+/* category bar: sticky, one category at a time or all (awards.md) */
+.aw-cats { position: sticky; top: 0; z-index: 5; background: var(--aw-paper); display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0;
+    border-bottom: 1px solid var(--aw-rule); }
+.aw-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 650 22px/1.25 var(--aw-serif); margin: 22px 0 4px; }
+.aw-group small { font: 400 14px var(--aw-sans); color: var(--aw-ink-3); margin-left: 8px; }
+.aw-wtable { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.aw-wtable th { text-align: left; font: 500 13.5px var(--aw-sans); color: var(--aw-ink-3); border-bottom: 1px solid var(--aw-rule-2); padding: 5px 14px 5px 0; }
+.aw-wtable th button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--aw-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.aw-wtable th .pi { font-size: 11px; color: var(--aw-ink-3); }
+.aw-wtable td { border-bottom: 1px solid var(--aw-rule); padding: 6px 14px 6px 0; vertical-align: baseline; overflow-wrap: anywhere; }
+.aw-wtable .aw-wy { width: 80px; color: var(--aw-ink-2); }
+.aw-wtable .aw-wo { width: 34%; }
+.aw-wtable td.aw-wo { color: var(--aw-ink-2); font-family: var(--aw-serif); font-style: italic; }
+.aw-wtable .aw-wt { font: 600 16px/1.35 var(--aw-serif); }
+.aw-wtable small { display: block; font-size: 13.5px; color: var(--aw-ink-2); }
+
+/* the site places the admin SpeedDial only under the current pages' classes; PrimeReact's 4rem, as on the current award page */
+.aw .fixed-dial { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
+.aw .fixed-dial .p-speeddial-button { width: 4rem; height: 4rem; }
+
+@media (max-width: 899px) {
+    .aw-top { grid-template-columns: minmax(0, 1fr); }
+    .aw-side { padding: 0 0 8px; }
+}
+@media (max-width: 639px) {
+    .aw { padding: 0 16px 56px; }
+    .aw-head h1 { font-size: 34px; }
+    .aw-search { max-width: none; }
+    .aw-sort { display: inline-flex; }
+    .aw-table thead { display: none; }
+    .aw-table, .aw-table tbody, .aw-table tr, .aw-table td { display: block; width: auto !important; }
+    .aw-table tr { padding: 8px 0; border-bottom: 1px solid var(--aw-rule); }
+    .aw-table td { border: 0; padding: 0; text-align: left !important; }
+    .aw-table .aw-y, .aw-table .aw-n { display: inline; font-size: 14px; }
+    .aw-table .aw-n::before { content: " · "; }
+    .aw-table .aw-n:empty { display: none; }
+    .aw-unit { display: inline; }
+    .aw-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .aw-cats .aw-chip { flex: 0 0 auto; }
+    .aw-wtable thead { display: none; }
+    .aw-wtable, .aw-wtable tbody, .aw-wtable tr, .aw-wtable td { display: block; width: auto !important; }
+    .aw-wtable tr { padding: 7px 0; border-bottom: 1px solid var(--aw-rule); }
+    .aw-wtable td { border: 0; padding: 0; }
+    .aw-wtable td:empty { display: none; }
+    .aw-wtable .aw-wy { font-weight: 650; color: var(--aw-ink); }
+}

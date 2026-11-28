@@ -50,7 +50,7 @@ const UsersPageSwitch = lazy(() => import('@features/user/routes/user-switches')
 const ShortPageSwitch = lazy(() => import('@features/short/routes/short-page-switch').then(m => ({ default: m.ShortPageSwitch })));
 const NonfictionSwitch = lazy(() => import('@features/work/routes/nonfiction-switch').then(m => ({ default: m.NonfictionSwitch })));
 const StatsSwitch = lazy(() => import('@features/stats/routes/stats-switch').then(m => ({ default: m.StatsSwitch })));
-const SearchResultsPage = lazy(() => import('@features/search/routes/search-results-page'));
+const SearchSwitch = lazy(() => import('@features/search/routes/search-switch').then(m => ({ default: m.SearchSwitch })));
 const AdminPageSwitch = lazy(() => import('@features/user/routes/user-switches').then(m => ({ default: m.AdminPageSwitch })));
 const SuggestionPage = lazy(() => import('@features/suggestion').then(m => ({ default: m.SuggestionPage })));
 
@@ -106,7 +106,7 @@ root.render(
             <Route path="/home-alt" element={<HomeAlt />} />
             <Route path="/users" element={<UsersPageSwitch />} />
             <Route path="/admin" element={<AdminPageSwitch />} />
-            <Route path="/search" element={<SearchResultsPage />} />
+            <Route path="/search" element={<SearchSwitch />} />
             <Route path="/users/:itemId" element={<ProfilePageSwitch />} />
             <Route path="*" element={<LoadError notFoundTitle="Sivua ei löydy" notFoundText="Tarkista osoite." />} />
           </Route>

@@ -3,7 +3,7 @@
 **Routes:** the search box in the main menu (every page) and `/search?q=<term>[&titles=1]`
 · **Code:** `src/components/mainmenu.tsx` (AutoComplete), `src/features/search/routes/search-results-page.tsx`,
 `src/features/search/utils/search-items.ts`; backend `GET /api/search/<term>` (PostgreSQL full-text search with the Finnish `voikko` config)
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; the menu's search box live for everyone, the results page an admin-only trial in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Sample searches:** "asimov" with "Vain nimet" (21 hits) and "aikakone" without it (180 hits).
 **Mockup:** [`../mockups/search.html`](../mockups/search.html) with [`search-data.js`](../mockups/search-data.js). The hits are the real API results;
 years, types, covers and anthology editors were fetched from each work, because the search API doesn't return them (see backend changes).
@@ -78,6 +78,39 @@ The numbers 1–6 in the mockup screenshots match the sections below.
    a one-line description. A description already shown on the page isn't repeated. "Kaikki" shows the five best per type with
    "Näytä kaikki 150 (teokset)", which switches to that tab. "aikakone" goes from 14,539 px to 2,541 px; the Teokset tab with all 150 is 10,992 px.
 6. **Empty result with directions:** what to try (turn off "Vain nimet", check the spelling or type only the start of the word) and links to the indexes.
+
+## Implementation (2026-11-28)
+
+The owner's choice: **the new search box goes to everyone; the new results page is an admin-only trial** (*Uusi hakusivu*,
+`suomisf.searchPageVersion`, or Shift+U), built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24).
+Everyone else keeps the current results page.
+
+- **Backend:** `GET /api/searchhits` (`app/impl_searchhits.py`) instead of changing `/api/search`: the same search and order, plus each
+  hit's year, work or story type, the editors of a work without an author, a cover thumbnail (the work's chosen cover or its first
+  printing's), people's years, issue titles (`Portti 2/2001`), and the total and counts per type over every hit.
+- **Search box (all users):** `src/features/search/components/search-box.tsx`, in the main menu. Suggestions grouped by type in
+  today's order, three each, one line per hit (icon, title with the match marked, author or editors "(toim.)", type and year, or a
+  person's years); the last row *Näytä kaikki N tulosta* with an Enter hint opens the results page. A hit opens inside the app
+  (`navigate`, no reload). On a phone the panel stays inside the screen. *Vain nimet* and Enter work as before. Only the newest
+  request's answer is shown.
+- **Results page (admins):** `src/features/search/new/search-results-new.tsx`: "Haku" with its own search box, *Vain nimet*, the count
+  and the line on inflected forms; *Parhaat osumat* (the best hit of each type, four cards, best first, with the cover); tabs *Kaikki*
+  and one per type with counts, sticky; *Kaikki* is grouped by type in today's order, five per group, with *Näytä kaikki N (tyyppi)*;
+  a type tab sorts by osuvuus, nimi or vuosi. Compact rows: cover or type icon, title and description with the term marked (a shared
+  blurb shown once), author or editors, type and year on the right. The empty result gives directions (search all text when *Vain
+  nimet* is on, spelling, the start of the word) and links to the indexes. URL: `q`, `titles`, `tyyppi` (teokset, novellit,
+  henkilot…), `jarjestys`.
+- **Tests:** backend `tests/api/test_searchhits.py`; Vitest `search-hits.test.ts` (grouping, best per type, sorting, highlight,
+  repeated descriptions, bylines, URL state); Playwright `tests/anon/search.spec.ts` (the new suggestions for everyone: groups, one
+  line, no reload, *Näytä kaikki*, phone), `tests/admin/search-new.spec.ts`, `tests/anon|user/search-version.spec.ts`. The wiki's
+  search help and its suggestions screenshot are updated.
+
+### Compared with the live site (2026-11-28)
+
+| Search | Live (production API) | New endpoint (dev database) |
+|---|---|---|
+| "asimov", Vain nimet | 21: works 12, stories 6, people 2, magazines 1 | 21, the same |
+| "aikakone" | 180: works 150, stories 20, people 3, issues 2, tags 2, … | 180: works 149, tags 3 (older database) |
 
 ## Shared principles used or added
 

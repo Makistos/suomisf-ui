@@ -1,18 +1,13 @@
-import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Menubar } from 'primereact/menubar';
-import { AutoComplete } from 'primereact/autocomplete';
-import { Checkbox } from 'primereact/checkbox';
 import { Dialog } from 'primereact/dialog';
 
 import { getCurrenUser } from '../services/auth-service';
 import { logout } from '../services/auth-service';
-import { getApiContent } from '../services/user-service';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import {
-    SEARCH_MIN_LENGTH, SearchItem, searchItemIcon, searchItemPath, searchItemText, searchResultsPath,
-} from '@features/search/utils/search-items';
+import { SearchBox } from '@features/search/components/search-box';
 
 // The menu is on every page, but these only open in its dialogs. Loading
 // them on demand keeps the forms (and their editors, tables and pickers)
@@ -32,15 +27,6 @@ export default function MainMenu() {
     const user = useMemo(() => { return getCurrenUser() }, []);
     const navigate = useNavigate();
     //const [currentUser, setCurrentUser] = useState<User | null>(user);
-    const [selectedItem, setSelectedItem] = useState<any>(null);
-    const [filteredItems, setFilteredItems] = useState<any>(null);
-    // Restrict search to titles/names only (persisted preference, on by default).
-    const [titlesOnly, setTitlesOnly] = useState<boolean>(
-        () => localStorage.getItem('searchTitlesOnly') !== '0');
-    const [lastQuery, setLastQuery] = useState<string>('');
-    // Term just sent to the results page with Enter: its suggestion search
-    // (debounced, so it may still be pending) must not pop up over the page.
-    const submittedTerm = useRef<string | null>(null);
     const [loginVisible, setLoginVisible] = useState(false);
     const [registerVisible, setRegisterVisible] = useState(false);
     const [workFormVisible, setWorkFormVisible] = useState(false);
@@ -48,15 +34,6 @@ export default function MainMenu() {
     // Path to navigate to once the corresponding creation dialog has closed.
     const [pendingNav, setPendingNav] = useState<string | null>(null);
 
-    // Re-run the current search when the titles-only toggle changes.
-    useEffect(() => {
-        if (lastQuery.trim().length >= SEARCH_MIN_LENGTH) {
-            getApiContent("search/" + lastQuery + (titlesOnly ? "?titles=1" : ""), user)
-                .then(r => setFilteredItems(r.data))
-                .catch(() => { });
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [titlesOnly]);
 
     const onHide = () => {
         setLoginVisible(false);
@@ -81,6 +58,8 @@ export default function MainMenu() {
     useEffect(() => {
         if (pendingNav && !workFormVisible && !personFormVisible) {
             const target = pendingNav;
+            // Navigates only once the dialog has closed (unchanged; the rule surfaced when the search moved out of this component).
+            // oxlint-disable-next-line react/set-state-in-effect
             setPendingNav(null);
             navigate(target);
         }
@@ -270,99 +249,6 @@ export default function MainMenu() {
     ]
 
     const start = <span><a href="/" > <b>SuomiSF </b></a > </span>
-    const End = () => {
-        async function getResults(query: string) {
-            const response = await getApiContent(
-                "search/" + query + (titlesOnly ? "?titles=1" : ""), user);
-            setFilteredItems(response.data);
-        }
-        const searchItems = (event: any) => {
-            if (submittedTerm.current === event.query) {
-                // New (empty) suggestions end the AutoComplete's loading spinner.
-                setFilteredItems([]);
-                return;
-            }
-            setLastQuery(event.query);
-            getResults(event.query);
-        };
-
-        const itemTemplate = (item: SearchItem) => (
-            <div className="searchItem">
-                <i className={`fa ${searchItemIcon(item.type)}`}></i>&nbsp;
-                <span className="searchItemHeader">{item.header}</span>
-                {item.author && (
-                    <span className="searchItemAuthor">
-                        :&nbsp;{item.author}
-                    </span>
-                )}
-                {item.description && (
-                    <div className="searchItemContents">
-                        {searchItemText(item.description)}
-                    </div>
-                )}
-            </div>
-        );
-
-        const selectItem = (item: SearchItem) => {
-            const path = searchItemPath(item);
-            if (path) window.open(import.meta.env.VITE_SITE_URL + path.slice(1), "_self");
-            setSelectedItem(null);
-        }
-
-        // Enter on typed text (not on a highlighted suggestion, which the
-        // AutoComplete opens itself and marks with preventDefault) opens the
-        // full results page.
-        const onSearchKeyDown = (e: React.KeyboardEvent) => {
-            if (e.key !== 'Enter' || e.defaultPrevented) return;
-            const term = typeof selectedItem === 'string' ? selectedItem.trim() : '';
-            if (term.length < SEARCH_MIN_LENGTH) return;
-            e.preventDefault();
-            submittedTerm.current = term;
-            setSelectedItem(null);
-            setFilteredItems(null);
-            navigate(searchResultsPath(term, titlesOnly));
-        };
-
-        return (
-            <div className="relative w-full" onKeyDown={onSearchKeyDown}>
-                <AutoComplete
-                    className="w-full"
-                    inputClassName="w-full"
-                    placeholder="Etsi"
-                    minLength={SEARCH_MIN_LENGTH}
-                    onChange={(e) => {
-                        if (typeof e.value === 'string') submittedTerm.current = null;
-                        setSelectedItem(e.value);
-                    }}
-                    onSelect={(e) => selectItem(e.value)}
-                    completeMethod={searchItems}
-                    value={selectedItem}
-                    suggestions={filteredItems}
-                    field="header"
-                    itemTemplate={itemTemplate}
-                    delay={800}
-                    scrollHeight="400px"
-                    inputStyle={{ paddingRight: '5rem' }}
-                />
-                <span
-                    className="absolute flex align-items-center gap-1 white-space-nowrap text-600"
-                    style={{ right: '0.5rem', top: '50%', transform: 'translateY(-50%)' }}
-                >
-                    <Checkbox
-                        inputId="searchTitlesOnly"
-                        checked={titlesOnly}
-                        className="search-titles-checkbox"
-                        onChange={(e) => {
-                            const val = !!e.checked;
-                            setTitlesOnly(val);
-                            localStorage.setItem('searchTitlesOnly', val ? '1' : '0');
-                        }}
-                    />
-                    <label htmlFor="searchTitlesOnly" className="text-xs cursor-pointer">Vain nimet</label>
-                </span>
-            </div>
-        );
-    }
     return (
         <nav aria-label="Päävalikko">
             <Dialog visible={loginVisible} onHide={() => onHide()}
@@ -394,7 +280,7 @@ export default function MainMenu() {
                 </Dialog>
             }
 
-            <Menubar className="navbar-dark" model={user === null ? not_logged_items : logged_items} start={start} end={End} />
+            <Menubar className="navbar-dark" model={user === null ? not_logged_items : logged_items} start={start} end={<SearchBox />} />
         </nav>
     );
 }

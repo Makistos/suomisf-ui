@@ -1,0 +1,19 @@
+/* The menu's suggestions: one line per hit, grouped by type, and a full-width panel on a phone (search.md 1). */
+.sbx-panel { max-width: min(40rem, calc(100vw - 16px)); min-width: min(28rem, calc(100vw - 16px)); }
+.sbx-panel .p-autocomplete-items .p-autocomplete-item { white-space: nowrap; padding: 0.35rem 0.85rem; }
+.sbx-panel .p-autocomplete-item-group { padding: 0.5rem 0.85rem 0.2rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-color-secondary); }
+.sbx-panel .p-autocomplete-item-group:empty { display: none; }
+.sbx-item { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.sbx-item .fa { flex: 0 0 1rem; color: var(--text-color-secondary); }
+.sbx-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.sbx-by { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-color-secondary); font-size: 0.9em; }
+.sbx-panel mark, .sbx-title mark { background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 2px;
+    text-underline-offset: 2px; }
+.sbx-all { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; color: var(--primary-color);
+    border-top: 1px solid var(--surface-border); margin: 0 -0.85rem; padding: 0.35rem 0.85rem 0; }
+.sbx-all kbd { font-family: inherit; font-size: 0.75rem; line-height: 1.4; border: 1px solid var(--surface-border); border-radius: 4px; padding: 0 0.35rem;
+    color: var(--text-color-secondary); }
+@media (max-width: 639px) {
+    .sbx-panel { left: 8px !important; right: 8px; width: calc(100vw - 16px) !important; min-width: 0; }
+}

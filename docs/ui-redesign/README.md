@@ -54,7 +54,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Edition link | `/editions/:id` | Part of [work.md](pages/work.md) (no separate page: it opens the work page with that edition highlighted) | Agreed | Admin trial, with the work page |
 | Short story | `/shorts/:id` | [short.md](pages/short.md) | Agreed; new page in admin-only trial (Shift+U) in the identity style, 2026-11-25 | Admin trial, 2026-11-25 |
 | Front page | `/` | [front-page.md](pages/front-page.md) | Agreed (revised 2026-11-23) | Admin trial, 2026-11-25 |
-| Search (menu dropdown and results page) | `/search` | [search.md](pages/search.md) | Agreed | Not started |
+| Search (menu dropdown and results page) | `/search` | [search.md](pages/search.md) | Agreed; menu search box live for everyone, results page in admin-only trial, 2026-11-28 | Search box live; results page admin trial, 2026-11-28 |
 | People list | `/people` | [people-list.md](pages/people-list.md) | Agreed; in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Book index, works by type, non-fiction | `/bookindex`, `/nonfiction` | [book-index.md](pages/book-index.md) | Agreed; `/bookindex` in admin-only trial, 2026-11-26 | Admin trial: `/bookindex` 2026-11-26, `/nonfiction` 2026-11-28 |
 | Short story index | `/shortstoryindex` | [short-index.md](pages/short-index.md) | Agreed; in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |

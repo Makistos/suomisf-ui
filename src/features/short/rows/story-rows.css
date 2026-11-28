@@ -1,0 +1,38 @@
+/* Short stories and articles one a row, identity style (work-identity.md tokens and type). Self-contained under .sr so any
+   identity page can use it: the tag page, the short story index. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.sr {
+    --sr-ink: #1D1F2B; --sr-ink-2: #4F5262; --sr-ink-3: #66697A; --sr-rule: #DADBD4; --sr-blue: #2B44B8; --sr-gold: #9A6B00;
+    --sr-outline: rgba(0, 0, 0, 0);
+    --sr-serif: 'PN Literata', Georgia, serif; --sr-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    list-style: none; margin: 0; padding: 0; font-family: var(--sr-sans); color: var(--sr-ink);
+}
+@media (prefers-color-scheme: dark) {
+    .sr {
+        --sr-ink: #E9E8E3; --sr-ink-2: #B4B4BE; --sr-ink-3: #8B8C97; --sr-rule: #2E3039; --sr-blue: #A3B3FF; --sr-gold: #E2B84E;
+        --sr-outline: rgba(255, 255, 255, .3);
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.sr a:where(:not(.p-speeddial-action)) { color: var(--sr-blue); text-decoration: none; }
+.sr a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.sr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: baseline; padding: 5px 0 6px;
+    border-bottom: 1px solid var(--sr-rule); }
+.sr-row p { margin: 0; overflow-wrap: anywhere; }
+.sr .sr-t { font: 600 16px/1.35 var(--sr-serif); color: var(--sr-ink); }
+.sr .sr-t:hover { color: var(--sr-blue); }
+.sr-a { font-weight: 500; font-size: 15px; }
+.sr-a b { font-weight: 700; }
+.sr-o { font-size: 14px; color: var(--sr-ink-3); }
+.sr-o i { font-family: var(--sr-serif); color: var(--sr-ink-2); }
+.sr-p { font-size: 13.5px; color: var(--sr-ink-2); }
+.sr-note { font-size: 13px; color: var(--sr-ink-3); font-style: italic; }
+.sr-award { color: var(--sr-gold); font-size: 12px; margin-left: 6px; }
+.sr-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; font-size: 13px; color: var(--sr-ink-3); }
+.sr-gdot { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sr-gdot i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px var(--sr-outline); }
+@media (max-width: 899px) {
+    .sr-row { grid-template-columns: minmax(0, 1fr); }
+    .sr-right { justify-content: flex-start; }
+}

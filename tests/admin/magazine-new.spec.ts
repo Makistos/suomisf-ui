@@ -39,6 +39,8 @@ test('Tähtivaeltaja: type, linked publisher, issues and years, its current edit
     const home = page.getByRole('complementary').getByRole('link', { name: 'Kotisivu' });
     await expect(home).toHaveAttribute('href', data.link);
     await expect(page.getByRole('complementary')).toContainText(new URL(data.link).host.replace(/^www\./, ''));
+    // the stories and articles of the magazine in the new short story index
+    await expect(page.getByRole('complementary').getByRole('link', { name: 'Kaikki lehden novellit ja artikkelit' })).toHaveAttribute('href', '/shortstoryindex?lehti=47');
 });
 
 test('opens in Lista: a row a year, oldest first, issue numbers without the year, each a link with its full name', async ({ adminPage: page }) => {

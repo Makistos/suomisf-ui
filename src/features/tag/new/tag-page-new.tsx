@@ -15,8 +15,6 @@ import { getTag } from "@api/tag/get-tag";
 import { getSimilarTags } from "@api/tag/get-similar-tags";
 import { deleteTag } from "@api/tag/delete-tag";
 import { isAdmin } from "@features/user";
-import { getGenreColors } from "@features/genre/utils/genre-colors";
-import type { Short } from "@features/short";
 import { LoadError } from "@components/load-error";
 import { safeHtml } from "@utils/safe-html";
 import { parseIndexState, IndexState, withIndexState } from "../../work/bookindex/bookindex-state";
@@ -26,54 +24,8 @@ import { SfTagForm } from "../components/sftag-form";
 import { SimilarTagsEditor } from "../components/similar-tags-editor";
 import { MergeTagsDialog } from "../routes/sftag";
 import { ARTICLE_TYPES, groupOf, tagFacts, TagTab } from "./tags-state";
-
-const naturalName = (name: string) => (name.includes(", ") ? name.split(", ").reverse().join(" ") : name);
-type Person = { id: number; name: string; alt_name?: string | null };
-const PersonLinks = ({ people }: { people: Person[] }) => (
-    <>{people.map((p, i) => <Fragment key={p.id}>{i > 0 && ", "}<Link to={`/people/${p.id}`}>{p.alt_name || naturalName(p.name)}</Link></Fragment>)}</>
-);
-const unique = (people: Person[]) => people.filter((p, i) => people.findIndex(q => q.id === p.id) === i);
-
-/**
- * A story or article as on the current tag page: writers, title, (original title, year), translators, genres, and where it
- * was published (each book once, magazine issues), every one of them a link.
- */
-const StoryRow = ({ s, showType }: { s: Short; showType: boolean }) => {
-    const writers = unique((s.contributors ?? []).filter(c => c.role?.id === 1).map(c => c.person));
-    const translators = unique((s.contributors ?? []).filter(c => c.role?.id === 2).map(c => c.person));
-    const foreign = !!s.orig_title && s.orig_title !== s.title && s.lang?.id !== 7;
-    const works = new Map<number, { id: number; title: string; pubyear: string | number }>();
-    for (const e of s.editions ?? []) if (e.work && !works.has(e.work.id)) works.set(e.work.id, e.work);
-    const places = [
-        ...[...works.values()].map(w => <Link key={`w${w.id}`} to={`/works/${w.id}`}>{w.title}{w.pubyear ? ` (${w.pubyear})` : ""}</Link>),
-        ...(s.issues ?? []).map(i => <Link key={`i${i.id}`} to={`/issues/${i.id}`}>{`${i.magazine?.name ?? ""} ${i.cover_number ?? ""}`.trim()}</Link>),
-    ];
-    return (
-        <li className="tg-story">
-            <div>
-                <p>
-                    {writers.length > 0 && <><span className="tg-sa"><PersonLinks people={writers} /></span>: </>}
-                    <Link className="tg-st" to={`/shorts/${s.id}`}>{s.title}</Link>
-                    {(foreign || s.pubyear) && (
-                        <span className="tg-so"> ({foreign && <i>{s.orig_title}</i>}{foreign && s.pubyear && ", "}{s.pubyear})</span>
-                    )}
-                </p>
-                {(translators.length > 0 || places.length > 0) && (
-                    <p className="tg-sp">
-                        {translators.length > 0 && <>Suom. <PersonLinks people={translators} />. </>}
-                        {places.length > 0 && <>Julkaistu: {places.map((x, i) => <Fragment key={i}>{i > 0 && ", "}{x}</Fragment>)}.</>}
-                    </p>
-                )}
-            </div>
-            <span className="bn-genres">
-                {showType && <span className="tg-stype">{s.type?.name}</span>}
-                {(s.genres ?? []).map(g => (
-                    <span className="bn-gdot" key={g.abbr}><i style={{ background: getGenreColors([g.abbr])[0] ?? "#6C757D" }} />{g.name}</span>
-                ))}
-            </span>
-        </li>
-    );
-};
+import { StoryRows } from "@features/short/rows/story-rows";
+import type { StoryRowData } from "@features/short/rows/story-rows-utils";
 
 /** Long descriptions (steampunk's Wikipedia text) are clamped so the works stay near the top (tags.md). */
 const Description = ({ html }: { html: string }) => {
@@ -232,9 +184,8 @@ export const TagPageNew = () => {
                             </>
                         )}
                         {tab !== "teokset" && (
-                            <ul className="tg-stories">
-                                {(tab === "novellit" ? fiction : articles).map(s => <StoryRow key={s.id} s={s} showType={tab === "artikkelit" || s.type?.id !== 1} />)}
-                            </ul>
+                            <StoryRows shorts={(tab === "novellit" ? fiction : articles) as unknown as StoryRowData[]}
+                                showType={x => tab === "artikkelit" || x.type?.id !== 1} />
                         )}
                     </section>
                 </>

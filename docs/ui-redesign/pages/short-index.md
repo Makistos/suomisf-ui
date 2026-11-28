@@ -2,7 +2,7 @@
 
 **Route:** `/shortstoryindex` ("Novellit" in the menu) · **Code:** `src/features/short/routes/short-search-page.tsx`, `src/features/short/components/shorts-list.tsx`;
 backend `POST /api/searchshorts`
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; implemented as an admin-only trial in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Sample:** https://www.sf-bibliografia.fi/shortstoryindex, searched for person "Sinisalo" (175 hits).
 **Mockup:** [`../mockups/index.html?k=shorts`](../mockups/index.html) with [`index-data.js`](../mockups/index-data.js) (real results).
 It shares its pattern with the [book index](book-index.md); see that plan for the common parts (filter panel, letter bar, URL state, paging).
@@ -39,6 +39,45 @@ The same structure as the book index (header, filter panel, results header with 
    type and year on the right, an award marker when it has won one. When the searched person isn't an author of the hit, a small
    "Sinisalo: muu rooli" label says why it's there.
 5. **Paging:** 25 or 50 per page.
+
+## Implementation (2026-11-28): admin-only trial
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi novellihakemisto*
+(`suomisf.shortindexPageVersion`) or Shift+U; everyone else gets the current search. Code: `src/features/short/index/` (page,
+`short-index-state.ts` with Vitest tests), the switch in `src/features/short/routes/short-index-switch.tsx`; the page uses the book
+index's stylesheet and layout, so the two indexes look alike.
+
+- **Backend:** a new route, `GET /api/shortindex` (`app/impl_shortindex.py`): paging (25/50), totals, sorts (title, first writer, year,
+  newest; empty years last), the person with a role filter (every role by default, decided), title and original title from the start
+  of a word, years, magazine, several types, awarded only, and per row the searched person's roles (`matched_roles`). A page is 31 kB;
+  "Sinisalo" takes 0.16 s and 31 kB, where `POST /api/searchshorts` sends all 175 (329 kB). That endpoint is unchanged.
+- **Page:** header "Novellit" with the total; the filter panel (Henkilö, Nimi, Henkilön rooli, Alkuperäinen nimi, Vuodet, Lehti; type
+  chips; *Vain palkitut*), text fields on Enter or *Hae*, chips and selects at once; on a phone the first two fields and *Lisää
+  rajauksia*. Results header with the count and what was searched, sort, *Ryhmittele kirjoittajittain* (which sorts by writer). Paging.
+  URL: `henkilo`, `rooli`, `nimi`, `alkunimi`, `vuodet=1990-1999`, `lehti`, `tyyppi=novelli,artikkeli`, `palkitut=1`, `jarjestys`,
+  `ryhmittely=1`, `sivu`, `riveja`.
+- **Rows:** shared with the tag page (`src/features/short/rows/StoryRows`, moved out of the tag page so both follow one format):
+  writers (the searched person in bold), title, original title and year, translators, where it was published ("ja 3 muuta" after three
+  here), the type for anything but a Novelli, genres, and a trophy when it has won an award. When the searched person isn't a writer
+  of the hit, a line says why it's there, naming the role ("Sinisalo: esiintyy", "Sinisalo: suomentaja", otherwise "Sinisalo: muu
+  rooli").
+- **The magazine page** (trial) now has *Kaikki lehden novellit ja artikkelit*, which opens this index filtered by the magazine
+  (`/shortstoryindex?lehti=47`); it had been left out because the current search takes nothing from the URL.
+- **Tests:** backend `tests/api/test_shortindex.py`; Vitest `short-index-state.test.ts`, `story-rows-utils.test.ts`; Playwright
+  `tests/admin/shortindex-new.spec.ts`, `tests/anon|user/shortindex-version.spec.ts`, the link in `magazine-new.spec.ts`.
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (`POST /api/searchshorts`) | New index (dev database) |
+|---|---|---|---|
+| "Sinisalo" (any role) | 175 | 175 | 175 |
+| Tähtivaeltaja's stories and articles | | 1,241 | 1,241 |
+| Awarded | | 193 | 193 |
+
+### Notes: possible issues on the live site (not fixed here)
+
+1. The current search's *Alkuperäinen nimi* gives a 500 on the live site too: `search_shorts` filters on `ShortStory.orig_name`, but
+   the column is `orig_title`.
 
 ## Shared principles used or added
 

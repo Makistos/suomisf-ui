@@ -36,7 +36,7 @@ const PublisherPageSwitch = lazy(() => import('./features/publisher/routes/publi
 const PublisherListSwitch = lazy(() => import('./features/publisher/routes/publisher-list-switch').then(m => ({ default: m.PublisherListSwitch })));
 const BookseriesListSwitch = lazy(() => import('./features/bookseries/routes/bookseries-switches').then(m => ({ default: m.BookseriesListSwitch })));
 const PubseriesListSwitch = lazy(() => import('./features/pubseries/routes/pubseries-switches').then(m => ({ default: m.PubseriesListSwitch })));
-const ShortSearchPage = lazy(() => import('./features/short/routes/short-search-page').then(m => ({ default: m.ShortSearchPage })));
+const ShortIndexSwitch = lazy(() => import('./features/short/routes/short-index-switch').then(m => ({ default: m.ShortIndexSwitch })));
 const BookIndexSwitch = lazy(() => import('./features/work/routes/book-index-switch').then(m => ({ default: m.BookIndexSwitch })));
 const TagsPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagsPageSwitch })));
 const TagPageSwitch = lazy(() => import('./features/tag/routes/tags-page-switch').then(m => ({ default: m.TagPageSwitch })));
@@ -77,7 +77,7 @@ root.render(
             <Route path="awards/:itemId" element={<AwardPageSwitch />} />
             <Route path="bookindex" element={<BookIndexSwitch />} />
             <Route path="faq" element={<FAQ />} />
-            <Route path="shortstoryindex" element={<ShortSearchPage />} />
+            <Route path="shortstoryindex" element={<ShortIndexSwitch />} />
             <Route path="people" element={<PeoplePageSwitch />} />
             <Route path="people/:itemId" element={<PersonPageSwitch id={null} />} />
             <Route path="magazines" element={<MagazinesPageSwitch />} />

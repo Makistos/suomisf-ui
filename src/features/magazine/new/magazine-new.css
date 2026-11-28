@@ -71,6 +71,7 @@
 .mg-desc { font: 16.5px/1.6 var(--mg-serif); max-width: 70ch; margin-top: 10px; }
 .mg-side { padding-top: 26px; }
 .mg-side h2 { font: 700 14.5px var(--mg-sans); margin: 0 0 6px; }
+.mg-side p + h2 { margin-top: 16px; }
 .mg-side p { margin: 0 0 4px; font-size: 15px; overflow-wrap: anywhere; }
 .mg-side small { color: var(--mg-ink-3); font-size: 13px; margin-left: 6px; }
 .mg-sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--mg-rule-2); padding: 18px 0 8px; }

@@ -81,27 +81,15 @@
 .tg .tg-similar input { flex: 0 0 auto; width: 16px; height: 16px; padding: 0; margin: 4px 0 0; }
 .tg-via { margin: 0; font-size: 13px; color: var(--tg-ink-3); }
 .tg-via a { color: var(--tg-ink-2); }
-/* stories and articles */
-.tg-stories { list-style: none; margin: 0; padding: 0; }
-.tg-story { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: baseline; padding: 5px 0 6px;
-    border-bottom: 1px solid var(--tg-rule); }
-.tg-story p { margin: 0; overflow-wrap: anywhere; }
-.tg-story .tg-st { font: 600 16px/1.35 var(--tg-serif); color: var(--tg-ink); }
-.tg-story .tg-sa { font-weight: 500; font-size: 15px; }
-.tg-story .tg-so { font-size: 14px; color: var(--tg-ink-3); }
-.tg-story .tg-so i { font-family: var(--tg-serif); color: var(--tg-ink-2); }
-.tg-story .tg-sp { font-size: 13.5px; color: var(--tg-ink-2); }
-.tg-story .tg-stype { font-size: 13px; color: var(--tg-ink-3); }
 
 /* the site places the admin SpeedDial only under the current pages' classes; PrimeReact's 4rem, as on the current tag page */
 .tg .fixed-dial { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; }
-.tg .fixed-dial .p-speeddial-button { width: 4rem; height: 4rem; }
+.tg .fixed-dial .p-speeddial-button, .tg.bn .fixed-dial .p-speeddial-button { width: 4rem; height: 4rem; }
 
 @media (max-width: 899px) {
     .tg-top { grid-template-columns: minmax(0, 1fr); }
     .tg-side { padding: 0 0 12px; }
-    .tg-story { grid-template-columns: minmax(0, 1fr); }
-}
+    }
 @media (max-width: 639px) {
     .tg { padding: 0 16px 56px; }
     .tg-head h1 { font-size: 34px; }

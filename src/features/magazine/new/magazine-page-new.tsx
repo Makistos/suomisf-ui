@@ -126,10 +126,21 @@ export const MagazinePageNew = () => {
                             )}
                             {data.description && <div className="mg-desc html-content" dangerouslySetInnerHTML={safeHtml(data.description)} />}
                         </header>
-                        {data.link && (
-                            <aside className="mg-side" aria-labelledby="mg-links-h">
-                                <h2 id="mg-links-h">Linkit</h2>
-                                <p><a href={data.link} target="_blank" rel="noopener noreferrer">Kotisivu</a><small>{host(data.link)}</small></p>
+                        {(data.link || issues.length > 0) && (
+                            <aside className="mg-side" aria-label="Linkit ja sisältö">
+                                {data.link && (
+                                    <>
+                                        <h2>Linkit</h2>
+                                        <p><a href={data.link} target="_blank" rel="noopener noreferrer">Kotisivu</a><small>{host(data.link)}</small></p>
+                                    </>
+                                )}
+                                {issues.length > 0 && (
+                                    <>
+                                        {/* the new short story index takes the magazine from the URL (short-index.md, 2026-11-28) */}
+                                        <h2>Sisältö</h2>
+                                        <p><Link to={`/shortstoryindex?lehti=${data.id}`}>Kaikki lehden novellit ja artikkelit</Link></p>
+                                    </>
+                                )}
                             </aside>
                         )}
                     </div>

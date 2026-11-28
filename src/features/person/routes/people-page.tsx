@@ -76,10 +76,13 @@ export const PeoplePage = () => {
                 setTotalRecords(response.data.totalRecords);
                 setPeople(response.data.people);
                 //getRoles(response.data.people);
-                setLoading(false);
             }
             catch (e) {
                 console.error(e);
+            }
+            finally {
+                // a failed request used to leave the table under its loading overlay for good (people-list.md, bug 1)
+                setLoading(false);
             }
         }
         async function getCountries() {

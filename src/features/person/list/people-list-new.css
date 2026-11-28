@@ -1,0 +1,109 @@
+/* People list in the identity style (work-identity.md tokens and type), layout from people-list.md.
+   Scoped under .ppl so the rest of the site keeps its look; the site's own page background, as on every identity page. */
+@import "../../../components/identity-fonts/fonts.css";
+
+.ppl {
+    --ppl-paper: Canvas; --ppl-sheet: #FFFFFF; --ppl-ink: #1D1F2B; --ppl-ink-2: #4F5262; --ppl-ink-3: #66697A;
+    --ppl-rule: #DADBD4; --ppl-rule-2: #C4C6BE; --ppl-blue: #2B44B8; --ppl-hover: #ECEEE8;
+    --ppl-serif: 'PN Literata', Georgia, serif; --ppl-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--ppl-paper); color: var(--ppl-ink); font: 16px/1.55 var(--ppl-sans); width: 100%; padding: 0 24px 72px;
+}
+@media (prefers-color-scheme: dark) {
+    .ppl {
+        --ppl-sheet: #1B1C23; --ppl-ink: #E9E8E3; --ppl-ink-2: #B4B4BE; --ppl-ink-3: #8B8C97; --ppl-rule: #2E3039; --ppl-rule-2: #3D3F4A;
+        --ppl-blue: #A3B3FF; --ppl-hover: #21232B;
+    }
+}
+/* The admin SpeedDial's links keep the theme's look (:where adds no specificity); src/components/identity-css.test.ts checks it. */
+.ppl a:where(:not(.p-speeddial-action)) { color: var(--ppl-blue); text-decoration: none; }
+.ppl a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
+.ppl :focus-visible { outline: 2px solid var(--ppl-blue); outline-offset: 2px; border-radius: 2px; }
+.ppl h1 { color: var(--ppl-ink); }
+.ppl button { font: inherit; color: inherit; }
+.ppl button.ppl-link { border: 0; background: none; padding: 0; color: var(--ppl-blue); cursor: pointer; }
+.ppl button.ppl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ppl input, .ppl select { font: 15px var(--ppl-sans); color: var(--ppl-ink); background: var(--ppl-sheet); border: 1px solid var(--ppl-rule-2);
+    border-radius: 4px; padding: 7px 10px; min-width: 0; }
+
+.ppl-head { padding: 28px 0 18px; }
+.ppl-head h1 { font: 650 46px/1.05 var(--ppl-serif); letter-spacing: -.02em; margin: 0 0 8px; }
+.ppl-head p { font: 17px/1.55 var(--ppl-serif); color: var(--ppl-ink-2); margin: 0; max-width: 75ch; }
+
+/* filters above the list, not in the column headers (people-list.md) */
+.ppl-filters { border-top: 2px solid var(--ppl-ink); border-bottom: 1px solid var(--ppl-rule); padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
+.ppl-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.ppl-fields label, .ppl-range { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--ppl-ink-3); }
+.ppl-search { flex: 1 1 260px; max-width: 380px; }
+.ppl-range-in { display: flex; align-items: center; gap: 6px; }
+.ppl-range-in input { width: 92px; }
+.ppl-go { border: 0; background: var(--ppl-blue); color: var(--ppl-paper) !important; border-radius: 5px; padding: 8px 18px; font-weight: 700 !important; cursor: pointer; }
+.ppl-chiprow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 0; align-items: baseline; }
+.ppl-chiplabel { font-size: 13.5px; color: var(--ppl-ink-3); }
+.ppl-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ppl-chip { border: 1px solid var(--ppl-rule-2); background: var(--ppl-sheet); border-radius: 999px; padding: 4px 12px; font-size: 14px !important; cursor: pointer; }
+.ppl-chip[aria-pressed="true"] { background: var(--ppl-ink); border-color: var(--ppl-ink); color: var(--ppl-paper) !important; }
+.ppl-letters button { min-width: 30px; height: 30px; border: 0; background: none; border-radius: 4px; cursor: pointer; font-size: 14.5px !important; color: var(--ppl-ink-2) !important; padding: 0 6px; }
+.ppl-letters button:hover { background: var(--ppl-hover); }
+.ppl-letters button[aria-pressed="true"] { background: var(--ppl-ink); color: var(--ppl-paper) !important; font-weight: 700; }
+
+.ppl-results { margin-top: 14px; }
+.ppl-rhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding-bottom: 8px; }
+.ppl-rhead p { margin: 0; font: 17px/1.4 var(--ppl-serif); }
+.ppl-rhead p span { color: var(--ppl-ink-2); }
+.ppl-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 14px; color: var(--ppl-ink-2); }
+.ppl-tools label { display: inline-flex; align-items: center; gap: 8px; }
+.ppl-sort { display: none !important; }
+.ppl-results[aria-busy="true"] tbody { opacity: .6; transition: opacity .2s; }
+.ppl-table { width: 100%; border-collapse: collapse; }
+.ppl-table th { text-align: left; font: 500 13.5px var(--ppl-sans); color: var(--ppl-ink-3); border-bottom: 1px solid var(--ppl-rule-2); padding: 6px 14px 6px 0; white-space: nowrap; }
+.ppl-table th button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ppl-ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.ppl-table th[aria-sort="ascending"] button, .ppl-table th[aria-sort="descending"] button { color: var(--ppl-ink); font-weight: 650; }
+.ppl-table th .pi { font-size: 11px; color: var(--ppl-ink-3); }
+.ppl-table td { border-bottom: 1px solid var(--ppl-rule); padding: 6px 14px 6px 0; vertical-align: baseline; }
+.ppl-table .ppl-name { overflow-wrap: anywhere; }
+.ppl-table .ppl-name a { font: 600 16px/1.35 var(--ppl-serif); color: var(--ppl-ink); }
+.ppl-table .ppl-name a:hover { color: var(--ppl-blue); }
+.ppl-table .ppl-name small { display: block; font-size: 13px; color: var(--ppl-ink-3); }
+.ppl-nameless a { font-style: italic; color: var(--ppl-ink-3) !important; }
+.ppl-table .ppl-y { width: 110px; white-space: nowrap; color: var(--ppl-ink-2); }
+.ppl-table .ppl-nat { width: 170px; color: var(--ppl-ink-2); }
+.ppl-flag { width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; border-radius: 50%; }
+.ppl-table .ppl-n { width: 104px; text-align: right; font-variant-numeric: tabular-nums; }
+.ppl-table th.ppl-n button { flex-direction: row-reverse; }
+/* zero in grey, not hidden (people-list.md) */
+.ppl-table .ppl-n.ppl-zero { color: var(--ppl-ink-3); }
+.ppl-table .ppl-roles { color: var(--ppl-ink-2); font-size: 14px; padding-left: 20px; }
+.ppl-unit { display: none; }
+.ppl-paging { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-top: 18px; font-size: 14.5px; color: var(--ppl-ink-2); }
+.ppl-pages { display: inline-flex; align-items: center; gap: 14px; }
+.ppl-pages button { border: 1px solid var(--ppl-rule-2); background: var(--ppl-sheet); border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+.ppl-pages button:disabled { opacity: .45; cursor: default; }
+.ppl-empty, .ppl-err { font: 16.5px/1.5 var(--ppl-serif); padding: 18px 0; }
+.ppl-err .ppl-err-actions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; }
+.ppl-err .ppl-err-actions button:first-child { border: 1px solid var(--ppl-rule-2); background: var(--ppl-sheet); border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+
+@media (max-width: 899px) {
+    .ppl-table .ppl-roles { display: none; }
+}
+/* phone: a small card per person (people-list.md) */
+@media (max-width: 639px) {
+    .ppl { padding: 0 16px 56px; }
+    .ppl-head h1 { font-size: 34px; }
+    .ppl-search { max-width: none; }
+    .ppl-chiprow { grid-template-columns: minmax(0, 1fr); }
+    .ppl-letters .ppl-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+    .ppl-letters button { flex: 0 0 auto; }
+    .ppl-sort { display: inline-flex !important; }
+    .ppl-table thead { display: none; }
+    .ppl-table, .ppl-table tbody, .ppl-table tr, .ppl-table td { display: block; width: auto !important; }
+    .ppl-table tr { padding: 8px 0; border-bottom: 1px solid var(--ppl-rule); }
+    .ppl-table td { border: 0; padding: 0; text-align: left !important; }
+    .ppl-table .ppl-y, .ppl-table .ppl-nat { display: inline; font-size: 14px; }
+    .ppl-table .ppl-y:empty, .ppl-table .ppl-nat:empty { display: none; }
+    .ppl-table .ppl-nat::before { content: " · "; }
+    .ppl-table .ppl-y:empty + .ppl-nat::before { content: ""; }
+    .ppl-table .ppl-n { display: none; }
+    .ppl-table .ppl-cardcounts { display: block !important; font-size: 14px; color: var(--ppl-ink-2); }
+    .ppl-table .ppl-roles { display: block; padding: 0; font-size: 13.5px; color: var(--ppl-ink-3); }
+}
+.ppl-table .ppl-cardcounts { display: none; }

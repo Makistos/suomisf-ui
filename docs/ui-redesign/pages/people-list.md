@@ -2,7 +2,7 @@
 
 **Route:** `/people` · **Code:** `src/features/person/routes/people-page.tsx` (PrimeReact `DataTable`, lazy loading);
 backend `GET /api/people/` in `../suomisf/app/impl_people.py` (`list_people`, `_filter_person_query`)
-**Status:** Agreed · **Updated:** 2026-11-22
+**Status:** Agreed; implemented as an admin-only trial in identity style (2026-11-28) · **Updated:** 2026-11-28
 **Sample:** https://www.sf-bibliografia.fi/people (7,858 people).
 **Mockup:** [`../mockups/people.html`](../mockups/people.html) with [`people-data.js`](../mockups/people-data.js): the first 50 people and a name search for "king",
 real data. The yellow bar switches list / name search / error, visitor / admin, light / dark. In the mockup the role and letter filters
@@ -82,6 +82,42 @@ The numbers 1–6 in the mockup screenshots match the sections below.
    The nameless record shows only to admins, marked "nimetön henkilö (id …)", so it can be fixed.
 6. **Errors say what happened:** if loading fails, the table is replaced by a message with "Yritä uudelleen" and "palaa nimijärjestykseen",
    instead of a spinner that never stops ([screenshot](../images/people-list/after-error.png)).
+
+## Implementation (2026-11-28): admin-only trial, and the bugs fixed
+
+Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-2026-11-24). Admins switch with *Uusi henkilöluettelo*
+(`suomisf.peoplePageVersion`) or Shift+U; everyone else gets the current list. Code: `src/features/person/list/` (page,
+`people-list-state.ts` with Vitest tests, `people-list-new.css`), the switch in `src/features/person/routes/people-page-switch.tsx`.
+
+- **Bugs 1–4 fixed in `GET /api/people/`** (decided), so the current list benefits too: the Teoksia sort counts with a grouped
+  subquery in either direction and runs inside the error handling; the roles filter matches people with the role in any work,
+  edition or story; the nationality sort follows the direction; years and nationality put empty values last; a `matchMode` may come
+  before its `value`. On the current page a failed request no longer leaves the loading overlay up.
+- **New endpoint `GET /api/peopleindex`** (`app/impl_peopleindex.py`): readable parameters, paging, each person's own counts per
+  production role (works written, stories, translations, edited, covers, illustrations; decided), the roles 1–5, a name search from
+  the start of a word of the name or the alternative name, the letter, the role, nationality, birth-year range, and every sort with
+  empty values last. First page 13 kB, 0.09 s.
+- **Page:** header with the total; the filter bar above the table (name on Enter or *Hae*, nationality, birth years, role chips
+  Kirjoittajat, Kääntäjät, Toimittajat, Kansitaiteilijat, Kuvittajat; the letter bar A–Ö), *Tyhjennä rajaukset*; the table of name,
+  life years ("1922–1995", "1990–", "?–1950"), nationality with the person page's round flag, the count columns that follow the role
+  (none or Kirjoittajat: Teoksia and Novelleja; Kääntäjät: Käännöksiä; …; zero in grey) and the roles as text; every header sorts both
+  ways (counts biggest first on the first click). Paging 50/100/200. URL: `haku`, `kirjain`, `rooli`, `kansallisuus`,
+  `syntynyt=1940-1949`, `jarjestys=-kaannoksia`, `sivu`, `riveja`. A failed request shows "Henkilöitä ei saatu haettua." with
+  *Yritä uudelleen* and *palaa nimijärjestykseen*. Admins see the nameless record as "nimetön henkilö (id 8136)". On a phone each
+  person is a card: name, years and nationality, every count that isn't zero, roles; a sort select replaces the headers.
+- **Differences from the plan:** no "Esiintyy teoksissa" chip and no Esiintyy role: the owner's later rule (2026-11-23, person page)
+  is that Esiintyy is never a role or a count. Roles are text, not chips (identity style). Counts are per record: a pen name has its
+  own row and counts, as it has its own page.
+- **Tests:** backend `tests/api/test_peopleindex.py` (old-list bugs, new endpoint); Vitest `people-list-state.test.ts`; Playwright
+  `tests/admin/people-new.spec.ts`, `tests/anon|user/people-version.spec.ts` (with the current list's Teoksia sort).
+
+### Compared with the live site (2026-11-28)
+
+| Value | Plan | Live (production API) | New page (dev database) | Why |
+|---|---|---|---|---|
+| People | 7,858 | 7,867 | 7,851 named (+1 nameless for admins) | the dev database is older; the nameless record is shown to admins only (decided) |
+| Stephen King, Teoksia | | 86 | 86 | same |
+| Stephen King, Novelleja | | 152 | 139 | the current list counts stories in any role, articles about him (Esiintyy) included; the new list counts stories he wrote |
 
 ## Shared principles used or added
 

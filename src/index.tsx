@@ -23,7 +23,7 @@ import FrontPageSwitch from './features/front/front-page-switch';
 const MagazinesPageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.MagazinesPageSwitch })));
 const MagazinePageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.MagazinePageSwitch })));
 const IssuePageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.IssuePageSwitch })));
-const PeoplePage = lazy(() => import('./features/person').then(m => ({ default: m.PeoplePage })));
+const PeoplePageSwitch = lazy(() => import('./features/person/routes/people-page-switch').then(m => ({ default: m.PeoplePageSwitch })));
 const PersonPageSwitch = lazy(() => import('./features/person').then(m => ({ default: m.PersonPageSwitch })));
 // Admins can switch to the new work page under trial (Shift+U); everyone else gets the current one.
 const WorkPageSwitch = lazy(() => import('./features/work').then(m => ({ default: m.WorkPageSwitch })));
@@ -78,7 +78,7 @@ root.render(
             <Route path="bookindex" element={<BookIndexSwitch />} />
             <Route path="faq" element={<FAQ />} />
             <Route path="shortstoryindex" element={<ShortSearchPage />} />
-            <Route path="people" element={<PeoplePage />} />
+            <Route path="people" element={<PeoplePageSwitch />} />
             <Route path="people/:itemId" element={<PersonPageSwitch id={null} />} />
             <Route path="magazines" element={<MagazinesPageSwitch />} />
             <Route path="magazines/:magazineId" element={<MagazinePageSwitch />} />

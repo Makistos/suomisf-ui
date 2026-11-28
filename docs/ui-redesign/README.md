@@ -69,6 +69,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Account pages live; FAQ admin trial, 2026-11-28 |
 | Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Admin trial, 2026-11-28 |
+| Admin edit dialogs (forms) | dialogs on work, edition, person, story and other pages | [forms.md](pages/forms.md) | Proposed 2026-11-29, for review | Not started |
 
 Status values: **Not started** → **Reviewed** (current page looked at, problems listed) → **Proposal** (layout and mockup) →
 **Agreed** (open questions answered) → **In progress** → **Done** (with the commit or PR).

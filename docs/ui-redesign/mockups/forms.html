@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin edit dialogs, proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/primeicons@7.0.0/primeicons.css">
+<style>
+/* Identity tokens (work-identity.md), plus the field and alert colours a form needs. */
+:root{
+  --paper:#F4F5F2; --sheet:#FFFFFF; --ink:#1D1F2B; --ink-2:#4F5262; --ink-3:#66697A; --rule:#DADBD4; --rule-2:#A9ABA3;
+  --blue:#2B44B8; --blue-soft:#E7EAF7; --hover:#ECEEE8; --red:#A32B2B; --red-soft:#FBECEC; --scrim:rgba(29,31,43,.45);
+  --mock-bg:#FFF6D6; --mock-ink:#4A3B00; --mock-line:#D9C36A; --mock-on:#FFF6D6;
+  --serif:'Literata',Georgia,serif; --sans:'Schibsted Grotesk',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#131419; --sheet:#1B1C23; --ink:#E9E8E3; --ink-2:#B4B4BE; --ink-3:#8B8C97; --rule:#2E3039; --rule-2:#4A4C57;
+  --blue:#A3B3FF; --blue-soft:#262C46; --hover:#21232B; --red:#FF9C9C; --red-soft:#3A2222; --scrim:rgba(0,0,0,.6);
+  --mock-bg:#3a3412; --mock-ink:#f0e2a0; --mock-line:#7a6a1a; --mock-on:#3a3412; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#131419; --sheet:#1B1C23; --ink:#E9E8E3; --ink-2:#B4B4BE; --ink-3:#8B8C97; --rule:#2E3039; --rule-2:#4A4C57;
+  --blue:#A3B3FF; --blue-soft:#262C46; --hover:#21232B; --red:#FF9C9C; --red-soft:#3A2222; --scrim:rgba(0,0,0,.6);
+  --mock-bg:#3a3412; --mock-ink:#f0e2a0; --mock-line:#7a6a1a; --mock-on:#3a3412; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);overflow:hidden}
+a{color:var(--blue);text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.viewas{position:relative;z-index:20;background:var(--mock-bg);border-bottom:1px dashed var(--mock-line);font-size:13px;color:var(--mock-ink)}
+.viewas .in{display:flex;gap:6px 8px;align-items:center;min-height:36px;flex-wrap:wrap;padding:4px 16px;max-width:1280px;margin:0 auto}
+.viewas span.o{padding:2px 10px;border-radius:999px;cursor:pointer}
+.viewas span.o.on{background:var(--mock-ink);color:var(--mock-on)}
+.viewas .sep{width:1px;height:16px;background:var(--mock-line);margin:0 4px}
+
+/* the page behind the dialog, only as context */
+.behind{max-width:1180px;margin:0 auto;padding:28px 24px;filter:saturate(.8)}
+.behind .crumb{font-size:14px;color:var(--ink-3)}
+.behind h1{font:650 44px/1.05 var(--serif);margin:10px 0 6px}
+.behind p{color:var(--ink-2);font:17px var(--serif);margin:0}
+.scrim{position:fixed;inset:var(--bar,36px) 0 0;background:var(--scrim);z-index:5}
+
+/* the dialog */
+.dlg{position:fixed;z-index:10;left:50%;top:calc(var(--bar,36px) + 24px);transform:translateX(-50%);width:min(760px, calc(100vw - 32px));
+  max-height:calc(100vh - var(--bar,36px) - 48px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);
+  border-top:3px solid var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:18px 24px 14px;border-bottom:1px solid var(--rule)}
+.dh .t{flex:1;min-width:0}
+.dh .k{font-size:14px;color:var(--ink-3)}
+.dh h2{font:650 25px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
+.dh button{border:0;background:none;color:var(--ink-2);width:36px;height:36px;border-radius:6px;cursor:pointer;font-size:15px}
+.dh button:hover{background:var(--hover)}
+.db{overflow:auto;padding:4px 24px 20px;flex:1}
+.req{font-size:13.5px;color:var(--ink-3);margin:12px 0 0}
+.alert{margin:14px 0 0;padding:10px 12px;border-left:3px solid var(--red);background:var(--red-soft);color:var(--ink);font-size:15px}
+.alert b{color:var(--red)}
+
+section.s{padding-top:18px}
+section.s + section.s{margin-top:18px;border-top:1px solid var(--rule)}
+section.s h3{font:650 16px var(--sans);margin:0 0 10px;color:var(--ink)}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 14px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
+.f label,.f .l{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f .l small,.f label small{font-weight:400;color:var(--ink-3)}
+.star{color:var(--red);font-weight:600}
+.inp{display:flex;align-items:center;min-height:38px;border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;background:var(--sheet);color:var(--ink);font-size:15.5px;gap:6px}
+.inp.empty{color:var(--ink-3)}
+.inp.dd::after{content:"\e902";font-family:primeicons;margin-left:auto;color:var(--ink-3);font-size:12px}
+.inp.err{border-color:var(--red)}
+.inp.changed{box-shadow:inset 3px 0 0 var(--blue)}
+.hint{display:block;font-size:13px;color:var(--ink-3);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule-2);border-radius:999px;padding:3px 11px;font-size:14px;color:var(--ink);background:transparent}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--rule-2);border-radius:6px;padding:6px 8px;min-height:38px}
+.tok{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);border-radius:4px;padding:2px 4px 2px 8px;font-size:14px}
+.tok i{font-size:10px;color:var(--ink-2);padding:3px}
+.tok.new{box-shadow:inset 0 0 0 1px var(--blue)}
+.tokens .add{color:var(--ink-3);font-size:14.5px;padding:2px 4px;flex:1;min-width:140px}
+
+/* repeated rows: contributors and links */
+.rows{display:grid;gap:8px}
+.rh,.rr{display:grid;gap:10px;align-items:center}
+.rows.who .rh,.rows.who .rr{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.5fr) 36px}
+.rows.links .rh,.rows.links .rr{grid-template-columns:minmax(0,3fr) minmax(0,1.4fr) 36px}
+.rh{font-size:14px;font-weight:600}
+.rm{border:0;background:none;color:var(--ink-3);width:36px;height:36px;border-radius:6px;cursor:pointer}
+.rm:hover{background:var(--hover);color:var(--red)}
+.addrow{border:0;background:none;color:var(--blue);font:600 14.5px var(--sans);padding:8px 0 0;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.ml{display:none}
+.rr .inp{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:24px}
+
+.ed{border:1px solid var(--rule-2);border-radius:6px}
+.ed .tb{display:flex;gap:2px;padding:4px 6px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.ed .tb span{min-width:32px;height:30px;display:grid;place-items:center;border-radius:4px;color:var(--ink-2);font-size:14px;padding:0 6px}
+.ed .tb span b{font-weight:700}.ed .tb span em{font-family:var(--serif)}
+.ed .tb .sp{flex:1}
+.ed .txt{padding:10px 12px;font:15.5px/1.6 var(--serif)}
+.ed .txt p{margin:0 0 8px}
+
+.df{display:flex;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--rule);background:var(--sheet)}
+.df .st{flex:1;font-size:14px;color:var(--ink-3)}
+.df .st b{color:var(--blue);font-weight:600}
+.btn{border:0;border-radius:6px;font:650 15px var(--sans);padding:9px 18px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--sheet)}
+.btn.pri[disabled]{opacity:.65;cursor:progress}
+.btn.sec{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-2)}
+.btn.dan{background:none;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+
+/* the confirm on top of the dialog */
+.cf{position:fixed;z-index:12;left:50%;top:38%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));background:var(--sheet);
+  border-top:3px solid var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.35);padding:20px 22px}
+.cf h4{font:650 20px var(--serif);margin:0 0 6px}
+.cf p{margin:0 0 16px;color:var(--ink-2)}
+.cf .bs{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.cfscrim{position:fixed;inset:var(--bar,36px) 0 0;background:rgba(0,0,0,.25);z-index:11}
+
+.anno{position:absolute;z-index:30;background:#FFE57A;color:#3a3000;font:700 12px var(--sans);border-radius:999px;width:24px;height:24px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.rel{position:relative}
+
+@media (max-width:640px){
+  .behind{display:none}
+  .dlg{left:0;top:var(--bar,36px);transform:none;width:100vw;max-height:none;height:calc(100% - var(--bar,36px));border-top:0}
+  .dh{padding:12px 16px}.dh h2{font-size:21px}
+  .db{padding:4px 16px 16px}
+  .df{padding:10px 16px}
+  .g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c3,.c4,.c6{grid-column:span 2}.c2{grid-column:span 1}
+  .rh{display:none}
+  .rows.who .rr,.rows.links .rr{grid-template-columns:minmax(0,1fr) 36px;border:1px solid var(--rule);border-radius:6px;padding:8px}
+  .rr > .stack{display:grid;gap:6px}
+  .ml{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+  .anno{display:none}
+  .df .st{display:none}
+  .df .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="viewas"><div class="in">Mockup:
+  <span class="o" data-v="work">Teoksen muokkaus</span>
+  <span class="o" data-v="confirm">Muutokset hylätään?</span>
+  <span class="o" data-v="error">Tallennus epäonnistui</span>
+  <span class="o" data-v="edition">Painoksen muokkaus</span>
+  <span class="sep"></span>Teema:
+  <span class="o thm" data-th="light">Vaalea</span>
+  <span class="o thm" data-th="dark">Tumma</span>
+</div></div>
+
+<div class="behind" aria-hidden="true">
+  <div class="crumb">Kirjat / Frank Herbert / Dyynin messias</div>
+  <h1>Dyynin messias</h1>
+  <p>Frank Herbert · Dune Messiah 1969 · Dyyni 2</p>
+</div>
+<div class="scrim"></div>
+<div id="app"></div>
+
+<script>
+const Q = new URLSearchParams(location.search);
+const V = Q.get("v") || "work";
+const x = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const field = (cls, label, value, o = {}) => `
+  <div class="f ${cls}">
+    <label>${label}${o.req ? ' <span class="star" aria-hidden="true">*</span>' : ''}${o.opt ? ` <small>${o.opt}</small>` : ''}</label>
+    <div class="inp${value ? '' : ' empty'}${o.dd ? ' dd' : ''}${o.err ? ' err' : ''}${o.changed ? ' changed' : ''}">${value ? x(value) : (o.ph || '')}</div>
+    ${o.err ? `<span class="hint" style="color:var(--red)">${o.err}</span>` : o.hint ? `<span class="hint">${o.hint}</span>` : ''}
+  </div>`;
+const genres = ["Fantasia","Kauhu","Paleofiktio","Poliittinen fiktio","Science Fiction","Vaihtoehtohistoria","Utopia","Nuorten fantasia","Nuorten Science Fiction","Nuorten kauhu","Lasten Science Fiction","Satu","Ei SpeFiä","rajatapaus","Lasten kuvakirja","Kokoelma","Lasten fantasia","Runous"];
+const tags = ["avaruusooppera","galaktinen imperiumi","juonittelu","genetiikka","planeettaooppera","ennustukset","vallankäyttö","huumeet","selvänäkö","tulevaisuus","kaukainen tulevaisuus","uskonnot"];
+const links = [["https://kansalliskirjasto.finna.fi/Record/fikka.3293067","Kansalliskirjasto"],["https://www.risingshadow.fi/library/book/292-dyynin-messias","Risingshadow"],["https://www.kirjasampo.fi/fi/kulsa/kauno%253Aateos_999","Kirjasampo"],["https://en.wikipedia.org/wiki/Dune_Messiah","Wikipedia"]];
+const changed = V === "confirm" || V === "error";
+
+const rows = (kind, head, data) => `
+  <div class="rows ${kind}">
+    <div class="rh">${head.map(h => `<span>${h}</span>`).join("")}<span></span></div>
+    ${data.map(r => `<div class="rr"><div class="stack" style="display:contents">${r.cells.map((c, i) => `<div><span class="ml">${head[i]}</span><div class="inp${c.v ? '' : ' empty'}${c.dd ? ' dd' : ''}">${c.v ? x(c.v) : c.ph}</div></div>`).join("")}</div>
+      <button class="rm" aria-label="${r.rm}" title="${r.rm}"><i class="pi pi-trash"></i></button></div>`).join("")}
+  </div>`;
+
+const work = () => `
+<div class="dlg" role="dialog" aria-labelledby="dt">
+  <div class="dh rel"><span class="anno" style="left:-12px;top:14px">1</span>
+    <div class="t"><div class="k">Muokkaa teosta</div><h2 id="dt">Dyynin messias</h2></div>
+    <button aria-label="Suurenna"><i class="pi pi-window-maximize"></i></button><button aria-label="Sulje"><i class="pi pi-times"></i></button>
+  </div>
+  <div class="db">
+    ${V === "error" ? `<div class="alert rel" role="alert"><span class="anno" style="left:-36px;top:8px">8</span><b>Tallennus epäonnistui:</b> palvelin ei vastannut (500). Muutoksesi ovat yhä tässä ikkunassa; yritä uudelleen tai kopioi teksti talteen.</div>` : ""}
+    <p class="req"><span class="star">*</span> pakollinen kenttä</p>
+    <section class="s rel"><span class="anno" style="left:-36px;top:18px">2</span>
+      <h3>Perustiedot</h3>
+      <div class="g rel"><span class="anno" style="right:-36px;top:0">3</span>
+        ${field("c4","Nimeke","Dyynin messias",{req:1})}
+        ${field("c2","Julkaisuvuosi","1969",{req:1,hint:"Alkuteoksen vuosi"})}
+        ${field("c6","Alaotsikko","",{})}
+        ${field("c4","Alkuperäinen nimeke","Dune Messiah",{})}
+        ${field("c2","Kieli","englanti",{hint:"Alkuteoksen kieli"})}
+        <div class="f c6"><span class="l">Tyyppi <span class="star" aria-hidden="true">*</span></span>
+          <div class="chips" role="radiogroup">${["Romaani","Kokoelma","Sarjakuva","Tietokirja","Vihko","Kokoomateos"].map((t,i) => `<span class="chip${i===0?' on':''}" role="radio" aria-checked="${i===0}">${t}</span>`).join("")}</div></div>
+        ${field("c6","Muuta", changed ? "Suomennos ilmestyi ensin Sci-fi-sarjassa." : "",{hint:"Huomautus, joka näkyy teoksen sivulla.", changed: changed})}
+      </div>
+    </section>
+    <section class="s">
+      <h3>Kirjasarja</h3>
+      <div class="g">
+        ${field("c4","Sarja","Dyyni",{dd:1})}
+        <div class="f" style="grid-column:span 1"><label>Numero</label><div class="inp">2</div></div>
+        <div class="f" style="grid-column:span 1"><label>Järjestys</label><div class="inp">5</div></div>
+        <span class="hint c6" style="margin-top:-6px">Järjestys sarjan lukujärjestyksessä, jos se poikkeaa numerosta; tyhjä, jos sama.</span>
+      </div>
+    </section>
+    <section class="s rel"><span class="anno" style="left:-36px;top:18px">4</span>
+      <h3>Tekijät</h3>
+      ${rows("who", ["Henkilö","Rooli","Lisätieto"], [{cells:[{v:"Herbert, Frank"},{v:"Kirjoittaja",dd:1},{v:"",ph:"esim. salanimi"}], rm:"Poista tekijä Herbert, Frank"}])}
+      <button class="addrow"><i class="pi pi-plus"></i> Lisää tekijä</button>
+    </section>
+    <section class="s">
+      <h3>Luokittelu</h3>
+      <div class="f"><span class="l">Genret</span><div class="chips">${genres.map(g => `<span class="chip${g==="Science Fiction"?' on':''}">${g}</span>`).join("")}</div></div>
+      <div class="f" style="margin-top:14px"><label>Asiasanat <small>${tags.length + (changed ? 1 : 0)}</small></label>
+        <div class="tokens">${tags.map(t => `<span class="tok">${t}<i class="pi pi-times" aria-label="Poista asiasana ${t}"></i></span>`).join("")}${changed ? '<span class="tok new">messias<i class="pi pi-times"></i></span>' : ''}<span class="add">Lisää asiasana…</span></div>
+        <span class="hint">Kirjoita ja valitse ehdotuksista; uusi asiasana luodaan, jos sitä ei ole.</span></div>
+    </section>
+    <section class="s rel"><span class="anno" style="left:-36px;top:18px">5</span>
+      <h3>Kuvaus</h3>
+      <div class="ed"><div class="tb"><span><b>B</b></span><span><em>I</em></span><span><i class="pi pi-link"></i></span><span><i class="pi pi-list"></i></span><span>1.</span><span class="sp"></span><span title="Poista muotoilu"><i class="pi pi-eraser"></i></span></div>
+        <div class="txt"><p>Mahtavan avaruuseepoksen neljäs osa</p><p>Dyynin Messias -romaanissa Paul Atreidesin tarina nousee uudelle tasolle. Nyt paljastuvat vähitellen kaikki ne vastavoimat jotka Muad’Dibin voitto synnyttää. Hänestä on tullut keisari, mutta taistelu hänen perimyksestään myrkyttää hovin ilmapiirin. Jihad, uskonsota on tuonut lukemattomia tähtijärjestelmiä, aurinkokuntia ja planeettoja imperiumin valtikan alle, mutta aiheuttanut myös suunnattomasti tuhoa. Monet kuten vanhoillisimmat fremenit ovat tyytymättömiä keisarikunnan muuttuneisiin kasvoihin. Näin syntyy salaliitto…</p></div></div>
+      <div class="g" style="margin-top:12px">${field("c6","Kuvauksen lähde","Takakansi",{})}</div>
+    </section>
+    <section class="s">
+      <h3>Linkit</h3>
+      ${rows("links", ["Osoite","Sivusto"], links.map(([u,s]) => ({cells:[{v:u},{v:s,dd:1}], rm:`Poista linkki ${s}`})))}
+      <button class="addrow"><i class="pi pi-plus"></i> Lisää linkki</button>
+    </section>
+  </div>
+  <div class="df rel"><span class="anno" style="left:-12px;top:-12px">6</span>
+    <span class="st">${changed ? '<b>2 muutosta</b> tallentamatta: Muuta, Asiasanat' : 'Ei tallentamattomia muutoksia'}</span>
+    <button class="btn sec">Peruuta</button>
+    <button class="btn pri">Tallenna</button>
+  </div>
+</div>
+${V === "confirm" ? `<div class="cfscrim"></div><div class="cf" role="alertdialog" aria-labelledby="cft"><span class="anno" style="left:-12px;top:-12px">7</span>
+  <h4 id="cft">Hylätäänkö muutokset?</h4>
+  <p>Muutit kenttiä Muuta ja Asiasanat. Jos suljet ikkunan, muutokset katoavat.</p>
+  <div class="bs"><button class="btn dan">Hylkää muutokset</button><button class="btn pri">Jatka muokkausta</button></div></div>` : ""}
+`;
+
+const edition = () => `
+<div class="dlg" role="dialog" aria-labelledby="dt">
+  <div class="dh"><div class="t"><div class="k">Muokkaa painosta</div><h2 id="dt">Dyynin messias, 1. painos 1987</h2></div>
+    <button aria-label="Suurenna"><i class="pi pi-window-maximize"></i></button><button aria-label="Sulje"><i class="pi pi-times"></i></button></div>
+  <div class="db">
+    <p class="req"><span class="star">*</span> pakollinen kenttä</p>
+    <section class="s"><h3>Painos</h3><div class="g">
+      ${field("c4","Nimeke","Dyynin messias",{req:1})}${field("c2","Vuosi","1987",{req:1})}
+      ${field("c6","Alaotsikko","",{})}
+      ${field("c2","Laitos","1",{hint:"Uusi laitos: uusi käännös tai sisältö"})}${field("c2","Painos","1",{})}${field("c2","Painopaikka","Juva",{})}
+      ${field("c3","ISBN","951-0-14536-X",{})}
+    </div></section>
+    <section class="s"><h3>Kustantaja ja sarja</h3><div class="g">
+      ${field("c6","Kustantaja","WSOY",{dd:1,req:1})}
+      ${field("c4","Kustantajan sarja","Sci-fi -sarja",{dd:1})}${field("c2","Numero sarjassa","",{})}
+    </div></section>
+    <section class="s"><h3>Tekijät</h3>
+      ${rows("who", ["Henkilö","Rooli","Lisätieto"], [{cells:[{v:"Pekkanen, Hilkka"},{v:"Kääntäjä",dd:1},{v:"",ph:""}], rm:"Poista tekijä Pekkanen, Hilkka"},{cells:[{v:"Kalliomaa, Heikki"},{v:"Kansikuva",dd:1},{v:"",ph:""}], rm:"Poista tekijä Kalliomaa, Heikki"}])}
+      <button class="addrow"><i class="pi pi-plus"></i> Lisää tekijä</button>
+    </section>
+    <section class="s"><h3>Kirja esineenä</h3><div class="g">
+      ${field("c2","Sivuja","299",{})}${field("c2","Korkeus","21",{hint:"senttimetreinä"})}
+      <div class="f c2"><span class="l">Sidonta</span><div class="chips"><span class="chip">Nidottu</span><span class="chip on">Sidottu</span><span class="chip">Ei tiedossa</span></div></div>
+      <div class="f c3"><span class="l">Kansipaperi</span><div class="chips"><span class="chip on">On</span><span class="chip">Ei</span><span class="chip">Ei tiedossa</span></div></div>
+      <div class="f c3"><span class="l">Ylivetokannet</span><div class="chips"><span class="chip">On</span><span class="chip">Ei</span><span class="chip on">Ei tiedossa</span></div></div>
+    </div></section>
+    <section class="s"><h3>Lähde ja tila</h3><div class="g">
+      ${field("c6","Lähde","Dyynin messias. WSOY 1987. [SF].",{hint:"Alkuperäisen luettelon rivi; muotoilu näkyy sivulla lihavointina."})}
+      ${field("c6","Muuta","",{})}
+      <div class="f c6"><span class="l">Tarkastettu</span><div class="chips"><span class="chip on">Tiedot tarkastettu kirjasta</span></div></div>
+    </div></section>
+  </div>
+  <div class="df"><span class="st">Ei tallentamattomia muutoksia</span><button class="btn sec">Peruuta</button><button class="btn pri">Tallenna</button></div>
+</div>`;
+
+document.getElementById("app").innerHTML = V === "edition" ? edition() : work();
+document.querySelectorAll(".viewas .o[data-v]").forEach(o => { o.classList.toggle("on", o.dataset.v === V); o.onclick = () => { const u = new URLSearchParams(location.search); u.set("v", o.dataset.v); location.search = u; }; });
+const setTheme = t => { if (t) document.documentElement.dataset.theme = t; document.querySelectorAll(".viewas .thm").forEach(o => o.classList.toggle("on", o.dataset.th === document.documentElement.dataset.theme)); };
+document.querySelectorAll(".viewas .thm").forEach(o => o.onclick = () => setTheme(o.dataset.th));
+setTheme(Q.get("theme"));
+const bar = () => document.documentElement.style.setProperty("--bar", document.querySelector(".viewas").offsetHeight + "px");
+bar(); addEventListener("resize", bar);
+</script>
+</body>
+</html>

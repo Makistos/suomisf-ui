@@ -511,6 +511,12 @@ test('in the site\'s content column an admin gets the Kirja column and the ⋯ m
 });
 
 test('a work with little data: no button, no grouping, no laitos heading', async ({ adminPage: page }) => {
+    // Production may add subjects or a description to any work: take them away from the reply so the work stays sparse.
+    await page.route(`**/api/works/${SPARSE}`, async route => {
+        const response = await route.fetch();
+        const body = await response.json();
+        await route.fulfill({ response, json: { ...body, tags: [], description: null } });
+    });
     await openNew(page, `/works/${SPARSE}`);
     await expect(page.locator('.wn-orig')).toHaveCount(0);
     await expect(fact(page, 'Julkaistu')).toHaveText(/^\d{4}$/);

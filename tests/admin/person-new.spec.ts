@@ -197,13 +197,17 @@ test('collaborations are grouped and named, as on the old page (Anne Leinonen)',
     // Stories: her three pen names, and her many collaborations folded into one button.
     await page.goto(`/people/${LEINONEN}?osio=novellit`);
     const credits = page.getByRole('group', { name: 'Tekijä' });
-    await expect(credits.getByRole('button')).toHaveText([/^Kaikki\s*184$/, /^Anne Leinonen\s*158$/, /^Aimo-Inari Holappa\s*1$/,
-        /^Impi Kure\s*1$/, /^Kalervo Rauta-Kalske\s*1$/, /^Yhdessä muiden kanssa\s*23$/], { timeout: 20000 });
+    // Counts come from production data and grow: check that they add up, not their values.
+    await expect(credits.getByRole('button')).toHaveText([/^Kaikki\s*\d+$/, /^Anne Leinonen\s*\d+$/, /^Aimo-Inari Holappa\s*1$/,
+        /^Impi Kure\s*1$/, /^Kalervo Rauta-Kalske\s*1$/, /^Yhdessä muiden kanssa\s*\d+$/], { timeout: 20000 });
+    const counts = (await credits.getByRole('button').allInnerTexts()).map(t => Number(t.replace(/\D/g, '')));
+    expect(counts[0]).toBe(counts.slice(1).reduce((a, b) => a + b, 0));
+    const together = counts[counts.length - 1];
     await credits.getByRole('button', { name: /^Impi Kure/ }).click();
     await expect(page.locator('.pn-row')).toHaveCount(1);
     await expect(page.locator('.pn-row .pn-r-sub')).toContainText('nimellä Impi Kure');
     await credits.getByRole('button', { name: /^Yhdessä muiden kanssa/ }).click();
-    await expect(page.locator('.pn-row')).toHaveCount(23);
+    await expect(page.locator('.pn-row')).toHaveCount(together);
 });
 
 test('a writer behind a shared pen name gets only their own books under it (Cherith Baldry, Erin Hunter)', async ({ adminPage: page }) => {

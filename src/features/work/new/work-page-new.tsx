@@ -389,7 +389,10 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
             {hasStories && (
                 <section className="wn-contents" aria-labelledby="wn-contents-h">
                     <h2 id="wn-contents-h">Sisältö</h2>
-                    <ShortsList shorts={work.stories} person={anthologyAuthor as never} anthology={isAnthology(work)} workEditions={work.editions} />
+                    {/* closed by default, like the description (#98) */}
+                    <IdentityDisclosure className="wn-disc" showLabel={`Näytä sisältö (${work.stories.length})`} hideLabel="Piilota sisältö">
+                        <ShortsList shorts={work.stories} person={anthologyAuthor as never} anthology={isAnthology(work)} workEditions={work.editions} />
+                    </IdentityDisclosure>
                 </section>
             )}
 

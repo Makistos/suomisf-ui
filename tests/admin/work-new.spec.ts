@@ -498,6 +498,24 @@ test('/editions/:id opens the new page with that printing picked and its cover i
     await expect(row).toBeInViewport();
 });
 
+// Issue #98: the stories are behind a closed button, which names their number.
+test('the contents start closed behind "Näytä sisältö (N)" and open on a click', async ({ adminPage: page }) => {
+    const reply = page.waitForResponse(r => new URL(r.url()).pathname === `/api/works/${COLLECTION}`);
+    await openNew(page, `/works/${COLLECTION}`);
+    const n = ((await (await reply).json()).stories as unknown[]).length;
+    const contents = page.locator('.wn-contents');
+    await expect(contents.getByRole('heading', { name: 'Sisältö' })).toBeVisible();
+    const toggle = contents.getByRole('button', { name: `Näytä sisältö (${n})` });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(contents.locator('a[href^="/shorts/"]')).toHaveCount(0);
+    await toggle.click();
+    const hide = contents.getByRole('button', { name: 'Piilota sisältö' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    await expect(contents.locator('a[href^="/shorts/"]').first()).toBeVisible();
+    await hide.click();
+    await expect(contents.locator('a[href^="/shorts/"]')).toHaveCount(0);
+});
+
 test('in the site\'s content column an admin gets the Kirja column and the ⋯ menu; a collection\'s menu has its stories', async ({ adminPage: page }) => {
     await openNew(page, `/works/${COLLECTION}`);
     await expect(page.getByRole('heading', { name: 'Sisältö' })).toBeVisible();

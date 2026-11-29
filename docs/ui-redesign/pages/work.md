@@ -143,6 +143,7 @@ The numbers 1–7 in the mockup screenshots match the sections below.
      highlights it (today's `highlighted-edition` style, with its dark-theme colours). If the printing is inside a merged row
      ("Samanlaiset yhdessä" or "Laitoksittain"), that row opens and the printing's own sub-row is highlighted.
    - For collections and anthologies, a **"Sisältö"** section with the stories comes before "Painokset" (the Novellit tab today).
+     The list is closed by default behind "Näytä sisältö (N)" / "Piilota sisältö" (issue #98, 2026-11-29).
 6. **Tags under the description**, grouped by type with a written label on the left (Alalaji, Tyyli, Aiheet, Hahmot ja olennot, Paikat, Aika,
    Listat ja sovitukset), all in one neutral chip style. This writes out what today's colours mean. **All tags show** (no "+N"): across 5,100 tagged
    works the median is 7 tags, 90% have 15 or fewer, 109 have more than 20, and the most is 39 (Murakami, *Kafka rannalla*: 26 Aiheet).

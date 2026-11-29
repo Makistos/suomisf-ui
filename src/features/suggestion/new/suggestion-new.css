@@ -45,6 +45,7 @@
 .sg-chosen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
 .sg-x { background: var(--sg-chip); border-color: transparent; }
 .sg-clear { padding: 3px 6px; }
+.sg-clear:disabled { color: var(--sg-ink-3); cursor: default; }
 .sg-cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 18px; }
 .sg-cards li { display: flex; flex-direction: column; min-width: 0; }
 .sg-cover { display: block; aspect-ratio: 2 / 3; background: var(--sg-chip); margin-bottom: 8px; overflow: hidden; }

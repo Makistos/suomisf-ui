@@ -29,6 +29,9 @@ test('ten suggestions at once; choices narrow the count and the options, in the 
     await openNew(page);
     await expect(page.locator('.sg-cards li')).toHaveCount(10);
     const all = await total(page);
+    // Aloita alusta is always there, usable once something is chosen (#101)
+    const restart = page.getByRole('button', { name: 'Aloita alusta' });
+    await expect(restart).toBeDisabled();
     const genre = page.getByRole('group', { name: 'Genre', exact: true });
     await genre.getByRole('button', { name: 'Science Fiction', exact: true }).click();
     await expect(page).toHaveURL(/genre=5/);
@@ -48,9 +51,10 @@ test('ten suggestions at once; choices narrow the count and the options, in the 
     await expect(status(page)).toContainText(`${count} teosta`, { timeout: 20000 });
     await page.getByRole('group', { name: 'Valinnat' }).getByRole('button', { name: 'Poista valinta 1980-luku' }).click();
     await expect(page).not.toHaveURL(/vuosikymmen/);
-    await page.getByRole('button', { name: 'Tyhjennä valinnat' }).click();
+    await restart.click();
     await expect(page).toHaveURL(/\/suggestions$/);
     await expect.poll(() => total(page)).toBe(all);
+    await expect(restart).toBeDisabled();
 });
 
 test('Sekoita draws ten others; a card opens the work inside the app', async ({ adminPage: page }) => {

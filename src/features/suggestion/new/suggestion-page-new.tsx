@@ -201,14 +201,13 @@ export const SuggestionPageNew = () => {
                         </div>
                         {list.length > 0 && total !== undefined && total > SUGGESTIONS && <button type="button" className="sg-shuffle" onClick={shuffle}>Sekoita</button>}
                     </div>
-                    {chosen.length > 0 && (
-                        <div className="sg-chosen" role="group" aria-label="Valinnat">
-                            {chosen.map((c, i) => (
-                                <button key={`${i}-${c.label}`} type="button" className="sg-chip sg-x" onClick={c.remove} aria-label={`Poista valinta ${c.label}`}>{c.label} ×</button>
-                            ))}
-                            <button type="button" className="sg-clear" onClick={() => set(NO_CHOICES)}>Tyhjennä valinnat</button>
-                        </div>
-                    )}
+                    <div className="sg-chosen" role="group" aria-label="Valinnat">
+                        {chosen.map((c, i) => (
+                            <button key={`${i}-${c.label}`} type="button" className="sg-chip sg-x" onClick={c.remove} aria-label={`Poista valinta ${c.label}`}>{c.label} ×</button>
+                        ))}
+                        {/* always in view, so it is clear where to start over (#101) */}
+                        <button type="button" className="sg-clear" onClick={() => set(NO_CHOICES)} disabled={chosen.length === 0}>Aloita alusta</button>
+                    </div>
                     {works.isError || facets.isError ? (
                         <div className="sg-err" role="alert">Ehdotuksia ei saatu haettua.<button type="button" onClick={() => { works.refetch(); facets.refetch(); }}>Yritä uudelleen</button></div>
                     ) : total === 0 ? (

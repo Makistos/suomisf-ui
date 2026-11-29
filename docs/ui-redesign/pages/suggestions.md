@@ -34,7 +34,7 @@ Kirjaehdotukset
 Rajaa mieltymystesi mukaan: …                                            (one line on AND/OR)
 ┌ Rajaukset ─────────────┐  Ehdotukset                                    [Sekoita]
 │ Genre   (chips)        │  1 856 teosta sopii valintoihin; tässä 10 niistä satunnaisesti.
-│ Alagenre [Hae nimellä] │  [Science Fiction ×] [1980-luku ×]  Tyhjennä valinnat
+│ Alagenre [Hae nimellä] │  [Science Fiction ×] [1980-luku ×]  Aloita alusta
 │  dystopia 289 …        │  ┌──┐ ┌──┐ ┌──┐ ┌──┐ ┌──┐
 │  Näytä kaikki (30)     │  │  │ │  │ │  │ │  │ │  │   cover, title, author, year · genres · Palkittu
 │ Tyyli, Kotimaa         │  └──┘ └──┘ └──┘ └──┘ └──┘
@@ -49,7 +49,8 @@ Rajaa mieltymystesi mukaan: …                                            (one 
    tapahtuma-aika, toimija, lista) and the countries as the most common chips with their counts, a name search and *Näytä kaikki*.
 2. **The suggestions update at once** and the options narrow to what still has matches (as today), with the count of matching works.
 3. **Ten random suggestions from the start;** *Sekoita* draws ten others.
-4. **The chosen values as removable chips** above the suggestions, and *Tyhjennä valinnat*.
+4. **The chosen values as removable chips** above the suggestions, and *Aloita alusta*, always shown and disabled while
+   nothing is chosen (issue #101, 2026-11-29; it was *Tyhjennä valinnat*, shown only with choices).
 5. **Nothing fits:** "Yksikään teos ei sovi valintoihin." and the advice to remove a choice; no stale cards.
 6. **Choices in the URL:** `genre`, `alagenre`, `tyyli`, `maa`, `vuosikymmen`, `pituus` (lyhyt, keski, pitka), `palkitut`, `aihe`,
    `paikka`, `aika`, `toimija`, `lista`, and for a logged-in user `omat` and `luetut=piilota`.

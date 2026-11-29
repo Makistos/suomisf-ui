@@ -58,7 +58,8 @@
 .fn-feat img, .fn-feat .fn-cloth { width: 112px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; display: block;
     box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 12px 22px -12px rgba(20, 22, 35, .55); }
 .fn-feat img { background: var(--fn-rule); }
-.fn-feat h3 { font: 650 25px/1.12 var(--fn-serif); letter-spacing: -.012em; margin: 0 0 6px; text-wrap: balance; }
+/* first line filled (no balance); only long compounds hyphenate: auto alone split "Len-non" */
+.fn-feat h3 { font: 650 23px/1.12 var(--fn-serif); letter-spacing: -.012em; margin: 0 0 6px; hyphenate-limit-chars: 10 4 4; }
 .fn-feat h3, .fn-byl { hyphens: auto; overflow-wrap: anywhere; }
 .fn-feat h3 a { color: var(--fn-ink); }
 .fn-byl { font: 500 16.5px/1.35 var(--fn-serif); margin: 0; }

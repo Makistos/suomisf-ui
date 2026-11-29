@@ -76,6 +76,16 @@ test('the catalogue card swaps without moving the page, and "Arvo uudet" draws a
     await expect(thumbs.first()).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the catalogue card title fills its first line and hyphenates only long words', async ({ adminPage: page }) => {
+    await openNew(page);
+    const h3 = page.locator('.fn-feat.fn-on h3');
+    await expect(h3).toBeVisible({ timeout: 20000 });
+    // balanced lines with hyphens:auto gave "Perhon Len-non näky"; now "Perhon Lennon / näky"
+    const style = await h3.evaluate(el => { const c = getComputedStyle(el); return [c.getPropertyValue('hyphenate-limit-chars'), c.textWrapStyle, c.fontSize]; });
+    // Firefox serialises "10 4 4" in its short form "10 4"
+    expect(style).toEqual([expect.stringMatching(/^10 4( 4)?$/), 'auto', '23px']);
+});
+
 test('latest additions show eight books with titles and authors, and every way in links', async ({ adminPage: page }) => {
     await openNew(page);
     const shelf = page.locator('.fn-shelf li');

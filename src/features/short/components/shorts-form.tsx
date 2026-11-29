@@ -15,9 +15,9 @@ import { makeBriefContributor } from '../../../components/forms/makeBriefContrib
 import { FormInputNumber } from '../../../components/forms/field/form-input-number';
 import { FormInputText } from '../../../components/forms/field/form-input-text';
 import { FormEditor } from '../../../components/forms/field/form-editor';
-import { FormDropdown } from '../../../components/forms/field/form-dropdown';
+import { FormChoiceChips } from '../../../components/forms/field/form-choice-chips';
+import { FormSection } from '../../../components/forms/form-field';
 import { FormAutoComplete } from '../../../components/forms/field/form-auto-complete';
-import { FormMultiSelect } from '../../../components/forms/field/form-multi-select';
 import { ContributorField } from '../../../components/forms/contributor-field';
 import { Contribution } from '../../../types/contribution';
 import { emptyContributor } from '../../../components/forms/contributor-field';
@@ -165,100 +165,47 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
             {
                 <FormProvider {...methods}>
                     <form onSubmit={methods.handleSubmit(onSubmit)}>
-                        <div className="formgrid grid">
-                            <div className="field col-12">
-                                <FormInputText
-                                    name="title"
-                                    autoFocus
-                                    methods={methods}
-                                    label="Nimi"
-                                    rules={required_rule}
-                                    disabled={disabled}
-                                    labelClass='required-field'
-                                />
+                        {/* sections in the order an admin fills them in (forms.md 2, step 4) */}
+                        <FormSection id="short-basic" title="Perustiedot">
+                            <div className="formgrid grid">
+                                <div className="field col-12 md:col-8">
+                                    <FormInputText name="title" autoFocus methods={methods} label="Nimi" rules={required_rule} disabled={disabled} />
+                                </div>
+                                <div className="field col-12 md:col-4">
+                                    <FormInputNumber name="pubyear" methods={methods} label="Alkuperäinen julkaisuvuosi" disabled={disabled}
+                                        hint="Ensijulkaisu millä tahansa kielellä" />
+                                </div>
+                                <div className="field col-12 md:col-8">
+                                    <FormInputText name="orig_title" methods={methods} label="Alkuperäinen nimi" disabled={disabled} />
+                                </div>
+                                <div className="field col-12 md:col-4">
+                                    <FormAutoComplete name="lang" methods={methods} label="Kieli" completeMethod={filterLanguages}
+                                        suggestions={filteredLanguages} hint="Alkukieli" />
+                                </div>
+                                <div className="field col-12">
+                                    <FormChoiceChips name="type" methods={methods} options={typeList} label="Tyyppi" rules={required_rule} disabled={disabled} />
+                                </div>
                             </div>
-                            <div className="field col-12">
-                                <FormInputText
-                                    name="orig_title"
-                                    methods={methods}
-                                    label="Alkuperäinen nimi"
-                                    disabled={disabled}
-                                />
+                        </FormSection>
+                        <FormSection id="short-people" title="Tekijät">
+                            <ContributorField id={"contributors"} disabled={disabled} contributionTarget="short" hideLabel />
+                        </FormSection>
+                        <FormSection id="short-class" title="Luokittelu">
+                            <div className="formgrid grid">
+                                <div className="field col-12">
+                                    <FormChoiceChips name="genres" methods={methods} label="Genret" options={genres} multiple disabled={disabled} />
+                                </div>
+                                <div className="field col-12">
+                                    <FormAutoComplete name="tags" methods={methods} label="Asiasanat" completeMethod={filterTags} suggestions={filteredTags}
+                                        forceSelection={false} multiple={true} placeholder='Lisää asiasana…' disabled={disabled} />
+                                </div>
                             </div>
-                            <div className="field col-12">
-                                <FormEditor
-                                  label="Muistiinpanot"
-                                    name="notes"
-                                    methods={methods}
-                                    style={{ height: '150px' }}
-                                    disabled={disabled}
-                                />
-                            </div>
-                            <div className="field col-12">
-                                <FormInputNumber
-                                    name="pubyear"
-                                    methods={methods}
-                                    label="Alkuperäinen julkaisuvuosi"
-                                    disabled={disabled}
-                                />
-                            </div>
-                            <div className="field col-6">
-                                <FormDropdown
-                                    name="type"
-                                    methods={methods}
-                                    options={typeList}
-                                    label="Tyyppi"
-                                    rules={required_rule}
-                                    labelClass='required-field'
-                                    disabled={disabled}
-                                    checked={false}
-                                />
-                            </div>
-                            <div className="field col-6">
-                                <FormAutoComplete
-                                    name="lang"
-                                    methods={methods}
-                                    label="Kieli"
-                                    completeMethod={filterLanguages}
-                                    suggestions={filteredLanguages}
-                                    // forceSelection={false}
-                                    placeholder='Kieli'
-                                />
-                            </div>
-                            <div className="field col-12">
-                                <FormMultiSelect
-                                    name="genres"
-                                    methods={methods}
-                                    label="Genret"
-                                    options={genres}
-                                    disabled={disabled}
-                                />
-                            </div>
-                            <div className="field col-12">
-                                <FormAutoComplete
-                                    name="tags"
-                                    methods={methods}
-                                    label="Asiasanat"
-                                    completeMethod={filterTags}
-                                    suggestions={filteredTags}
-                                    forceSelection={false}
-                                    multiple={true}
-                                    placeholder='Asiasanat'
-                                    disabled={disabled}
-                                />
-                            </div>
-                            <div className="field col-12 py-0">
-                                <ContributorField
-                                    id={"contributors"}
-                                    disabled={disabled}
-                                    contributionTarget="short"
-                                />
-                            </div>
-                            {/* Poista is in the story page's admin menu, behind a confirmation (forms.md step 1) */}
-                            <div className="field col-12">
-                                <SaveButton saving={saving} disabled={disabled} />
-                            </div>
-                        </div>
+                        </FormSection>
+                        <FormSection id="short-notes" title="Muistiinpanot">
+                            <FormEditor label="Muistiinpanot" hideLabel name="notes" methods={methods} style={{ height: '150px' }} disabled={disabled} />
+                        </FormSection>
+                        {/* Poista is in the story page's admin menu, behind a confirmation (forms.md step 1) */}
+                        <SaveButton saving={saving} disabled={disabled} />
                     </form>
                     {/* <DevTool control={methods.control} /> */}
                 </FormProvider>

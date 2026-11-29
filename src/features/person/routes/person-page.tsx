@@ -6,6 +6,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { Tooltip } from "primereact/tooltip";
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import _ from "lodash";
 
@@ -478,7 +479,7 @@ export const PersonPage = ({ id }: PersonPageProps) => {
 
                         <FormDialog maximizable blockScroll
                             className="w-full lg:w-6"
-                            header="Henkilön tietojen muokkaus" visible={isEditVisible}
+                            header={!formData || !editPerson ? <FormTitle action="Uusi henkilö" /> : <FormTitle action="Muokkaa henkilöä" name={data?.name} />} visible={isEditVisible}
                             onShow={() => onDialogShow()}
                             onHide={() => onDialogHide()}
                         >
@@ -492,7 +493,7 @@ export const PersonPage = ({ id }: PersonPageProps) => {
                         />
                         <FormDialog maximizable blockScroll
                             className="w-full lg:w-6"
-                            header="Palkintojen muokkaus" visible={isAwardsVisible}
+                            header={<FormTitle action="Palkinnot" name={data?.name} />} visible={isAwardsVisible}
                             onShow={() => onAwardsShow()}
                             onHide={() => onAwardsHide()}
                             closeOnEscape

@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
-import { selectOption } from '../fixtures/dropdown';
 
 const dialAction = (page: Page, label: string) =>
     page.locator(`a.p-speeddial-action[aria-label="${label}"]`);
@@ -10,10 +9,10 @@ async function createMagazine(adminPage: Page, name: string) {
     await expect(adminPage.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Uusi lehti').click();
-    // Header is hardcoded "Muokkaa" regardless of create/edit mode.
-    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa' });
+    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi lehti' });
     await createDialog.locator('input[name="name"]').fill(name);
-    await selectOption(adminPage, createDialog.locator('.p-dropdown').first(), 'Fanzine');
+    // the type is a choice in view (forms.md step 4)
+    await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Fanzine' }).click();
     await createDialog.getByRole('button', { name: 'Tallenna' }).click();
     // A successful create navigates to /magazines/<new id>
     await expect(adminPage.getByText(name, { exact: true })).toBeVisible({ timeout: 20000 });
@@ -65,9 +64,10 @@ test('admin can edit a magazine without a publisher', async ({ adminPage }) => {
     await expect(adminPage.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Uusi lehti').click();
-    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa' });
+    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi lehti' });
     await createDialog.locator('input[name="name"]').fill(name);
-    await selectOption(adminPage, createDialog.locator('.p-dropdown').first(), 'Fanzine');
+    // the type is a choice in view (forms.md step 4)
+    await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Fanzine' }).click();
     await createDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByText(name, { exact: true })).toBeVisible({ timeout: 20000 });
 
@@ -76,5 +76,6 @@ test('admin can edit a magazine without a publisher', async ({ adminPage }) => {
     const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa' });
     await editDialog.locator('input[name="name"]').fill(editedName);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();
-    await expect(adminPage.getByText(editedName, { exact: true })).toBeVisible({ timeout: 20000 });
+    // the page heading: the closing dialog's title names the magazine too
+    await expect(adminPage.getByRole('heading', { name: editedName, exact: true })).toBeVisible({ timeout: 20000 });
 });

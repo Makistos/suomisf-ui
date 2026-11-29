@@ -170,7 +170,7 @@ const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) =>
                 disabled={disabled}
               />
             </div>
-            <div className="field col-6">
+            <div className="field col-12 md:col-6">
               <FormAutoComplete
                 name="partof"
                 methods={methods}

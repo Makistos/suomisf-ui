@@ -94,7 +94,7 @@ export const WorkAdminTools = ({ work, workId, onFormOpen }: {
             <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Kokoomateos" visible={open === "omnibus"} onHide={close}>
                 {open === "omnibus" && <WorkOmnibusPicker id={workId} onClose={close} />}
             </Dialog>
-            <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close}>
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header={<FormTitle action="Palkinnot" name={work.title} />} visible={open === "awards"} onHide={close}>
                 {open === "awards" && <AwardedForm workId={String(work.id)} onClose={close} />}
             </FormDialog>
             <Dialog blockScroll closeOnEscape className="w-full xl:w-5" header={`${priceSource}-hinnat`} visible={open === "prices"} onHide={close}>

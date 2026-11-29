@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
@@ -108,7 +109,7 @@ export const AwardPageNew = () => {
                             { label: "Muokkaa", icon: "pi pi-pencil", command: () => setDialog("edit") },
                             ...(data.has_import_source ? [{ label: "Tuo voittajat", icon: "pi pi-download", command: () => setDialog("import") }] : []),
                         ]} />
-                    <FormDialog maximizable blockScroll className="w-full xl:w-6" visible={dialog === "edit"} header="Muokkaa palkintoa"
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" visible={dialog === "edit"} header={<FormTitle action="Muokkaa palkintoa" name={data.name} />}
                         onHide={() => { setDialog(null); reload(); }}>
                         <AwardForm award={data} onClose={() => { setDialog(null); reload(); }} />
                     </FormDialog>

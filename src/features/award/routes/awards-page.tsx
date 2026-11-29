@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 
 import { getApiContent } from '../../../services/user-service';
 import { getCurrenUser } from '../../../services/auth-service';
@@ -99,7 +100,7 @@ export const Awards = () => {
                 className="w-full xl:w-6"
                 visible={formVisible}
                 onHide={onFormClose}
-                header="Lisää palkinto"
+                header={<FormTitle action="Uusi palkinto" />}
             >
                 <AwardForm award={emptyAward} onClose={onFormClose} />
             </FormDialog>

@@ -6,6 +6,7 @@ import {
 } from 'react-hook-form';
 
 import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { FormSection } from '@components/forms/form-field';
 import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { useMutation } from '@tanstack/react-query';
 import { ProgressBar } from 'primereact/progressbar';
@@ -164,113 +165,59 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
         <div className="card mt-3">
             <FormProvider {...methods}>
                 <form onSubmit={methods.handleSubmit(onSubmit)}>
-                    <div className="formgrid grid">
-                        <div className="field col-12 lg:col-6">
-                            <FormInputText
-                                name="name"
-                                methods={methods}
-                                label="Nimi (sukunimi, etunimi)"
-                                rules={required_rule}
-                                autoFocus
-                                disabled={disabled}
-                                labelClass='required-field'
-                            />
+                    {/* sections in the order an admin fills them in (forms.md 2, step 4); the name formats are hints, not in the labels */}
+                    <FormSection id="person-names" title="Nimet">
+                        <div className="formgrid grid">
+                            <div className="field col-12 md:col-6">
+                                <FormInputText name="name" methods={methods} label="Nimi" rules={required_rule} autoFocus disabled={disabled}
+                                    hint="Sukunimi, Etunimi" />
+                            </div>
+                            <div className="field col-12 md:col-6">
+                                <FormInputText name="alt_name" methods={methods} label="Vaihtoehtoinen nimi" rules={required_rule} disabled={disabled}
+                                    hint="Etunimi Sukunimi" />
+                            </div>
+                            <div className="field col-12 md:col-6">
+                                <FormInputText name="fullname" methods={methods} label="Koko nimi" disabled={disabled} hint="Etunimet Sukunimet" />
+                            </div>
+                            <div className="field col-12 md:col-6">
+                                <FormInputText name="other_names" methods={methods} label="Muita käytettyjä nimen muotoja" disabled={disabled} />
+                            </div>
+                            <div className="field col-12">
+                                <AliasesField disabled={disabled} />
+                            </div>
                         </div>
-                        <div className="field col-12 lg:col-6">
-                            <FormInputText
-                                name="alt_name"
-                                methods={methods}
-                                label="Vaihtoehtoinen nimi (etunimi sukunimi)"
-                                rules={required_rule}
-                                disabled={disabled}
-                                labelClass='required-field'
-                            />
+                    </FormSection>
+                    <FormSection id="person-life" title="Elämä">
+                        <div className="formgrid grid">
+                            <div className="field col-6 md:col-3">
+                                <FormInputNumber name="dob" methods={methods} label="Syntymävuosi" disabled={disabled} />
+                            </div>
+                            <div className="field col-6 md:col-3">
+                                <FormInputNumber name="dod" methods={methods} label="Kuolinvuosi" disabled={disabled} />
+                            </div>
+                            <div className="field col-12 md:col-6">
+                                <FormAutoComplete name="nationality" methods={methods} label="Kansallisuus" completeMethod={filterCountries}
+                                    suggestions={filteredCountries} forceSelection={false} disabled={disabled} />
+                            </div>
                         </div>
-                        <div className="field col-12 lg:col-6">
-                            <FormInputText
-                                name="fullname"
-                                methods={methods}
-                                label="Koko nimi (etunimet sukunimet)"
-                                disabled={disabled}
-                            />
+                    </FormSection>
+                    <FormSection id="person-bio" title="Esittely">
+                        <FormEditor label="Kuvaus" name="bio" methods={methods} style={editor_style} disabled={disabled} />
+                        <div className="formgrid grid mt-3">
+                            <div className="field col-12">
+                                <FormInputText name="bio_src" methods={methods} label="Kuvauksen lähde" disabled={disabled} />
+                            </div>
+                            <div className="field col-12 md:col-6">
+                                <FormInputText name="qid" methods={methods} label="Wikidata QID" disabled={disabled} hint="Esim. Q12345" />
+                            </div>
                         </div>
-                        <div className="field col-12 lg:col-6">
-                            <FormInputText
-                                name="other_names"
-                                methods={methods}
-                                label="Muita käytettyjä nimen muotoja"
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className="field col-12">
-                            <AliasesField disabled={disabled} />
-                        </div>
-                        <div className="field col-3">
-                            <FormInputNumber
-                                name="dob"
-                                methods={methods}
-                                label="Syntymävuosi"
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className="field col-3">
-                            <FormInputNumber
-                                name="dod"
-                                methods={methods}
-                                label="Kuolinvuosi"
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className="field col-12 lg:col-6">
-                            <FormAutoComplete
-                                name="nationality"
-                                methods={methods}
-                                label="Kansallisuus"
-                                completeMethod={filterCountries}
-                                suggestions={filteredCountries}
-                                forceSelection={false}
-                                placeholder='Kansallisuus'
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className="field col-12">
-                            <LinksField
-                                id={"links"}
-                                disabled={disabled}
-                                linkType="person"
-                            />
-                        </div>
-
-                        <div className="field col-12">
-                            <FormEditor
-                              label="Kuvaus"
-                                name="bio"
-                                methods={methods}
-                                style={editor_style}
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className='field col-12'>
-                            <FormInputText
-                                name="bio_src"
-                                methods={methods}
-                                label="Lähde"
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className='field col-12 lg:col-6'>
-                            <FormInputText
-                                name="qid"
-                                methods={methods}
-                                label="Wikidata QID (esim. Q12345)"
-                                disabled={disabled}
-                            />
-                        </div>
-                        <SaveButton saving={saving} disabled={disabled} />
-                    </div>
+                    </FormSection>
+                    <FormSection id="person-links" title="Linkit">
+                        <LinksField id={"links"} disabled={disabled} linkType="person" hideLabel />
+                    </FormSection>
+                    <SaveButton saving={saving} disabled={disabled} />
                 </form>
             </FormProvider>
-
         </div>
     )
 }

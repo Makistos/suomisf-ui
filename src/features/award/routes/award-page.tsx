@@ -7,6 +7,7 @@ import { DataTable } from 'primereact/datatable'
 import { Card } from 'primereact/card';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { SpeedDial } from 'primereact/speeddial';
 import { Tooltip } from 'primereact/tooltip';
 
@@ -254,7 +255,7 @@ export const AwardPage = ({ id }: AwardPageProps) => {
                             className="w-full xl:w-6"
                             visible={formVisible}
                             onHide={onFormClose}
-                            header="Muokkaa palkintoa"
+                            header={<FormTitle action="Muokkaa palkintoa" name={data?.name} />}
                         >
                             <AwardForm award={data} onClose={onFormClose} />
                         </FormDialog>

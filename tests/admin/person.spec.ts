@@ -14,7 +14,7 @@ test('admin can create, edit and delete a person', async ({ adminPage }) => {
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Uusi henkilö').click();
 
-    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Henkilön tietojen muokkaus' });
+    const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi henkilö' });
     await createDialog.locator('input[name="name"]').fill(name);
     await createDialog.locator('input[name="alt_name"]').fill(name);
     await createDialog.getByRole('button', { name: 'Tallenna' }).click();
@@ -25,7 +25,7 @@ test('admin can create, edit and delete a person', async ({ adminPage }) => {
     // Edit
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Muokkaa').click();
-    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Henkilön tietojen muokkaus' });
+    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa henkilöä' });
     await editDialog.locator('input[name="name"]').fill(editedName);
     await editDialog.locator('input[name="alt_name"]').fill(editedName);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();

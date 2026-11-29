@@ -726,7 +726,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         </Dialog>
                         <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
-                            header="Palkinnot" visible={isAwardsFormVisible}
+                            header={<FormTitle action="Palkinnot" name={workData?.title} />} visible={isAwardsFormVisible}
                             onShow={() => onAwardsFormShow()}
                             onHide={() => onAwardsFormHide()}
                             closeOnEscape

@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { ShortsForm } from "../components"
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Toast } from "primereact/toast"
 import { useGlobalToast } from "@components/global-toast";
 import { SpeedDial } from "primereact/speeddial"
@@ -301,10 +302,10 @@ export const ShortPage = (props: ShortPageProps) => {
                     </div>
                     <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
+                        header={<FormTitle action="Muokkaa novellia" name={data?.title} />}
                         visible={shortFormVisible}
                         onShow={onShow}
-                        onHide={onHide}
-                        header="Muokkaa">
+                        onHide={onHide}>
                         <ShortsForm short={data}
                             onSubmitCallback={onNewShort}
                             onClose={() => onHide()}
@@ -312,7 +313,7 @@ export const ShortPage = (props: ShortPageProps) => {
                     </FormDialog>
                     <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
-                        header="Palkinnot" visible={isAwardsFormVisible}
+                        header={<FormTitle action="Palkinnot" name={data?.title} />} visible={isAwardsFormVisible}
                         onShow={() => onAwardsFormShow()}
                         onHide={() => onAwardsFormHide()}
                         closeOnEscape

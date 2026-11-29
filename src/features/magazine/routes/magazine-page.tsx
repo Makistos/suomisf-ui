@@ -7,6 +7,7 @@ import { Toast } from 'primereact/toast';
 import { useGlobalToast } from "@components/global-toast";
 import { IssueForm } from '@features/issue/components/issue-form';
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { isAdmin } from '@features/user';
 import { Tooltip } from 'primereact/tooltip';
 import { SpeedDial } from 'primereact/speeddial';
@@ -283,7 +284,7 @@ export const MagazinePage = () => {
                     )}
                     <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
-                        header="Muokkaa"
+                        header={targetId === null ? <FormTitle action="Uusi lehti" /> : <FormTitle action="Muokkaa lehteä" name={data?.name} />}
                         visible={isMagazineFormVisible}
                         onHide={() => onMagazineFormHide()}
                         onShow={() => onMagazineFormShow()}>
@@ -294,7 +295,7 @@ export const MagazinePage = () => {
                     </FormDialog>
                     <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
-                        header="Uusi numero"
+                        header={<FormTitle action="Uusi numero" name={data?.name} />}
                         visible={isIssueFormVisible}
                         onHide={() => setIssueFormVisible(false)}
                         onShow={() => setIssueFormVisible(true)}>

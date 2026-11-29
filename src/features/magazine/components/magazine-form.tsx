@@ -5,7 +5,7 @@ import { FormProvider, RegisterOptions, useForm } from "react-hook-form";
 import { FormInputText } from "@components/forms/field/form-input-text";
 import { PublisherSelector } from "@features/publisher/components/publisher-selector";
 import { FormEditor } from "@components/forms/field/form-editor";
-import { FormDropdown } from "@components/forms/field/form-dropdown";
+import { FormChoiceChips } from "@components/forms/field/form-choice-chips";
 import { getMagazine } from "@api/magazine/get-magazine";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -171,37 +171,13 @@ const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
                             />
                         </div>
                         <div className="field col-12">
-                            <FormDropdown
-                                name="type"
-                                // itemTemplate={typeTemplate}
-                                methods={methods}
-                                options={types}
-                                // The selected type and the options list come from
-                                // separate fetches, so they're different object
-                                // references even when equal - without dataKey the
-                                // Dropdown can't match them and shows blank when
-                                // editing an existing magazine.
-                                dataKey="id"
-                                label="Tyyppi"
-                                rules={required_rule}
-                                labelClass='required-field'
-                                disabled={false}
-                                checked={true}
-                            />
+                            <FormChoiceChips name="type" methods={methods} options={types} label="Tyyppi" rules={required_rule} />
                         </div>
-                        <div className="field col-12">
-                            <FormInputText
-                                name="link"
-                                label="Linkki"
-                                methods={methods}
-                            />
+                        <div className="field col-12 md:col-8">
+                            <FormInputText name="link" label="Linkki" methods={methods} />
                         </div>
-                        <div className="field col-12">
-                            <FormInputText
-                                name="issn"
-                                label="ISSN"
-                                methods={methods}
-                            />
+                        <div className="field col-12 md:col-4">
+                            <FormInputText name="issn" label="ISSN" methods={methods} />
                         </div>
                         <div className="field col-12">
                             <FormEditor

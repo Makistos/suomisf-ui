@@ -8,6 +8,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { SpeedDial } from 'primereact/speeddial';
 import { Dialog } from 'primereact/dialog';
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { classNames } from "primereact/utils";
 import { AutoComplete } from 'primereact/autocomplete';
 import { ConfirmDialog } from 'primereact/confirmdialog';
@@ -352,7 +353,7 @@ export const SFTag = (_props: SfTagProps) => {
 
                         {/* Dialogs */}
                         <FormDialog
-                            header="Muokkaa" visible={displayChangeName} onHide={() => onHide('displayChangeName')}
+                            header={<FormTitle action="Muokkaa asiasanaa" name={data?.name} />} visible={displayChangeName} onHide={() => onHide('displayChangeName')}
                             className="w-full xl:w-6"
                         >
                             <SfTagForm tagId={(data && data.id) ? data.id : null}

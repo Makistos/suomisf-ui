@@ -8,7 +8,7 @@ test('admin creates a domestic award and renames it', async ({ adminPage }) => {
     const name = `E2E_TEST_award_${Date.now()}`;
     await adminPage.goto('/awards');
     await adminPage.getByRole('button', { name: 'Lisää palkinto' }).click();
-    const dialog = adminPage.getByRole('dialog').filter({ hasText: 'Lisää palkinto' });
+    const dialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi palkinto' });
     await dialog.locator('input[name="name"]').fill(name);
     // The "Kotimainen" label floats over the box; click the box itself.
     await dialog.locator('.p-checkbox').first().click();

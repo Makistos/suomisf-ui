@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 
 import { LinkList } from "../../../components/link-list";
 import { Edition } from "../../edition";
@@ -159,7 +160,7 @@ export const ShortSummary = ({ short, skipAuthors, listPublications,
     return (
         <div>
             <FormDialog maximizable blockScroll
-                header="Novellin muokkaus" visible={isEditVisible}
+                header={<FormTitle action="Muokkaa novellia" name={short.title} />} visible={isEditVisible}
                 onShow={() => onDialogShow()}
                 onHide={() => onDialogHide()} >
                 <ShortsForm short={orderContributions(short)}

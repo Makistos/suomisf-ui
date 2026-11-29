@@ -17,7 +17,7 @@ const formDialog = (page: Page, header: string | RegExp) =>
     page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: header }) });
 const confirm = (page: Page) => page.locator('.form-dialog-confirm');
 
-async function ready(page: Page, header: string | RegExp, save: RegExp = /^(Tallenna|Vaihda)$/) {
+async function ready(page: Page, header: string | RegExp, save: RegExp = /^Tallenna$/) {
     const d = formDialog(page, header);
     await expect(d.getByRole('button', { name: save })).toBeVisible({ timeout: 20000 });
     await page.waitForLoadState('networkidle');
@@ -39,8 +39,8 @@ const openers: [string, string | RegExp, (page: Page) => Promise<void>][] = [
         await page.locator('.wn-kebab').first().click({ timeout: 20000 });
         await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
     }],
-    ['person', /muokkaus/, async page => { await trial(page, 'suomisf.personPageVersion'); await page.goto('/people/368'); await dial(page, 'Muokkaa'); }],
-    ['short story', /Muokkaa|muokkaus/, async page => {
+    ['person', 'Muokkaa henkilöä', async page => { await trial(page, 'suomisf.personPageVersion'); await page.goto('/people/368'); await dial(page, 'Muokkaa'); }],
+    ['short story', 'Muokkaa novellia', async page => {
         const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(d => d.shorts[0].id);
         await trial(page, 'suomisf.shortPageVersion'); await page.goto(`/shorts/${id}`); await dial(page, 'Muokkaa');
     }],
@@ -59,8 +59,8 @@ for (const [name, header, open] of openers) {
 }
 
 // Every input has a visible label (forms.md step 2): its own <label for>, its column name in a row, or the label its aria-labelledby points
-// at (the description editor). The awards form is built differently (TanStack Form) and gets its labels in step 4.
-for (const [name, header, open] of openers.filter(([n]) => n !== 'awards of a work')) {
+// at (the description editor).
+for (const [name, header, open] of openers) {
     test(`${name}: every input has a visible label`, async ({ adminPage: page }) => {
         await open(page);
         const d = await ready(page, header);
@@ -181,7 +181,7 @@ test('the story form has no Poista; the story page deletes from its admin menu',
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await expect(page.locator('a.p-speeddial-action[aria-label="Poista"]')).toBeAttached();
     await page.locator('a.p-speeddial-action[aria-label="Muokkaa"]').click();
-    const d = await ready(page, /Muokkaa|muokkaus/);
+    const d = await ready(page, 'Muokkaa novellia');
     await expect(d.getByRole('button', { name: 'Poista', exact: true })).toHaveCount(0);
 });
 
@@ -227,5 +227,51 @@ test('the printing form: sections, the record in the title, chips for binding an
     await d.getByRole('button', { name: 'Muokkaa lähdettä' }).click();
     await expect(d.locator('#imported_string')).toHaveValue(/^<b>Vihreä matka<\/b>/);
     await expect(d.locator('#imported_string')).toBeFocused();
+});
+
+// Step 4: the other forms.
+test('the person and story forms: sections and the record in the title; the story type as chips', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.personPageVersion');
+    await page.goto('/people/368');
+    await dial(page, 'Muokkaa');
+    let d = await ready(page, 'Muokkaa henkilöä');
+    await expect(d.locator('.p-dialog-title')).toHaveText('Muokkaa henkilöä Sinisalo, Johanna');
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Nimet', 'Elämä', 'Esittely', 'Linkit']);
+    // the name formats are hints now, not part of the labels
+    await expect(d.locator('label[for="name"]')).toHaveText('Nimi *');
+    await expect(d.locator('#name-hint')).toHaveText('Sukunimi, Etunimi');
+    await page.keyboard.press('Escape');
+
+    const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(x => x.shorts[0].id);
+    await trial(page, 'suomisf.shortPageVersion');
+    await page.goto(`/shorts/${id}`);
+    await dial(page, 'Muokkaa');
+    d = await ready(page, 'Muokkaa novellia');
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Tekijät', 'Luokittelu', 'Muistiinpanot']);
+    const type = d.getByRole('group', { name: 'Tyyppi', exact: true });
+    expect(await type.getByRole('button').count()).toBeGreaterThan(5);
+    await expect(type.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(d.getByRole('group', { name: 'Genret', exact: true })).toBeVisible();
+});
+
+test('the awards form: rows with column names, a named delete and Lisää palkinto under them', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/10');
+    await dial(page, 'Palkinnot');
+    const d = await ready(page, 'Palkinnot');
+    await expect(d.locator('.p-dialog-title')).toHaveText('Palkinnot Vihreä matka');
+    await d.getByRole('button', { name: 'Lisää palkinto' }).click();
+    await expect(d.locator('.form-rows-head span')).toHaveText(['Vuosi', 'Palkinto', 'Kategoria', '']);
+    await expect(d.locator('input[aria-label="Vuosi"]')).toBeVisible();
+    await expect(d.getByRole('button', { name: /^Poista palkinto/ })).toHaveCount(1);
+});
+
+test('the tag form saves with Tallenna like every form; its type is chips', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.tagPageVersion');
+    await page.goto('/tags/303');
+    await dial(page, 'Muokkaa');
+    const d = await ready(page, 'Muokkaa asiasanaa');
+    await expect(d.getByRole('button', { name: 'Vaihda' })).toHaveCount(0);
+    await expect(d.getByRole('group', { name: 'Tyyppi', exact: true }).locator('[aria-pressed="true"]')).toHaveCount(1);
 });
 

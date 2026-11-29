@@ -132,7 +132,7 @@ test('admin tools: the edit form opens with the series loaded; delete is off whi
     await expect(page.getByText('Haluatko varmasti poistaa sarjan?')).toHaveCount(0);
     await dial.locator('button.p-speeddial-button').click();
     await dial.getByRole('menuitem', { name: 'Muokkaa' }).click();
-    await expect(page.getByRole('dialog', { name: 'Sarjan muokkaus' }).locator('input').first()).toHaveValue(/Sci-fi/, { timeout: 20000 });
+    await expect(page.getByRole('dialog', { name: 'Muokkaa kustantajan sarjaa' }).locator('input').first()).toHaveValue(/Sci-fi/, { timeout: 20000 });
 });
 
 test('an unknown series says so; on a phone both pages fit; no accessibility violations', async ({ adminPage: page }) => {

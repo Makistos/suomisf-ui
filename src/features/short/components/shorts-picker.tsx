@@ -13,6 +13,7 @@ import { AutoComplete } from "primereact/autocomplete";
 import { OrderList } from "primereact/orderlist"
 import { Dropdown } from "primereact/dropdown";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Button } from "primereact/button";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -332,6 +333,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
   return (
     <div className="card mt-3">
       <FormDialog maximizable blockScroll
+        header={<FormTitle action="Uusi novelli" />}
         onShow={() => onShortDialogShow()}
         onHide={() => onShortDialogHide()}
         visible={isShortFormVisible}

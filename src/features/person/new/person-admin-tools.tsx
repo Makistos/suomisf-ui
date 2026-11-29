@@ -90,12 +90,12 @@ export const PersonAdminTools = ({ person, issueCount, editWorkId, editWorkTitle
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times"
                 buttonClassName="p-button-primary" />
-            <FormDialog maximizable blockScroll className="w-full lg:w-6" header="Henkilön tietojen muokkaus"
+            <FormDialog maximizable blockScroll className="w-full lg:w-6" header={form === "edit" ? <FormTitle action="Muokkaa henkilöä" name={person.name} /> : <FormTitle action="Uusi henkilö" />}
                 visible={form !== null} onHide={() => { setForm(null); refresh(); }}>
                 <PersonForm data={form === "edit" ? person : null} onSubmitCallback={() => { setForm(null); refresh(); }} />
             </FormDialog>
             <PersonImagePickerDialog person={person} visible={imageVisible} onHide={() => setImageVisible(false)} onSave={refresh} />
-            <FormDialog maximizable blockScroll closeOnEscape className="w-full lg:w-6" header="Palkintojen muokkaus"
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full lg:w-6" header={<FormTitle action="Palkinnot" name={person.name} />}
                 visible={awardsVisible} onHide={() => { setAwardsVisible(false); refresh(); }}>
                 <AwardedForm personId={String(person.id)} onClose={() => { setAwardsVisible(false); refresh(); }} />
             </FormDialog>

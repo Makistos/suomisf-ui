@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -107,7 +108,7 @@ export const PubseriesPageNew = () => {
                                 }); },
                             },
                         ]} />
-                    <FormDialog visible={editing} header="Sarjan muokkaus" maximizable blockScroll className="w-full xl:w-6"
+                    <FormDialog visible={editing} header={<FormTitle action="Muokkaa kustantajan sarjaa" name={full.data?.name} />} maximizable blockScroll className="w-full xl:w-6"
                         onHide={() => { setEditing(false); queryClient.invalidateQueries({ queryKey: ["pubseries-summary", itemId] }); }}>
                         {full.data && <PubseriesForm pubseries={full.data} onSubmitCallback={() => {
                             setEditing(false);

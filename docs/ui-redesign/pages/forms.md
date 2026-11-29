@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–3 done 2026-11-29 · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–4 done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -257,6 +257,30 @@ The shared fields rewritten on them with the same props, so every form changed a
 - **Tests:** `tests/admin/forms.spec.ts`: the work form's sections, title, chips, *Järjestys* shown and sent empty, genres sent as chosen;
   the printing form's sections, title, chips, *Lähde* rendered and editable. `work.spec.ts` and `changes-audit.spec.ts` choose the type
   from the chips.
+
+### Step 4 (2026-11-29): the other ten forms
+
+- **Person form:** sections *Nimet* (Nimi, Vaihtoehtoinen nimi, Koko nimi, Muita käytettyjä nimen muotoja, Aliakset), *Elämä*
+  (Syntymävuosi, Kuolinvuosi, Kansallisuus), *Esittely* (Kuvaus, Kuvauksen lähde, Wikidata QID) and *Linkit*. The name formats moved
+  from the labels to hints ("Nimi" with "Sukunimi, Etunimi"; Wikidata's "esim. Q12345").
+- **Short story form:** sections *Perustiedot* (Nimi, Alkuperäinen julkaisuvuosi "Ensijulkaisu millä tahansa kielellä", Alkuperäinen
+  nimi, Kieli "Alkukieli", Tyyppi), *Tekijät*, *Luokittelu* and *Muistiinpanot*; the nine story types and the genres as chips.
+- **Awards list** (TanStack Form): on the shared rows: column names Vuosi, Palkinto, Kategoria, a named delete per row ("Poista palkinto
+  Hugo 2020"), *Lisää palkinto* under them; the inputs are named, and an empty category says *Valitse*. Its earlier floating labels
+  pointed at ids that didn't exist.
+- **Smaller forms:** the magazine type (4) and the tag type (7) as chips; the magazine's link and ISSN on one row; the issue's numbers
+  four to a row on a wide screen and two on a phone; the tag form's broken grid fixed and its *Vaihda* button now *Tallenna*; the book
+  series' parent series full width on a phone. Award, publisher and publisher series forms were already in order after step 2.
+- **Titles name the record** on every form dialog, on the new and current pages: *Muokkaa henkilöä*, *Muokkaa novellia*, *Palkinnot*
+  (work, person or story), *Muokkaa palkintoa*, *Muokkaa kirjasarjaa*, *Muokkaa kustantajan sarjaa*, *Muokkaa kustantajaa*,
+  *Muokkaa lehteä*, *Muokkaa numeroa*, *Muokkaa asiasanaa*, each with its name; *Uusi henkilö / novelli / palkinto / kirjasarja /
+  lehti / numero* for a new one. The current magazine page used "Muokkaa" for both a new and an existing magazine.
+- **Empty tag boxes** fill their column (PrimeReact's multi-value autocomplete shrank to its contents).
+- **Heights** (1400 px): person 1,573 px (1,561 before step 1; the sections and hints take what the labels gave back), story 1,152 (950).
+- **Tests:** `tests/admin/forms.spec.ts`: the person and story sections and titles, the person's name hint, the story type chips, the
+  awards rows (columns, named delete), the tag form's *Tallenna* and type chips; the awards form joins the visible-label check. Specs
+  that chose types from dropdowns or matched old titles were updated (`magazine`, `person`, `tag`, `pubseries`, `publisher`, `award`, `short`, `awards-new`,
+  `award-admin`, `publisher-new`, `pubseries-new`).
 
 ## Tests
 

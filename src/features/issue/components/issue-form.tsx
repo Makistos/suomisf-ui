@@ -154,7 +154,7 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                                 label="Otsikko"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputNumber
                                 name="number"
                                 methods={methods}
@@ -164,14 +164,14 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                                 labelClass="required-field"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputText
                                 name="number_extra"
                                 methods={methods}
                                 label="Numeron tarkenne"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputText
                                 name="cover_number"
                                 methods={methods}
@@ -180,7 +180,7 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                                 labelClass="required-field"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputNumber
                                 name="count"
                                 methods={methods}
@@ -189,7 +189,7 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                                 labelClass="required-field"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputNumber
                                 name="year"
                                 methods={methods}
@@ -205,14 +205,14 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                                 contributionTarget="issue"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-6 md:col-3">
                             <FormInputNumber
                                 name="pages"
                                 methods={methods}
                                 label="Sivuja"
                             />
                         </div>
-                        <div className="field col-6">
+                        <div className="field col-12 md:col-6">
                             <FormDropdown
                                 name="size"
                                 methods={methods}

@@ -6,6 +6,7 @@ import { ProgressSpinner } from "primereact/progressspinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { useGlobalToast } from "@components/global-toast";
@@ -258,7 +259,7 @@ export const PublisherPage = ({ id }: PublisherPageProps) => {
                         <FormDialog
                             visible={isEditVisible}
                             onHide={onDialogHide}
-                            header="Kustantajan muokkaus"
+                            header={<FormTitle action="Muokkaa kustantajaa" name={data?.name} />}
                             maximizable
                             blockScroll
                             className="w-full xl:w-6"

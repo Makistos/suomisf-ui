@@ -13,6 +13,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
 import { useFormDialog } from '@components/forms/form-dialog';
+import { FormCell, FormRow, FormRows } from '@components/forms/form-field';
 import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
 interface AwardFormProps {
@@ -212,104 +213,45 @@ const AwardedFormContent = ({ workId, personId, onClose, thisId, user }: AwardFo
                     }}
                 />
                 <form.Field name="awards" mode="array">
-                    {(field) => {
-                        return (
-                            <div className="mb-2">
-                                {field.state.value?.map((_: any, i: number) => (
-                                    <div key={`award-row-${i}`} className='grid gap-1'>
-                                        <div className='col'>
-                                            <form.Field key={`awardyear-${i}`} name={`awards[${i}].year`}>
-                                                {(subField) => {
-                                                    return (
-                                                        <span className="p-float-label">
-                                                            <InputNumber
-                                                                value={subField.state.value}
-                                                                onChange={(e) =>
-                                                                    subField.handleChange(e.value ?? 0)
-                                                                }
-                                                                useGrouping={false}
-                                                                name="year"
-                                                            />
-                                                            <label htmlFor="year">Vuosi</label>
-                                                        </span>
-                                                    )
-                                                }}
-                                            </form.Field>
-                                        </div>
-                                        <div className='col'>
-                                            <form.Field
-                                                key={`award-${i}`}
-                                                name={`awards[${i}].award`}>
-                                                {(subField) => {
-                                                    return (
-                                                        <span className="p-float-label">
-                                                            <AutoComplete
-                                                                value={subField.state.value}
-                                                                id={subField.state.value.id?.toString()}
-                                                                field="name"
-                                                                completeMethod={filterAwards}
-                                                                suggestions={filteredAwards}
-                                                                onSelect={(e) => { subField.handleChange(e.value) }}
-                                                                onChange={(e) => {
-                                                                    subField.handleChange(e.value);
-                                                                }}
-                                                                minLength={3}
-                                                                placeholder="Palkinto"
-                                                                tooltip="Palkinto"
-                                                                delay={300}
-                                                                // onChange={(e) => subField.setValue(e.value.id)}
-                                                                className='w-full'
-                                                            />
-                                                            <label htmlFor="award">Palkinto</label>
-                                                        </span>
-                                                    )
-                                                }}
-                                            </form.Field>
-                                        </div>
-                                        <div className='col'>
-                                            <form.Field
-                                                key={`category-${i}`}
-                                                name={`awards[${i}].category`}>
-                                                {(subField) => {
-                                                    return (
-                                                        <span className='p-float-label'>
-                                                            <Dropdown
-                                                                aria-label="Kategoria"
-                                                                ariaLabel="Kategoria"
-                                                                options={categories}
-                                                                placeholder='Kategoria'
-                                                                // id={subField.state.value.id.toString()}
-                                                                id={subField.name}
-                                                                value={subField.state.value}
-                                                                optionLabel="name"
-                                                                // optionValue="id"
-                                                                // name="category"
-                                                                className='w-full'
-                                                                onChange={(e) => subField.handleChange(e.value)}
-                                                                onBlur={subField.handleBlur}
-                                                            />
-                                                            <label htmlFor="category">Kategoria</label>
-                                                        </span>
-                                                    )
-                                                }}
-                                            </form.Field>
-                                        </div>
-                                        <Button
-                                            onClick={() => field.removeValue(i)} type="button"
-                                            icon="pi pi-trash"
-                                            className='align-items-center mt-2 mb-2 h-3rem'
-                                        />
-                                    </div>
-                                ))}
-                                <Button
-                                    onClick={() => field.pushValue(defaultValues)}
-                                    type="button"
-                                >
-                                    Lisää palkinto
-                                </Button>
-                            </div>
-                        )
-                    }}
+                    {(field) => (
+                        // the shared rows (forms.md step 4): column names, a named delete per row, the add button under them
+                        <FormRows id="awards" label="Palkinnot" hideLabel columns={["Vuosi", "Palkinto", "Kategoria"]}
+                            template="minmax(0, 0.7fr) minmax(0, 2fr) minmax(0, 1.6fr)" addLabel="Lisää palkinto"
+                            onAdd={() => field.pushValue(defaultValues)} empty={!field.state.value?.length}>
+                            {field.state.value?.map((row: AwardedRowData, i: number) => (
+                                <FormRow key={`award-row-${i}`} onRemove={() => field.removeValue(i)}
+                                    removeLabel={`Poista palkinto ${[row.award?.name, row.year > 1 ? row.year : null].filter(Boolean).join(" ") || i + 1}`}>
+                                    <FormCell label="Vuosi">
+                                        <form.Field key={`awardyear-${i}`} name={`awards[${i}].year`}>
+                                            {(subField) => (
+                                                <InputNumber value={subField.state.value} onChange={(e) => subField.handleChange(e.value ?? 0)}
+                                                    useGrouping={false} name="year" aria-label="Vuosi" className="w-full" inputClassName="w-full" />
+                                            )}
+                                        </form.Field>
+                                    </FormCell>
+                                    <FormCell label="Palkinto">
+                                        <form.Field key={`award-${i}`} name={`awards[${i}].award`}>
+                                            {(subField) => (
+                                                <AutoComplete value={subField.state.value} field="name" completeMethod={filterAwards}
+                                                    suggestions={filteredAwards} onSelect={(e) => { subField.handleChange(e.value) }}
+                                                    onChange={(e) => { subField.handleChange(e.value); }} minLength={3} aria-label="Palkinto"
+                                                    delay={300} className="w-full" inputClassName="w-full" />
+                                            )}
+                                        </form.Field>
+                                    </FormCell>
+                                    <FormCell label="Kategoria">
+                                        <form.Field key={`category-${i}`} name={`awards[${i}].category`}>
+                                            {(subField) => (
+                                                <Dropdown aria-label="Kategoria" ariaLabel="Kategoria" options={categories} id={subField.name}
+                                                    value={subField.state.value} optionLabel="name" placeholder="Valitse" className="w-full"
+                                                    onChange={(e) => subField.handleChange(e.value)} onBlur={subField.handleBlur} />
+                                            )}
+                                        </form.Field>
+                                    </FormCell>
+                                </FormRow>
+                            ))}
+                        </FormRows>
+                    )}
                 </form.Field>
                 <form.Subscribe
                     selector={(state) => [state.canSubmit, state.isSubmitting]}

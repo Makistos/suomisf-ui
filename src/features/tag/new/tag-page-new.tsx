@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -121,7 +122,7 @@ export const TagPageNew = () => {
                     <ConfirmDialog visible={dialog === "delete"} onHide={() => setDialog(null)} header="Vahvista poisto" icon="pi pi-exclamation-triangle"
                         message={`Asiasana on liitetty ${linked} kohteeseen. Haluatko silti poistaa sen?`}
                         acceptLabel="Poista" rejectLabel="Peruuta" acceptClassName="p-button-danger" accept={remove} reject={() => setDialog(null)} />
-                    <FormDialog header="Muokkaa" visible={dialog === "edit"} onHide={() => setDialog(null)} className="w-full xl:w-6">
+                    <FormDialog header={<FormTitle action="Muokkaa asiasanaa" name={data.name} />} visible={dialog === "edit"} onHide={() => setDialog(null)} className="w-full xl:w-6">
                         <SfTagForm tagId={data.id} onSubmitCallback={(ok, message) => {
                             queryClient.invalidateQueries({ queryKey: ["tags"] });
                             toast.current?.show(ok

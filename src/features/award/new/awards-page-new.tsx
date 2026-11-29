@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
@@ -143,7 +144,7 @@ export const AwardsPageNew = () => {
                 </section>
             ))}
 
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" visible={formVisible} header="Lisää palkinto"
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" visible={formVisible} header={<FormTitle action="Uusi palkinto" />}
                 onHide={() => { setFormVisible(false); queryClient.invalidateQueries({ queryKey: ["awards"] }); }}>
                 <AwardForm award={emptyAward} onClose={() => { setFormVisible(false); queryClient.invalidateQueries({ queryKey: ["awards"] }); }} />
             </FormDialog>

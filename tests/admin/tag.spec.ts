@@ -31,9 +31,7 @@ test('admin can rename and delete a tag with no linked content', async ({ adminP
     await dialAction(adminPage, 'Muokkaa').click();
     const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa' });
     await editDialog.locator('input[name="name"]').fill(editedName);
-    // Submit button here is labeled "Vaihda", not "Tallenna" like every
-    // other form in the app.
-    await editDialog.getByRole('button', { name: 'Vaihda' }).click();
+    await editDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByRole('heading', { name: editedName })).toBeVisible({ timeout: 20000 });
 
     // Delete - no confirmation dialog since this tag has no linked content;

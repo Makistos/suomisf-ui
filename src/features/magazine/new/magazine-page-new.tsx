@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -94,11 +95,11 @@ export const MagazinePageNew = () => {
                                 }),
                             },
                         ]} />
-                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header={form === "new-magazine" ? "Uusi lehti" : "Muokkaa"}
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header={form === "new-magazine" ? <FormTitle action="Uusi lehti" /> : <FormTitle action="Muokkaa lehteä" name={data.name} />}
                         visible={form === "magazine" || form === "new-magazine"} onHide={closeForm}>
                         <MagazineForm id={form === "magazine" ? String(data.id) : null} onSubmitCallback={closeForm} />
                     </FormDialog>
-                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Uusi numero" visible={form === "issue"} onHide={() => setForm(null)}>
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Uusi numero" name={data.name} />} visible={form === "issue"} onHide={() => setForm(null)}>
                         <IssueForm issueid={null} magazineid={data.id} onSubmitCallback={closeForm} />
                     </FormDialog>
                 </>

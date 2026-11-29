@@ -17,7 +17,7 @@ test('admin can edit and delete a pubseries with no linked editions', async ({ a
     // Edit
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Muokkaa').click();
-    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Sarjan muokkaus' });
+    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa kustantajan sarjaa' });
     await editDialog.locator('input[name="name"]').fill(editedName);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByRole('heading', { name: editedName })).toBeVisible({ timeout: 20000 });

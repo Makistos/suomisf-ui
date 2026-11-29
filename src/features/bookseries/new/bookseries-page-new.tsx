@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -102,7 +103,7 @@ export const BookseriesPageNew = () => {
                                 }); },
                             },
                         ]} />
-                    <FormDialog visible={form !== null} onHide={closeForm} header={form === "new" ? "Uusi kirjasarja" : "Muokkaa kirjasarjaa"}
+                    <FormDialog visible={form !== null} onHide={closeForm} header={form === "new" ? <FormTitle action="Uusi kirjasarja" /> : <FormTitle action="Muokkaa kirjasarjaa" name={full.data?.name} />}
                         maximizable blockScroll className="w-full xl:w-6">
                         {form === "new" && <BookseriesForm data={null} onSubmitCallback={closeForm} />}
                         {form === "edit" && full.data && <BookseriesForm data={full.data} onSubmitCallback={closeForm} />}

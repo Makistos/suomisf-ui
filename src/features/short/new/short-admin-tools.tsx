@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
@@ -60,14 +61,14 @@ export const ShortAdminTools = ({ short, shortId, onFormOpen }: {
             <ConfirmDialog />
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times" buttonClassName="p-button-primary" />
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa" visible={open === "edit"} onHide={close}>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Muokkaa novellia" name={short.title} />} visible={open === "edit"} onHide={close}>
                 {open === "edit" && (
                     <ShortsForm short={short}
                         onSubmitCallback={() => { toastRef.current?.show({ severity: "success", summary: "Tallentaminen onnistui" }); close(); }}
                         onClose={close} />
                 )}
             </FormDialog>
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close} closeOnEscape>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Palkinnot" name={short.title} />} visible={open === "awards"} onHide={close} closeOnEscape>
                 {open === "awards" && <AwardedForm shortId={String(short.id)} onClose={close} />}
             </FormDialog>
         </>

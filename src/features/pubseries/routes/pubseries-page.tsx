@@ -5,6 +5,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { Toast } from "primereact/toast";
@@ -257,7 +258,7 @@ export const PubseriesPage = ({ id }: PubseriesPageProps) => {
                         <FormDialog
                             visible={isEditVisible}
                             onHide={onDialogHide}
-                            header="Sarjan muokkaus"
+                            header={<FormTitle action="Muokkaa kustantajan sarjaa" name={data?.name} />}
                             maximizable
                             blockScroll
                             className="w-full xl:w-6"

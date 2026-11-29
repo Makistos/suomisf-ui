@@ -8,6 +8,7 @@ import axios from "axios";
 import { SpeedDial } from "primereact/speeddial";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { FileUpload, FileUploadHandlerEvent } from "primereact/fileupload";
@@ -134,7 +135,7 @@ export const IssuePageNew = () => {
                             { label: "Artikkelit ja novellit", icon: "pi pi-list", command: () => setForm("contents") },
                             { label: "Poista numero", icon: "pi pi-trash", command: removeIssue },
                         ]} />
-                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa numeroa" visible={form === "issue"}
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Muokkaa numeroa" name={`${data.magazine.name} ${data.cover_number}`} />} visible={form === "issue"}
                         onHide={() => { setForm(null); reload(); }}>
                         <IssueForm issueid={issueId} magazineid={data.magazine.id} onSubmitCallback={() => { setForm(null); reload(); }} />
                     </FormDialog>

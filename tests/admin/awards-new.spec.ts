@@ -79,7 +79,7 @@ test('name search and origin chips filter in the URL; columns sort; Tyhjennä cl
 test('an admin can open the new award form', async ({ adminPage: page }) => {
     await openNew(page);
     await page.getByRole('button', { name: 'Lisää palkinto' }).click();
-    await expect(page.getByRole('dialog', { name: 'Lisää palkinto' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Uusi palkinto' })).toBeVisible();
 });
 
 test('on a phone the rows are cards with a sort select; a failed request has retry; no accessibility violations', async ({ adminPage: page }) => {

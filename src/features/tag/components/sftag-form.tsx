@@ -11,7 +11,7 @@ import { getTagTypes } from '@api/tag/get-tag-types';
 import { getTagFormData } from '@api/tag/get-tag-form-data';
 import { updateTag } from '@api/tag/update-tag';
 import { FormInputText } from '@components/forms/field/form-input-text';
-import { FormDropdown } from '@components/forms/field/form-dropdown';
+import { FormChoiceChips } from '../../../components/forms/field/form-choice-chips';
 import { FormEditor } from '@components/forms/field/form-editor';
 
 interface FormProps {
@@ -94,34 +94,18 @@ const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
                 <form onSubmit={
                     methods.handleSubmit(
                         (values) => onSubmit(values, { onSuccess: () => methods.reset() }))}>
-                    <div className="grid mt-3 col">
-                        <FormInputText
-                            name="name"
-                            methods={methods}
-                            label="Nimi"
-                            autoFocus
-                        />
+                    <div className="formgrid grid">
+                        <div className="field col-12">
+                            <FormInputText name="name" methods={methods} label="Nimi" autoFocus />
+                        </div>
+                        <div className="field col-12">
+                            <FormChoiceChips name="type" methods={methods} label="Tyyppi" options={types} allowEmpty={false} />
+                        </div>
+                        <div className="field col-12">
+                            <FormEditor label="Kuvaus" name="description" methods={methods} style={editor_style} disabled={false} />
+                        </div>
                     </div>
-                    <div className="grid mt-3 col">
-                        <FormDropdown
-                            name="type"
-                            methods={methods}
-                            label="Tyyppi"
-                            options={types}
-                        />
-                    </div>
-                    <div className="field col-12">
-                        <FormEditor
-                          label="Kuvaus"
-                            name="description"
-                            methods={methods}
-                            style={editor_style}
-                            disabled={false}
-                        />
-                    </div>
-                    <div className="grid col">
-                        <SaveButton saving={saving} label="Vaihda" />
-                    </div>
+                    <SaveButton saving={saving} />
 
                 </form>
             </FormProvider>

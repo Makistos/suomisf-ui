@@ -359,7 +359,7 @@ test('the admin dial edits the publisher; Poista is off while it has printings',
     await expect(dial.getByRole('menuitem', { name: 'Poista' })).toHaveClass(/p-disabled/);
     await expect(dial.getByRole('menuitem', { name: 'Muokkaa' })).not.toHaveClass(/p-disabled/);
     await dial.locator('.p-speeddial-action').first().click();
-    const dialog = page.getByRole('dialog', { name: 'Kustantajan muokkaus' });
+    const dialog = page.getByRole('dialog', { name: 'Muokkaa kustantajaa' });
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('input[name="name"]')).toHaveValue('WSOY');
     await dialog.getByRole('button', { name: /close|sulje/i }).first().click();

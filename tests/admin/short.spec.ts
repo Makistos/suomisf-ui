@@ -21,9 +21,8 @@ test('admin can create a new short story via the work shorts picker', async ({ a
     // second dialog now open, nested alongside the picker.
     const shortDialog = adminPage.getByRole('dialog').nth(1);
     await shortDialog.locator('input[name="title"]').fill(title);
-    // FormDropdown renders an empty label - this is the first .p-dropdown
-    // in the form (type/"Tyyppi"), before the contributor role dropdown.
-    await selectOption(adminPage, shortDialog.locator('.p-dropdown').first(), 'Novelli', { exact: true });
+    // the story type is a choice in view (forms.md step 4)
+    await shortDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Novelli', exact: true }).click();
 
     // Contributor - same requirement as work creation (backend rejects an
     // empty contributor list).

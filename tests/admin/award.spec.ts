@@ -24,14 +24,14 @@ test('admin can add and remove an award-winner entry on a work', async ({ adminP
     await yearInput.click();
     await yearInput.type('2020', { delay: 50 });
 
-    const awardInput = dialog.locator('input[placeholder="Palkinto"]');
+    const awardInput = dialog.locator('input[aria-label="Palkinto"]').last();
     await awardInput.click();
     await awardInput.type('Hugo', { delay: 100 });
     await expect(adminPage.locator('.p-autocomplete-item').first()).toBeVisible({ timeout: 10000 });
     await adminPage.locator('.p-autocomplete-item').first().click();
 
     // category is required server-side (FK NOT NULL) despite looking optional
-    await dialog.locator('.p-dropdown', { hasText: 'Kategoria' }).click();
+    await dialog.locator('.form-rows-row').last().locator('.p-dropdown').click();
     await adminPage.locator('.p-dropdown-item').first().click();
 
     await dialog.getByRole('button', { name: 'Tallenna' }).click();

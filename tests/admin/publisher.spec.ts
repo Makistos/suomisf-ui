@@ -29,7 +29,7 @@ test('admin can edit and delete a publisher with no linked content', async ({ ad
     // Edit
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Muokkaa').click();
-    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Kustantajan muokkaus' });
+    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa kustantajaa' });
     await editDialog.locator('input[name="name"]').fill(editedName);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByRole('heading', { name: editedName })).toBeVisible({ timeout: 20000 });

@@ -93,7 +93,7 @@ export const ShortIndexNew = () => {
     return (
         <main className="bn" data-shortindex-page="uusi">
             <header className="bn-head">
-                <h1>Novellit</h1>
+                <h1>Novellit ja artikkelit</h1>
                 <p>{all ? `Kaikki bibliografian ${n(all.total)} novellia ja artikkelia.` : "Kaikki bibliografian novellit ja artikkelit."} Rajaa hakua alla;
                     ilman rajauksia näet kaikki nimen mukaan.</p>
             </header>

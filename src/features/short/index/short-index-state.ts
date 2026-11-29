@@ -16,6 +16,21 @@ export const TYPES = [
 ] as const;
 export type TypeSlug = typeof TYPES[number]["slug"];
 
+/** Each type's count word, one and many. */
+const TYPE_WORDS: Record<TypeSlug, [string, string]> = {
+    "novelli": ["novelli", "novellia"], "pitka-novelli": ["pitkä novelli", "pitkää novellia"],
+    "pienoisromaani": ["pienoisromaani", "pienoisromaania"], "raapale": ["raapale", "raapaletta"], "runo": ["runo", "runoa"],
+    "filk-laulu": ["filk-laulu", "filk-laulua"], "artikkeli": ["artikkeli", "artikkelia"], "esipuhe": ["esipuhe", "esipuhetta"],
+    "jalkisanat": ["jälkisanat", "jälkisanaa"],
+};
+
+/** "12 345 novellia ja artikkelia" with every type shown, "57 runoa" with one picked, "9 tekstiä" with several. */
+export const countText = (total: number, types: TypeSlug[]) => {
+    const [one, many] = types.length === 0 ? ["novelli tai artikkeli", "novellia ja artikkelia"]
+        : types.length === 1 ? TYPE_WORDS[types[0]] : ["teksti", "tekstiä"];
+    return `${total.toLocaleString("fi-FI").replace(/\s/g, " ")} ${total === 1 ? one : many}`;
+};
+
 export type Sort = "nimi" | "kirjoittaja" | "vuosi" | "uusin";
 export const SORTS: { value: Sort; label: string; api: string }[] = [
     { value: "nimi", label: "Nimi", api: "title" }, { value: "kirjoittaja", label: "Kirjoittaja", api: "author" },

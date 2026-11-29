@@ -9,7 +9,7 @@ import { getCurrenUser } from "@services/auth-service";
 import { StoryRows } from "../rows/story-rows";
 import { byRole, personName, StoryRowData } from "../rows/story-rows-utils";
 import {
-    apiQuery, hasFilters, otherRole, parseShortState, ROLES, ROWS, ShortState, SORTS, TYPES, TypeSlug, withShortState, YearRange,
+    apiQuery, countText, hasFilters, otherRole, parseShortState, ROLES, ROWS, ShortState, SORTS, TYPES, TypeSlug, withShortState, YearRange,
 } from "./short-index-state";
 
 interface ShortPage { total: number; page: number; rows: number; shorts: StoryRowData[] }
@@ -17,7 +17,6 @@ type Magazine = { id: number; name: string };
 
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
 const fetchJson = async <T,>(url: string): Promise<T> => (await getApiContent(url, getCurrenUser())).data;
-const plural = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 /** Consecutive stories with the same first writer, in the order the server sorted them; the key carries the position. */
 const writerGroups = (shorts: StoryRowData[]) =>
@@ -81,7 +80,8 @@ export const ShortIndexNew = () => {
         state.nimi && `nimi "${state.nimi}"`, state.alkunimi && `alkuperäinen nimi "${state.alkunimi}"`,
         state.vuodet && `${state.vuodet.from ?? ""}–${state.vuodet.to ?? ""}`,
         state.lehti !== null && magazines.find(m => m.id === state.lehti)?.name,
-        ...state.tyyppi.map(t => TYPES.find(x => x.slug === t)!.label.toLowerCase()),
+        // one picked type is named by the count itself
+        ...(state.tyyppi.length > 1 ? state.tyyppi.map(t => TYPES.find(x => x.slug === t)!.label.toLowerCase()) : []),
         state.palkitut && "palkitut",
     ].filter(Boolean).join(", ");
     // why a hit is there when the searched person didn't write it (short-index.md)
@@ -142,7 +142,7 @@ export const ShortIndexNew = () => {
                 <div className="bn-rhead">
                     <p id="bn-count" role="status">
                         {data && !isPlaceholderData
-                            ? <><b>{plural(data.total, "novelli", "novellia")}</b>{filtered && summary && <span> {summary}</span>}</>
+                            ? <><b>{countText(data.total, state.tyyppi)}</b>{filtered && summary && <span> {summary}</span>}</>
                             : "Haetaan…"}
                     </p>
                     <div className="bn-tools">

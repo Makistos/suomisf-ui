@@ -33,7 +33,8 @@ The same structure as the book index (header, filter panel, results header with 
 2. **Filter panel:** person **plus a role** (default "Kaikki roolit", as the person search works today; Kirjoittaja, Suomentaja, Esiintyy), title, original title, year range, magazine;
    **type chips** (Novelli, Pitkä novelli, Pienoisromaani, Raapale, Runo, Filk-laulu, Artikkeli, Esipuhe, Jälkisanat); "Vain palkitut" as a switch.
    On a phone the first two fields show and the rest open from "Lisää rajauksia".
-3. **Results header:** count and what was searched (text fields search on Enter or "Hae", chips and selects at once), sort (title, author, year), "Ryhmittele kirjoittajittain", everything in the URL
+3. **Results header:** count ("12 345 novellia ja artikkelia"; with one type picked it names the type, "57 runoa"; with several,
+   "9 tekstiä"; 2026-11-29) and what was searched (text fields search on Enter or "Hae", chips and selects at once), sort (title, author, year), "Ryhmittele kirjoittajittain", everything in the URL
    (`/shortstoryindex?henkilo=sinisalo&rooli=kirjoittaja&tyyppi=novelli`).
 4. **Rows:** title, authors (the searched person in bold), where it was published (books and magazine issues as links, "ja 3 muuta" after three),
    type and year on the right, an award marker when it has won one. When the searched person isn't an author of the hit, a small

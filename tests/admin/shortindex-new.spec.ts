@@ -35,6 +35,7 @@ test('the list shows every story before any search, 50 a page by title', async (
     expect(await total(page)).toBeGreaterThan(10000);
     await expect(rows(page)).toHaveCount(50);
     await expect(page.locator('.bn-head p')).toHaveText(/^Kaikki bibliografian [\d\s]+ novellia ja artikkelia\./);
+    await expect(count(page).locator('b')).toHaveText(/^[\d\s]+ novellia ja artikkelia$/);
     await expect(rows(page).first().locator('a.sr-t')).toHaveAttribute('href', /\/shorts\/\d+$/);
 });
 
@@ -62,6 +63,11 @@ test('type chips, years, magazine and "Vain palkitut" filter at once and live in
     await expect(page).toHaveURL(/tyyppi=runo/);
     await expect.poll(() => total(page)).toBeLessThan(all);
     for (const t of await page.locator('.sr-right > span:not(.sr-gdot)').allInnerTexts()) expect(t).toBe('Runo');
+    // one type: the count names it, and the summary doesn't repeat it; several: texts
+    await expect(count(page)).toHaveText(/^[\d\s]+ runoa$/);
+    await page.getByRole('group', { name: 'Tyyppi' }).getByRole('button', { name: 'Raapale' }).click();
+    await expect(count(page)).toHaveText(/^[\d\s]+ tekstiä runo, raapale$/);
+    await page.getByRole('group', { name: 'Tyyppi' }).getByRole('button', { name: 'Raapale' }).click();
     await page.getByRole('group', { name: 'Tyyppi' }).getByRole('button', { name: 'Runo' }).click();
     await page.getByRole('combobox', { name: 'Lehti' }).selectOption({ label: 'Tähtivaeltaja' });
     await expect(page).toHaveURL(/lehti=47/);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { apiQuery, hasFilters, otherRole, parseShortState, withShortState } from "./short-index-state";
+import { apiQuery, countText, hasFilters, otherRole, parseShortState, withShortState } from "./short-index-state";
 
 const parse = (q: string) => parseShortState(new URLSearchParams(q));
 
@@ -45,5 +45,19 @@ describe("otherRole", () => {
         expect(otherRole([6], "Sinisalo")).toBe("Sinisalo: esiintyy");
         expect(otherRole([3], "Sinisalo")).toBe("Sinisalo: muu rooli");
         expect(otherRole([], "Sinisalo")).toBeNull();
+    });
+});
+
+describe("countText", () => {
+    it("names stories and articles when every type is shown, the type when one is picked, texts when several are", () => {
+        expect(countText(12345, [])).toBe("12 345 novellia ja artikkelia");
+        expect(countText(1, [])).toBe("1 novelli tai artikkeli");
+        expect(countText(57, ["runo"])).toBe("57 runoa");
+        expect(countText(1, ["raapale"])).toBe("1 raapale");
+        expect(countText(3, ["raapale"])).toBe("3 raapaletta");
+        expect(countText(2, ["pitka-novelli"])).toBe("2 pitkää novellia");
+        expect(countText(4, ["esipuhe"])).toBe("4 esipuhetta");
+        expect(countText(9, ["runo", "raapale"])).toBe("9 tekstiä");
+        expect(countText(1, ["runo", "raapale"])).toBe("1 teksti");
     });
 });

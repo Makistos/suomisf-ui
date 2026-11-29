@@ -86,6 +86,12 @@ test('the catalogue card title fills its first line and hyphenates only long wor
     expect(style).toEqual([expect.stringMatching(/^10 4( 4)?$/), 'auto', '23px']);
 });
 
+test('the introduction says what the bibliography holds', async ({ adminPage: page }) => {
+    await openNew(page);
+    await expect(page.locator('.fn-intro')).toHaveText('Suomenkielinen SF-kirjallisuus ja tiedot suomalaisista SF-lehdistä: kirjat, painokset, novellit, '
+        + 'tekijät, kustantajat ja palkinnot, yhdistettyinä monipuolisiin haku-, tilasto- ja asiasanatoimintoihin.');
+});
+
 test('latest additions show eight books with titles and authors, and every way in links', async ({ adminPage: page }) => {
     await openNew(page);
     const shelf = page.locator('.fn-shelf li');

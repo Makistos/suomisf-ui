@@ -40,7 +40,7 @@ of the card's rod hole.
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Suomenkielisen spekulatiivisen                  Bibliografiasta löytyy                       Arvo uudet
  fiktion bibliografia                            ┌──────────────────────────────────────────────┐
- Kaikki suomenkielinen SF-kirjallisuus …         │ ┌──────┐ Fahrenheit 451                        │
+ Suomenkielinen SF-kirjallisuus …                │ ┌──────┐ Fahrenheit 451                        │
  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━┓    │ │cover │ Ray Bradbury, 1953                    │
  ┃ 🔍 Hae kirjaa, novellia, henkilöä… ┃ Hae ┃    │ │      │ ─────────────────────                 │
  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━┛    │ │      │ Genre      ● Science Fiction          │

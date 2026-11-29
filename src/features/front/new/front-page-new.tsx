@@ -241,7 +241,8 @@ export const FrontPageNew = () => (
             <div>
                 <h1 className="fn-title">Suomenkielisen spekulatiivisen fiktion bibliografia</h1>
                 <p className="fn-intro">
-                    Kaikki suomenkielinen SF-kirjallisuus ja tiedot suomalaisista SF-fanzineista: kirjat, painokset, novellit, tekijät, kustantajat ja palkinnot.
+                    Suomenkielinen SF-kirjallisuus ja tiedot suomalaisista SF-lehdistä: kirjat, painokset, novellit, tekijät, kustantajat ja palkinnot,
+                    yhdistettyinä monipuolisiin haku-, tilasto- ja asiasanatoimintoihin.
                 </p>
                 <Search />
                 <Holdings />

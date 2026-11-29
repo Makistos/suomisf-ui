@@ -1,6 +1,6 @@
 import "./suggestion-new.css";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -8,6 +8,7 @@ import axios from "axios";
 import { getCurrenUser } from "@services/auth-service";
 import { getApiContent } from "@services/user-service";
 import { thumbUrl } from "@utils/cover-url";
+import { HoverCard } from "@components/work-card/hover-card";
 import type { Genre } from "@features/genre";
 import type { Country } from "../../../types/country";
 import type { Work } from "@features/work/types";
@@ -60,6 +61,28 @@ const Picker = ({ legend, options, chosen, onChange, limit = 12, available, help
 };
 
 /** Kirjaehdotukset in the identity style, under trial for admins (suggestions.md): every choice in view, suggestions beside them. */
+/** One suggestion; hovering the cover (or focusing the title) opens the work card (work-popup.md). */
+const SuggestionCard = ({ w }: { w: Work }) => {
+    const title = useRef<HTMLAnchorElement>(null);
+    const img = w.editions?.[0]?.images?.[0];
+    return (
+        <li>
+            <HoverCard workId={w.id} fallback={{ title: w.title, author: w.author_str }} titleRef={title}>
+                {/* the cover repeats the title link: one stop for the keyboard and screen readers */}
+                <Link to={`/works/${w.id}`} className="sg-cover" tabIndex={-1} aria-hidden="true">
+                    {img?.image_src ? <img src={thumbUrl(img)} alt="" loading="lazy" /> : <span aria-hidden="true">{w.title}</span>}
+                </Link>
+            </HoverCard>
+            <Link to={`/works/${w.id}`} className="sg-t" ref={title}>{w.title}</Link>
+            <span className="sg-by">{w.author_str}</span>
+            <span className="sg-meta">
+                {[w.pubyear, ...((w.genres ?? []) as Genre[]).map(g => g.abbr)].filter(Boolean).join(" · ")}
+                {w.has_awards && <span className="sg-award"> · Palkittu</span>}
+            </span>
+        </li>
+    );
+};
+
 export const SuggestionPageNew = () => {
     const user = useMemo(() => getCurrenUser(), []);
     const userId = user?.id ?? null;
@@ -214,23 +237,7 @@ export const SuggestionPageNew = () => {
                         <p className="sg-empty">Poista jokin valinta yltä, niin ehdotuksia löytyy taas.</p>
                     ) : (
                         <ul className="sg-cards">
-                            {list.map(w => {
-                                const img = w.editions?.[0]?.images?.[0];
-                                return (
-                                    <li key={w.id}>
-                                        {/* the cover repeats the title link: one stop for the keyboard and screen readers */}
-                                        <Link to={`/works/${w.id}`} className="sg-cover" tabIndex={-1} aria-hidden="true">
-                                            {img?.image_src ? <img src={thumbUrl(img)} alt="" loading="lazy" /> : <span aria-hidden="true">{w.title}</span>}
-                                        </Link>
-                                        <Link to={`/works/${w.id}`} className="sg-t">{w.title}</Link>
-                                        <span className="sg-by">{w.author_str}</span>
-                                        <span className="sg-meta">
-                                            {[w.pubyear, ...((w.genres ?? []) as Genre[]).map(g => g.abbr)].filter(Boolean).join(" · ")}
-                                            {w.has_awards && <span className="sg-award"> · Palkittu</span>}
-                                        </span>
-                                    </li>
-                                );
-                            })}
+                            {list.map(w => <SuggestionCard key={w.id} w={w} />)}
                         </ul>
                     )}
                 </section>

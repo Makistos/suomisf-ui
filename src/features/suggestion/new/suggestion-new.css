@@ -50,6 +50,8 @@
 .sg-cards li { display: flex; flex-direction: column; min-width: 0; }
 .sg-cover { display: block; aspect-ratio: 2 / 3; background: var(--sg-chip); margin-bottom: 8px; overflow: hidden; }
 .sg-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the cover whose work card is open (work-popup.md) */
+.wc-anchor[data-open] .sg-cover { outline: 3px solid var(--sg-blue); outline-offset: 2px; }
 .sg-cover span { display: flex; align-items: center; justify-content: center; height: 100%; padding: 10px; text-align: center; font: 600 14px/1.3 var(--sg-serif);
     color: var(--sg-ink-2); }
 .sg-t { font: 600 16px/1.3 var(--sg-serif); }

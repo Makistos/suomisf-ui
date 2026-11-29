@@ -11,6 +11,7 @@ import { placeCard } from "./place-card";
 const OPEN_MS = 300;
 const CLOSE_MS = 200;
 const EDGE = 8;
+const SCROLL_PX = 20;
 
 // One card at a time across the page: opening one closes the one before.
 let current: { owner: object; close: () => void } | null = null;
@@ -62,6 +63,8 @@ export const HoverCard = ({ workId, fallback, added, children, titleRef }: Hover
         queryKey: ["work", String(workId)],
         queryFn: async () => (await getApiContent(`works/${workId}`, user)).data,
         enabled: open,
+        // a hover card can't wait the app's three retries (~7 s) before saying the request failed
+        retry: 1,
     });
 
     // placed once the card has a size; touch screens put it under the cover, across the window
@@ -87,13 +90,16 @@ export const HoverCard = ({ workId, fallback, added, children, titleRef }: Hover
             const t = e.target as Node;
             if (!anchor.current?.contains(t) && !popup.current?.contains(t)) close();
         };
+        // only a real scroll closes it: a scroll event can arrive just after opening (a tap scrolls the cover into view first)
+        const from = window.scrollY;
+        const scroll = () => { if (Math.abs(window.scrollY - from) > SCROLL_PX) close(); };
         document.addEventListener("keydown", key);
         document.addEventListener("pointerdown", outside);
-        window.addEventListener("scroll", close, { passive: true });
+        window.addEventListener("scroll", scroll, { passive: true });
         return () => {
             document.removeEventListener("keydown", key);
             document.removeEventListener("pointerdown", outside);
-            window.removeEventListener("scroll", close);
+            window.removeEventListener("scroll", scroll);
         };
     }, [open, close]);
 
@@ -119,8 +125,15 @@ export const HoverCard = ({ workId, fallback, added, children, titleRef }: Hover
                 onPointerEnter={e => { if (mouse(e)) later(() => show(false), OPEN_MS); }}
                 onPointerLeave={e => { if (mouse(e)) later(close, CLOSE_MS); }}
                 onPointerDown={e => { touched.current = e.pointerType === "touch"; }}
+                // the first tap on a touch screen opens the card: on its end, cancelling the click that would follow (a second tap
+                // follows the link); the click check is for a browser that doesn't let touchend cancel it
+                onTouchEnd={e => {
+                    if (!open) {
+                        e.preventDefault();
+                        show(true);
+                    }
+                }}
                 onClickCapture={e => {
-                    // the first tap on a touch screen opens the card; a second tap follows the link
                     if (touched.current && !open) {
                         e.preventDefault();
                         e.stopPropagation();

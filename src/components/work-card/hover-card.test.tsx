@@ -69,12 +69,27 @@ describe("HoverCard", () => {
         expect(card()).toBeNull();
     });
 
+    const scrollTo = (y: number) => act(() => {
+        Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+        window.dispatchEvent(new Event("scroll"));
+    });
+
     it("closes on scroll", () => {
+        scrollTo(0);
         const root = two();
         enter(root.querySelector(".cover-a")!);
         wait(300);
-        act(() => { window.dispatchEvent(new Event("scroll")); });
+        scrollTo(100);
         expect(card()).toBeNull();
+    });
+
+    it("stays open for a scroll event that barely moved the page (e.g. one queued before it opened)", () => {
+        scrollTo(0);
+        const root = two();
+        enter(root.querySelector(".cover-a")!);
+        wait(300);
+        scrollTo(5);
+        expect(card()).not.toBeNull();
     });
 
     it("opening a second card closes the first", () => {
@@ -108,12 +123,14 @@ describe("HoverCard", () => {
     it("opens on the first touch tap instead of following the link", () => {
         const root = two();
         const cover = root.querySelector(".cover-a")!;
-        const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+        // the tap's end opens the card and cancels the click that would follow it (Firefox sends no click to cancel)
+        const end = new TouchEvent("touchend", { bubbles: true, cancelable: true });
         act(() => {
             cover.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
-            cover.dispatchEvent(click);
+            cover.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, cancelable: true }));
+            cover.dispatchEvent(end);
         });
-        expect(click.defaultPrevented).toBe(true);
+        expect(end.defaultPrevented).toBe(true);
         expect(card()).not.toBeNull();
         expect(card()?.querySelector('button[aria-label="Sulje"]')).not.toBeNull();
     });

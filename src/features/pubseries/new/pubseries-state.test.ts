@@ -6,9 +6,15 @@ describe("the series page's state", () => {
     const parse = (q: string) => parseSeriesState(new URLSearchParams(q));
 
     it("opens in series order, as a list, 100 a page (decided: text first)", () => {
-        expect(parse("")).toEqual({ jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100 });
-        expect(parse("jarjestys=kirjoittaja&kannet=1&sivu=2&riveja=50")).toEqual({ jarjestys: "kirjoittaja", kannet: true, sivu: 2, riveja: 50 });
-        expect(parse("jarjestys=x&riveja=7&sivu=0")).toEqual({ jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100 });
+        expect(parse("")).toEqual({ jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100, genre: "" });
+        expect(parse("jarjestys=kirjoittaja&kannet=1&sivu=2&riveja=50")).toEqual({ jarjestys: "kirjoittaja", kannet: true, sivu: 2, riveja: 50, genre: "" });
+        expect(parse("jarjestys=x&riveja=7&sivu=0")).toEqual({ jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100, genre: "" });
+    });
+
+    it("keeps a genre picked in Genret in the URL and the query; picking one starts from page 1 (#99)", () => {
+        expect(parse("genre=F").genre).toBe("F");
+        expect(withSeriesState(new URLSearchParams("sivu=3"), { genre: "F" }).toString()).toBe("genre=F");
+        expect(editionsQuery(parse("genre=F&sivu=2"))).toBe("sort=series&page=2&rows=100&genre=F");
     });
 
     it("writes only what differs; a new order goes back to page 1", () => {

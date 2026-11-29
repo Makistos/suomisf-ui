@@ -18,12 +18,12 @@ import { selectId } from "../../../utils";
 import { useDocumentTitle } from "../../../components/document-title";
 import { LoadError } from "@components/load-error";
 import { IdentityDisclosure } from "@components/identity-disclosure";
+import { GenreBars } from "@components/genre-bars";
 import { BookSeriesList } from "@features/bookseries";
 import { ContributorMagazineControl } from "@components/contributor-magazine-control";
 import { EntityChanges } from "@features/changes/components/entity-changes";
 import { getCountryCode } from "@utils/country-utils";
 import { safeHtml } from "@utils/safe-html";
-import { getGenreColors } from "../../genre/utils/genre-colors";
 import {
     aboutItems, booksByRole, derivePersonRoles, FICTION_TYPES, ownEditions, hasRole, isNonSfStory, isNonSfWork, NONFICTION_TYPES,
     OTHER_TYPES, ownIds, ownStories, outputSummary, personTabs, personWorks, PRODUCTION_ROLES, storiesByRole, visibleLinks,
@@ -106,7 +106,7 @@ const SparseSummary = ({ entries }: { entries: BookEntry[] }) => {
     );
 };
 
-const Sidebar = ({ person, onHistory }: { person: Person; onHistory: () => void }) => {
+const Sidebar = ({ person, onHistory, genre, onGenre }: { person: Person; onHistory: () => void; genre: string | null; onGenre: (abbr: string) => void }) => {
     const [allTags, setAllTags] = useState(false);
     const ids = ownIds(person);
     const own = personWorks(person).filter(w => hasRole(w.contributions, ids, PRODUCTION_ROLES));
@@ -119,20 +119,13 @@ const Sidebar = ({ person, onHistory }: { person: Person; onHistory: () => void 
     const genreList = [...genres.entries()].sort((a, b) => b[1].n - a[1].n);
     const tagList = [...tags.entries()].sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name, "fi"));
     const shownTags = allTags ? tagList : tagList.slice(0, 7);
-    const max = Math.max(1, ...genreList.map(([, g]) => g.n));
     const links = visibleLinks(person.links);
     return (
         <div className="pn-side">
             {genreList.length > 1 && (
                 <section aria-labelledby="pn-genres">
                     <h2 id="pn-genres">Genret</h2>
-                    {genreList.map(([abbr, g]) => (
-                        <div className="pn-gbar" key={abbr}>
-                            <span>{g.name}</span>
-                            <span className="pn-track"><i style={{ width: `${(g.n / max) * 100}%`, background: getGenreColors([abbr])[0] ?? "#6C757D" }} /></span>
-                            <b>{g.n}</b>
-                        </div>
-                    ))}
+                    <GenreBars genres={genreList.map(([abbr, g]) => ({ abbr, name: g.name, works: g.n }))} prefix="pn" picked={genre ?? ""} onPick={onGenre} />
                 </section>
             )}
             {tagList.length > 0 && (
@@ -229,6 +222,16 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
     // The live Sarjat tab's rule: books the person wrote, not those another writer wrote under a shared name.
     const seriesWorks = personWorks(person).filter(w => w.contributions.some(c => c.role.id === 1 && ids.has(c.person.id)));
 
+    // A genre from Genret filters the book lists (#99): stay on a book tab that has works in it, else open the first one that does.
+    const pickGenre = (abbr: string) => {
+        if (!abbr) return update({ genre: null });
+        const hasGenre = (key: "teokset" | "tietokirjat" | "muut") =>
+            Object.values(derived.books[key]).flat().some(e => (e.work.genres as { abbr: string }[] | undefined)?.some(g => g.abbr === abbr));
+        const bookTabs = (["teokset", "tietokirjat", "muut"] as const).filter(k => tabs.some(t => t.key === k) && hasGenre(k));
+        const target = bookTabs.find(k => k === active?.key) ?? bookTabs[0];
+        update(target && target !== active?.key ? { genre: abbr, osio: target === tabs[0].key ? null : target } : { genre: abbr });
+    };
+
     const panel = (key: TabKey, listState: ListState) => {
         const onEditWork = admin ? setEditWorkId : undefined;
         switch (key) {
@@ -289,7 +292,7 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
                         </section>
                     )}
                 </div>
-                <aside aria-label="Lisätiedot"><Sidebar person={person} onHistory={() => setHistoryVisible(true)} /></aside>
+                <aside aria-label="Lisätiedot"><Sidebar person={person} onHistory={() => setHistoryVisible(true)} genre={state.genre} onGenre={pickGenre} /></aside>
             </div>
             <Dialog header="Muutoshistoria" visible={historyVisible} onHide={() => setHistoryVisible(false)} className="w-full lg:w-8" blockScroll>
                 {historyVisible && <EntityChanges entityId={person.id} entity="person" />}

@@ -21,9 +21,9 @@ describe("parseListState / withListState", () => {
     it("reads every part of the view from the URL, with defaults", () => {
         const s = parseListState(new URLSearchParams("osio=novellit&rooli=kaantaja&tyyppi=romaanit&haku=maa&vuosi=1980-1984&jarjestys=suomivuosi&nakyma=kannet&sarjoittain=1"));
         expect(s).toEqual({ osio: "novellit", rooli: "kaantaja", tekija: null, tyyppi: "romaanit", haku: "maa",
-            vuosi: { from: 1980, to: 1984 }, jarjestys: "suomivuosi", nakyma: "kannet", sarjoittain: true });
+            vuosi: { from: 1980, to: 1984 }, jarjestys: "suomivuosi", nakyma: "kannet", sarjoittain: true, genre: null });
         expect(parseListState(new URLSearchParams(""))).toEqual({ osio: null, rooli: null, tekija: null, tyyppi: null, haku: "",
-            vuosi: null, jarjestys: "nimi", nakyma: "lista", sarjoittain: false });
+            vuosi: null, jarjestys: "nimi", nakyma: "lista", sarjoittain: false, genre: null });
     });
 
     it("leaves defaults out of the URL", () => {
@@ -37,6 +37,13 @@ describe("parseListState / withListState", () => {
         const p = withListState(new URLSearchParams("osio=teokset&rooli=kaantaja&tyyppi=romaanit&haku=maa&vuosi=1984&jarjestys=nimi&nakyma=kannet"),
             { osio: "novellit" });
         expect(Object.fromEntries(p)).toEqual({ osio: "novellit", jarjestys: "nimi", nakyma: "kannet" });
+    });
+
+    it("keeps the genre picked in Genret across tabs, since it is chosen beside them (#99)", () => {
+        expect(parseListState(new URLSearchParams("genre=SF")).genre).toBe("SF");
+        const p = withListState(new URLSearchParams("osio=novellit&genre=SF&haku=maa"), { osio: null });
+        expect(Object.fromEntries(p)).toEqual({ genre: "SF" });
+        expect(withListState(new URLSearchParams("genre=SF"), { genre: null }).toString()).toBe("");
     });
 
     it("writes a year range as from-to and a single year as one number", () => {
@@ -53,6 +60,14 @@ describe("filterRows and typeFacets", () => {
         expect(filterRows(rows, { ...base, tyyppi: typeSlug("Kokoelma") }).map(r => r.id)).toEqual([2]);
         expect(filterRows(rows, { ...base, vuosi: { from: 1980, to: 1989 } }).map(r => r.id)).toEqual([1]);
         expect(filterRows(rows, { ...base, haku: "a", vuosi: { from: 2005, to: 2009 } }).map(r => r.id)).toEqual([2, 3]);
+    });
+
+    it("filters book rows by genre; rows without genres (stories) are not filtered by it (#99)", () => {
+        const sf = { abbr: "SF", name: "Science Fiction" }, f = { abbr: "F", name: "Fantasia" };
+        const books = [row({ id: 1, genres: [sf] }), row({ id: 2, genres: [f, sf] }), row({ id: 3, genres: [f] }), row({ id: 4, genres: [] })];
+        expect(filterRows(books, { ...base, genre: "SF" }).map(r => r.id)).toEqual([1, 2]);
+        expect(filterRows(rows, { ...base, genre: "SF" }).map(r => r.id)).toEqual(rows.map(r => r.id));
+        expect(typeFacets(books, { ...base, genre: "F" })).toEqual([["Romaani", 2]]);
     });
 
     it("counts each type under the other active filters", () => {

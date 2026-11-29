@@ -8,8 +8,9 @@ export const SERIES_SORTS: { value: SeriesSort; label: string; api: string }[] =
     { value: "nimi", label: "Nimi", api: "title" },
 ];
 export const ROWS = [50, 100, 200] as const;
-export interface SeriesState { jarjestys: SeriesSort; kannet: boolean; sivu: number; riveja: number }
-const SERIES_DEFAULTS: SeriesState = { jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100 };
+/** genre: one genre's abbreviation, picked in Genret (#99); "" for all. */
+export interface SeriesState { jarjestys: SeriesSort; kannet: boolean; sivu: number; riveja: number; genre: string }
+const SERIES_DEFAULTS: SeriesState = { jarjestys: "sarja", kannet: false, sivu: 1, riveja: 100, genre: "" };
 
 const positive = (v: string | null) => (v && /^\d+$/.test(v) && Number(v) > 0 ? Number(v) : null);
 
@@ -21,22 +22,24 @@ export const parseSeriesState = (p: URLSearchParams): SeriesState => {
         kannet: p.get("kannet") === "1",
         sivu: positive(p.get("sivu")) ?? 1,
         riveja: (ROWS as readonly number[]).includes(rows) ? rows : SERIES_DEFAULTS.riveja,
+        genre: p.get("genre")?.trim() ?? "",
     };
 };
 
 export const withSeriesState = (params: URLSearchParams, changes: Partial<SeriesState>) => {
     const s = { ...parseSeriesState(params), ...changes };
-    if (("jarjestys" in changes || "riveja" in changes) && !("sivu" in changes)) s.sivu = 1;
+    if (("jarjestys" in changes || "riveja" in changes || "genre" in changes) && !("sivu" in changes)) s.sivu = 1;
     const p = new URLSearchParams();
     if (s.jarjestys !== "sarja") p.set("jarjestys", s.jarjestys);
     if (s.kannet) p.set("kannet", "1");
     if (s.sivu > 1) p.set("sivu", String(s.sivu));
     if (s.riveja !== SERIES_DEFAULTS.riveja) p.set("riveja", String(s.riveja));
+    if (s.genre) p.set("genre", s.genre);
     return p;
 };
 
 export const editionsQuery = (s: SeriesState) =>
-    `sort=${SERIES_SORTS.find(x => x.value === s.jarjestys)!.api}&page=${s.sivu}&rows=${s.riveja}`;
+    `sort=${SERIES_SORTS.find(x => x.value === s.jarjestys)!.api}&page=${s.sivu}&rows=${s.riveja}${s.genre ? `&genre=${encodeURIComponent(s.genre)}` : ""}`;
 
 export type ListSort = "nimi" | "kustantaja" | "kirjoja" | "vuodet";
 export type Direction = "nouseva" | "laskeva";

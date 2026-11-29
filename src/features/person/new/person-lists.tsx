@@ -130,7 +130,10 @@ const Toolbar = ({ rows, state, update, showView }: ToolbarProps) => {
 
 /** "Näytetään 7 / 30 · Romaanit × · 1984 × · Tyhjennä" when any filter is on. */
 const ResultLine = ({ rows, shown, state, update, creditLabel }: { rows: ListRow[]; shown: number; state: ListState; update: Update; creditLabel?: string }) => {
-    if (!state.tyyppi && !state.haku && !state.vuosi && !creditLabel) return null;
+    // the genre filters book rows only (#99): story lists don't name it
+    const genre = state.genre && rows.some(r => r.genres)
+        ? rows.flatMap(r => r.genres ?? []).find(g => g.abbr === state.genre)?.name ?? state.genre : null;
+    if (!state.tyyppi && !state.haku && !state.vuosi && !creditLabel && !genre) return null;
     const v = state.vuosi;
     const type = rows.find(r => typeSlug(r.type) === state.tyyppi)?.type;
     return (
@@ -140,7 +143,8 @@ const ResultLine = ({ rows, shown, state, update, creditLabel }: { rows: ListRow
             {v && <button type="button" onClick={() => update({ vuosi: null })} aria-label="Poista vuosirajaus">{v.from === v.to ? v.from : `${v.from}–${v.to}`} ×</button>}
             {state.haku && <button type="button" onClick={() => update({ haku: "" })} aria-label="Poista nimirajaus">”{state.haku}” ×</button>}
             {creditLabel && <button type="button" onClick={() => update({ tekija: null })} aria-label="Poista tekijärajaus">{creditLabel} ×</button>}
-            <button type="button" className="pn-clear" onClick={() => update({ tyyppi: null, haku: "", vuosi: null, tekija: null })}>Tyhjennä</button>
+            {genre && <button type="button" onClick={() => update({ genre: null })} aria-label="Poista genrerajaus">{genre} ×</button>}
+            <button type="button" className="pn-clear" onClick={() => update({ tyyppi: null, haku: "", vuosi: null, tekija: null, genre: null })}>Tyhjennä</button>
         </p>
     );
 };
@@ -186,6 +190,7 @@ const bookRow = (entry: BookEntry): BookRow => {
         id: w.id, title: w.title, origTitle: w.orig_title && w.orig_title !== w.title ? w.orig_title : "",
         origYear: w.pubyear || null, firstYear: years.length ? Math.min(...years) : null,
         type: w.work_type?.name ?? "", years, series: w.bookseries?.name ?? null, entry,
+        genres: ((w.genres ?? []) as { abbr: string; name: string }[]).map(g => ({ abbr: g.abbr, name: g.name })),
         ...(entry.credit ? { credit: entry.credit } : {}),
     };
 };

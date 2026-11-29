@@ -17,6 +17,8 @@ export type ListState = {
     jarjestys: Sort;
     nakyma: View;
     sarjoittain: boolean;
+    /** One genre's abbreviation, picked in the sidebar's Genret (#99); kept across tabs. */
+    genre: string | null;
 };
 
 const SORTS: Sort[] = ["alkuvuosi", "suomivuosi", "nimi"];
@@ -42,6 +44,7 @@ export const parseListState = (params: URLSearchParams): ListState => {
         jarjestys: SORTS.includes(sort) ? sort : DEFAULT_SORT,
         nakyma: params.get("nakyma") === "kannet" ? "kannet" : "lista",
         sarjoittain: params.get("sarjoittain") === "1",
+        genre: params.get("genre"),
     };
 };
 
@@ -69,6 +72,7 @@ export const withListState = (params: URLSearchParams, changes: Partial<ListStat
     if ("jarjestys" in changes) set("jarjestys", changes.jarjestys ?? null, DEFAULT_SORT);
     if ("nakyma" in changes) set("nakyma", changes.nakyma ?? null, "lista");
     if ("sarjoittain" in changes) set("sarjoittain", changes.sarjoittain ? "1" : null);
+    if ("genre" in changes) set("genre", changes.genre ?? null);
     return next;
 };
 
@@ -90,6 +94,8 @@ export type ListRow = {
     /** Years of the printings or publications listed on the row. */
     years: number[];
     series: string | null;
+    /** The work's genres (book rows); rows without them are not filtered by genre. */
+    genres?: { abbr: string; name: string }[];
 };
 
 const matchesName = (r: ListRow, q: string) => {
@@ -99,16 +105,17 @@ const matchesName = (r: ListRow, q: string) => {
 };
 const matchesYear = (r: ListRow, v: YearRange | null) => !v || r.years.some(y => y >= v.from && y <= v.to);
 const matchesType = (r: ListRow, t: string | null) => !t || typeSlug(r.type) === t;
+const matchesGenre = (r: ListRow, g: string | null) => !g || !r.genres || r.genres.some(x => x.abbr === g);
 
 export const filterRows = <R extends ListRow>(rows: R[], s: ListState): R[] =>
-    rows.filter(r => matchesType(r, s.tyyppi) && matchesName(r, s.haku) && matchesYear(r, s.vuosi));
+    rows.filter(r => matchesType(r, s.tyyppi) && matchesName(r, s.haku) && matchesYear(r, s.vuosi) && matchesGenre(r, s.genre));
 
 /** Each type with how many rows it would give together with the other active filters, in first-seen order. */
 export const typeFacets = (rows: ListRow[], s: ListState): [string, number][] => {
     const counts = new Map<string, number>();
     for (const r of rows) counts.set(r.type, 0);
     for (const r of rows) {
-        if (matchesName(r, s.haku) && matchesYear(r, s.vuosi)) counts.set(r.type, (counts.get(r.type) ?? 0) + 1);
+        if (matchesName(r, s.haku) && matchesYear(r, s.vuosi) && matchesGenre(r, s.genre)) counts.set(r.type, (counts.get(r.type) ?? 0) + 1);
     }
     return [...counts.entries()];
 };

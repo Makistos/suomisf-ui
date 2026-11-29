@@ -49,6 +49,14 @@
 .bsr-track { height: 8px; background: var(--bsr-rule); }
 .bsr-track i { display: block; height: 100%; min-width: 2px; box-shadow: inset 0 0 0 1px var(--bsr-outline); }
 .bsr-gbar b { font-weight: 400; color: var(--bsr-ink-3); text-align: right; }
+/* a filter with two or more genres (#99), as the publisher page's bars */
+button.bsr-gbar { width: calc(100% + 12px); margin: 0 -6px; padding: 2px 6px; border: 0; border-radius: 4px; background: none; text-align: left;
+    font-family: inherit; color: inherit; cursor: pointer; }
+button.bsr-gbar:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+button.bsr-gbar[aria-pressed="true"] { background: var(--bsr-rule); }
+button.bsr-gbar[aria-pressed="true"] > span:first-child { font-weight: 650; }
+.bsr-fgenre { border: 0; background: none; padding: 0; font: inherit; color: var(--bsr-ink); cursor: pointer; }
+.bsr-fgenre:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bsr-side ul { list-style: none; margin: 0; padding: 0; }
 .bsr-side li { font-size: 15px; padding: 1px 0; overflow-wrap: anywhere; }
 .bsr-side .pi { font-size: 11px; margin-right: 6px; color: var(--bsr-ink-3); }

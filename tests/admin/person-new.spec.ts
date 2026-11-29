@@ -342,3 +342,38 @@ test('the new person page has no accessibility violations', async ({ adminPage: 
     await page.getByRole('button', { name: 'Näytä kuvaus' }).click();
     await expectAccessible(page, { include: '[data-person-page="uusi"]' });
 });
+
+// Issue #99: as on the publisher page (#90), a genre in Genret filters the book lists; it opens a book tab with that genre.
+test('a genre in Genret filters the books, from any tab; a second click, the chip or Tyhjennä clears it (#99)', async ({ adminPage: page }) => {
+    await openNew(page, LE_GUIN, '?osio=novellit');
+    const genres = page.getByRole('complementary', { name: 'Lisätiedot' });
+    const sf = genres.getByRole('button', { name: /^Science Fiction/ });
+    await expect(sf).toHaveAttribute('aria-pressed', 'false');
+    const sfCount = Number((await sf.locator('b').innerText()).replace(/\D/g, ''));
+    await sf.click();
+    await expect(page).toHaveURL(/genre=SF/);
+    await expect(page).not.toHaveURL(/osio=/);
+    await expect(page.getByRole('tab', { name: /^Teokset/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(sf).toHaveAttribute('aria-pressed', 'true');
+    const result = page.locator('.pn-result');
+    await expect(result).toContainText(/Näytetään \d+ \/ \d+/);
+    await expect(result.getByRole('button', { name: 'Poista genrerajaus' })).toHaveText('Science Fiction ×');
+    const rows = page.locator('#pn-panel .pn-row');
+    expect(await rows.count()).toBeGreaterThan(0);
+    expect(await rows.count()).toBeLessThanOrEqual(sfCount);
+    for (const r of await rows.allInnerTexts()) expect(r).toContain('Science Fiction');
+    // another genre replaces it; a second click clears it
+    await genres.getByRole('button', { name: /^Fantasia/ }).click();
+    await expect(page).toHaveURL(/genre=F(&|$)/);
+    await expect(sf).toHaveAttribute('aria-pressed', 'false');
+    await genres.getByRole('button', { name: /^Fantasia/ }).click();
+    await expect(page).not.toHaveURL(/genre=/);
+    // the chip and Tyhjennä clear it too
+    await sf.click();
+    await result.getByRole('button', { name: 'Poista genrerajaus' }).click();
+    await expect(page).not.toHaveURL(/genre=/);
+    await sf.click();
+    await result.getByRole('button', { name: 'Tyhjennä' }).click();
+    await expect(page).not.toHaveURL(/genre=/);
+    await expect(genres.locator('[aria-pressed="true"]')).toHaveCount(0);
+});

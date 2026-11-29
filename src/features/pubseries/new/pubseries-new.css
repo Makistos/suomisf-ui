@@ -50,6 +50,14 @@
 .psr-track { height: 8px; background: var(--psr-rule); }
 .psr-track i { display: block; height: 100%; min-width: 2px; box-shadow: inset 0 0 0 1px var(--psr-outline); }
 .psr-gbar b { font-weight: 400; color: var(--psr-ink-3); text-align: right; }
+/* a filter with two or more genres (#99), as the publisher page's bars */
+button.psr-gbar { width: calc(100% + 12px); margin: 0 -6px; padding: 2px 6px; border: 0; border-radius: 4px; background: none; text-align: left;
+    font-family: inherit; color: inherit; cursor: pointer; }
+button.psr-gbar:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+button.psr-gbar[aria-pressed="true"] { background: var(--psr-rule); }
+button.psr-gbar[aria-pressed="true"] > span:first-child { font-weight: 650; }
+.psr-fgenre { border: 0; background: none; padding: 0; font: inherit; color: var(--psr-ink); cursor: pointer; }
+.psr-fgenre:hover { text-decoration: underline; text-underline-offset: 3px; }
 .psr-side ul { list-style: none; margin: 0; padding: 0; }
 .psr-authors li { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; padding: 1px 0; }
 .psr-authors li span { color: var(--psr-ink-3); }

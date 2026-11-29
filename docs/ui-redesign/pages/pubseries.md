@@ -33,6 +33,9 @@ More: [before, whole page](../images/pubseries/before-ps-scifi-full.png) · [aft
    (and the number on the cover when there is one).
    Order toggle: Sarjan järjestys / Kirjoittaja / Nimi. Logged-in users see ★ on books they own.
 3. **Sidebar:** genre bars and the series' most frequent authors with counts. Admins keep the SpeedDial (edit, delete).
+   With two or more genres each bar filters the printings, as on the publisher page: one genre at a time, a second click or the
+   chip in the count line ("2 kirjaa / 55 · Fantasia ×") clears it, the picked one stays among the six shown, `genre=F` in the URL
+   (issue #99, 2026-11-29).
 4. **List page:** filter bar (name, publisher), table with name, publisher, number of books and years; every column sorts;
    state in the URL; cards on a phone.
 

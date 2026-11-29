@@ -42,6 +42,8 @@ More: [before, whole Discworld page](../images/bookseries/before-bs-discworld-fu
    "ennen aiempia osia" note. Order toggle: **Sarjan järjestys** (default) / **Suomennosjärjestys** / **Nimi**; view **Lista** / **Kannet**
    (the cover grid shows the number on each cover). Logged-in users keep the ★ for books they own.
 4. **Sidebar:** genre bars and links. Admins keep the SpeedDial (new series, edit, delete).
+   With two or more genres each bar filters the books, as on the publisher page: one genre at a time, a second click or the
+   chip in the count line ("4 kirjaa / 25 lukujärjestyksessä · Science Fiction ×") clears it, `genre=SF` in the URL (issue #99, 2026-11-29).
 5. **List page:** filter bar (name, author, "Vain pääsarjat"), table with name, original name, authors, number of books and
    years; subseries show "osa sarjaa …" under the name; every column sorts; state in the URL; cards on a phone.
 

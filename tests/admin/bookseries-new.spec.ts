@@ -155,3 +155,39 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
     await page.goto('/bookseries/99999999');
     await expect(page.getByText('Kirjasarjaa ei löytynyt')).toBeVisible({ timeout: 20000 });
 });
+
+// Issue #99: as on the publisher page (#90), a genre in Genret filters the books; only with two or more genres.
+const TARZAN = 410;
+test('a genre in Genret filters the books, one at a time; a second click or the chip clears it (#99)', async ({ adminPage: page }) => {
+    await open(page, 'Page', `/bookseries/${TARZAN}`);
+    const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja linkit' });
+    const sf = genres.getByRole('button', { name: /^Science Fiction/ });
+    await expect(sf).toHaveAttribute('aria-pressed', 'false', { timeout: 20000 });
+    const response = page.waitForResponse(r => r.url().includes('/api/bookindex') && r.url().includes('genre=SF'));
+    await sf.click();
+    const data: { total: number } = await (await response).json();
+    await expect(page).toHaveURL(/genre=SF/);
+    await expect(sf).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bsr-count')).toContainText(`${data.total} kirja`);
+    await expect(page.locator('#bsr-count')).toContainText('Science Fiction');
+    await expect(books(page)).toHaveCount(data.total);
+    for (const g of await page.locator('.bn-genres').allInnerTexts()) expect(g).toContain('Science Fiction');
+    // another genre replaces it; a second click clears it
+    await genres.getByRole('button', { name: /^Fantasia/ }).click();
+    await expect(page).toHaveURL(/genre=F(&|$)/);
+    await expect(sf).toHaveAttribute('aria-pressed', 'false');
+    await genres.getByRole('button', { name: /^Fantasia/ }).click();
+    await expect(page).not.toHaveURL(/genre=/);
+    // the chip in the count line clears it too
+    await sf.click();
+    await page.getByRole('button', { name: 'Poista genrerajaus' }).first().click();
+    await expect(page).not.toHaveURL(/genre=/);
+    await expect(genres.locator('[aria-pressed="true"]')).toHaveCount(0);
+});
+
+test('a series with one genre shows it as a plain bar, not a filter (#99)', async ({ adminPage: page }) => {
+    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja linkit' });
+    await expect(genres.locator('.bsr-gbar')).toHaveCount(1, { timeout: 20000 });
+    await expect(genres.getByRole('button', { name: /^Fantasia/ })).toHaveCount(0);
+});

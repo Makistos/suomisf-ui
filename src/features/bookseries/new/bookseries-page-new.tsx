@@ -13,7 +13,7 @@ import { Toast } from "primereact/toast";
 import { deleteApiContent, getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { isAdmin } from "@features/user";
-import { getGenreColors } from "@features/genre/utils/genre-colors";
+import { GenreBars } from "@components/genre-bars";
 import { LoadError } from "@components/load-error";
 import { safeHtml } from "@utils/safe-html";
 import { thumbUrl } from "@utils/cover-url";
@@ -48,7 +48,6 @@ export const BookseriesPageNew = () => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
     const [form, setForm] = useState<"edit" | "new" | null>(null);
-    const [allGenres, setAllGenres] = useState(false);
     const update = (changes: Partial<SeriesState>) => setParams(withSeriesState(new URLSearchParams(window.location.search), changes));
 
     const summary = useQuery<Summary>({ queryKey: ["bookseries-summary", itemId], queryFn: () => fetchJson(`bookseries/${itemId}/summary`) });
@@ -82,6 +81,7 @@ export const BookseriesPageNew = () => {
         }
     };
     const subTotal = s ? s.subseries.reduce((sum, c) => sum + c.works + c.sub_works, 0) : 0;
+    const pickedGenre = s?.genres.find(g => g.abbr === state.genre);
 
     return (
         <main className="bsr bn" data-bookseries-page="uusi">
@@ -139,20 +139,7 @@ export const BookseriesPageNew = () => {
                                     <div>
                                         <h2>Genret</h2>
                                         <p className="bsr-snote">Teoksia; teoksella voi olla useampi genre.</p>
-                                        {(allGenres ? s.genres : s.genres.slice(0, GENRES_SHOWN)).map(g => (
-                                            <div className="bsr-gbar" key={g.abbr}>
-                                                <span>{g.name}</span>
-                                                <span className="bsr-track" aria-hidden="true">
-                                                    <i style={{ width: `${(g.works / s.genres[0].works) * 100}%`, background: getGenreColors([g.abbr])[0] ?? "#6C757D" }} />
-                                                </span>
-                                                <b>{n(g.works)}</b>
-                                            </div>
-                                        ))}
-                                        {s.genres.length > GENRES_SHOWN && (
-                                            <button type="button" className="bsr-link" aria-expanded={allGenres} onClick={() => setAllGenres(!allGenres)}>
-                                                {allGenres ? "Näytä vähemmän" : `${s.genres.length} genreä kaikkiaan`}
-                                            </button>
-                                        )}
+                                        <GenreBars genres={s.genres} prefix="bsr" picked={state.genre} shown={GENRES_SHOWN} onPick={genre => update({ genre })} />
                                     </div>
                                 )}
                                 {s.links.length > 0 && (
@@ -191,8 +178,9 @@ export const BookseriesPageNew = () => {
                         <section className="bsr-books" aria-labelledby="bsr-count" aria-busy={books.isFetching}>
                             <div className="bsr-tools">
                                 <p id="bsr-count" role="status">
-                                    {page && !books.isPlaceholderData ? <><b>{plural(page.total, "kirja", "kirjaa")}</b>
-                                        <span> {state.jarjestys === "sarja" ? "lukujärjestyksessä" : state.jarjestys === "suomennos" ? "suomennosjärjestyksessä" : "nimen mukaan"}</span></> : "Haetaan…"}
+                                    {page && !books.isPlaceholderData ? <><b>{plural(page.total, "kirja", "kirjaa")}</b>{pickedGenre && <> / {n(s.works)}</>}
+                                        <span> {state.jarjestys === "sarja" ? "lukujärjestyksessä" : state.jarjestys === "suomennos" ? "suomennosjärjestyksessä" : "nimen mukaan"}</span>
+                                        {pickedGenre && <> · <button type="button" className="bsr-fgenre" aria-label="Poista genrerajaus" onClick={() => update({ genre: "" })}>{pickedGenre.name} ×</button></>}</> : "Haetaan…"}
                                 </p>
                                 <span>
                                     <label>Järjestys

@@ -52,6 +52,9 @@ More: [role tabs, Mäkelä](../images/person-identity/roles.png) · [his transla
    printing count. For translations, the row shows the author and the original year instead. A book published under a pen name adds
    ", nimellä Richard Bachman".
 6. **Sidebar without boxes:** genre bars, the most common tags as a comma-separated list with counts, links in two columns, the change history link.
+   With two or more genres each bar filters the book lists (Teokset, Tietokirjat, Muut; stories are not filtered, since the bars count
+   works): one genre at a time, kept across tabs; a click opens a book tab that has works in it; a second click, the chip in the
+   result line or *Tyhjennä* clears it, `genre=SF` in the URL (issue #99, 2026-11-29).
 
 **Sparse people** (Eevien Tan, Safa Huovinen): no portrait column, only the facts that exist, a one-sentence summary instead of the timeline, a heading
 ("Kansikuvat, 1 kirja") instead of tabs, no toolbar; the sidebar has only links. Same rules as the agreed missing data rule.

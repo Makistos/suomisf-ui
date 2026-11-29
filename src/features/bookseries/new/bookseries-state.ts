@@ -9,7 +9,8 @@ export const SERIES_SORTS: { value: SeriesSort; label: string; api: string }[] =
 ];
 /** A series fits on one page almost always; the page still pages beyond this. */
 export const SERIES_ROWS = 200;
-export interface SeriesState { jarjestys: SeriesSort; kannet: boolean; sivu: number }
+/** genre: one genre's abbreviation, picked in Genret (#99); "" for all. */
+export interface SeriesState { jarjestys: SeriesSort; kannet: boolean; sivu: number; genre: string }
 
 const positive = (v: string | null) => (v && /^\d+$/.test(v) && Number(v) > 0 ? Number(v) : null);
 
@@ -19,22 +20,24 @@ export const parseSeriesState = (p: URLSearchParams): SeriesState => {
         jarjestys: SERIES_SORTS.some(s => s.value === sort) ? (sort as SeriesSort) : "sarja",
         kannet: p.get("kannet") === "1",
         sivu: positive(p.get("sivu")) ?? 1,
+        genre: p.get("genre")?.trim() ?? "",
     };
 };
 
 export const withSeriesState = (params: URLSearchParams, changes: Partial<SeriesState>) => {
     const s = { ...parseSeriesState(params), ...changes };
-    if ("jarjestys" in changes && !("sivu" in changes)) s.sivu = 1;
+    if (("jarjestys" in changes || "genre" in changes) && !("sivu" in changes)) s.sivu = 1;
     const p = new URLSearchParams();
     if (s.jarjestys !== "sarja") p.set("jarjestys", s.jarjestys);
     if (s.kannet) p.set("kannet", "1");
     if (s.sivu > 1) p.set("sivu", String(s.sivu));
+    if (s.genre) p.set("genre", s.genre);
     return p;
 };
 
 /** GET /api/bookindex parameters for the series' own works in the chosen order; covers only for Kannet. */
 export const booksQuery = (id: number, s: SeriesState) =>
-    `bookseries=${id}&sort=${SERIES_SORTS.find(x => x.value === s.jarjestys)!.api}&page=${s.sivu}&rows=${SERIES_ROWS}${s.kannet ? "&covers=1" : ""}`;
+    `bookseries=${id}&sort=${SERIES_SORTS.find(x => x.value === s.jarjestys)!.api}&page=${s.sivu}&rows=${SERIES_ROWS}${s.kannet ? "&covers=1" : ""}${s.genre ? `&genre=${encodeURIComponent(s.genre)}` : ""}`;
 
 /**
  * The books that came out in Finnish before a lower-numbered one ("ennen aiempia osia", kept by the owner, 2026-11-22):

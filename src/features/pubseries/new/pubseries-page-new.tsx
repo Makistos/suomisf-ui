@@ -12,7 +12,7 @@ import { Toast } from "primereact/toast";
 import { getApiContent, HttpStatusResponse } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { isAdmin } from "@features/user";
-import { getGenreColors } from "@features/genre/utils/genre-colors";
+import { GenreBars } from "@components/genre-bars";
 import { EditionRows } from "@features/edition/rows/edition-rows";
 import type { EditionRow } from "@features/edition/rows/edition-rows-utils";
 import { deletePubseries } from "@api/pubseries/delete-pubseries";
@@ -54,7 +54,6 @@ export const PubseriesPageNew = () => {
     const navigate = useNavigate();
     const toast = useRef<Toast>(null);
     const [editing, setEditing] = useState(false);
-    const [allGenres, setAllGenres] = useState(false);
     const update = (changes: Partial<SeriesState>) => setParams(withSeriesState(new URLSearchParams(window.location.search), changes));
 
     const summary = useQuery<Summary>({ queryKey: ["pubseries-summary", itemId], queryFn: () => fetchJson(`pubseries/${itemId}/summary`) });
@@ -87,7 +86,7 @@ export const PubseriesPageNew = () => {
         update({ sivu });
         document.getElementById("psr-books")?.scrollIntoView({ block: "start" });
     };
-    const genres = s ? (allGenres ? s.genres : s.genres.slice(0, GENRES_SHOWN)) : [];
+    const pickedGenre = s?.genres.find(g => g.abbr === state.genre);
 
     return (
         <main className="psr" data-pubseries-page="uusi">
@@ -148,20 +147,7 @@ export const PubseriesPageNew = () => {
                                     <div>
                                         <h2>Genret</h2>
                                         <p className="psr-snote">Teoksia; teoksella voi olla useampi genre.</p>
-                                        {genres.map(g => (
-                                            <div className="psr-gbar" key={g.abbr}>
-                                                <span>{g.name}</span>
-                                                <span className="psr-track" aria-hidden="true">
-                                                    <i style={{ width: `${(g.works / s.genres[0].works) * 100}%`, background: getGenreColors([g.abbr])[0] ?? "#6C757D" }} />
-                                                </span>
-                                                <b>{n(g.works)}</b>
-                                            </div>
-                                        ))}
-                                        {s.genres.length > GENRES_SHOWN && (
-                                            <button type="button" className="psr-link" aria-expanded={allGenres} onClick={() => setAllGenres(!allGenres)}>
-                                                {allGenres ? "Näytä vähemmän" : `${s.genres.length} genreä kaikkiaan`}
-                                            </button>
-                                        )}
+                                        <GenreBars genres={s.genres} prefix="psr" picked={state.genre} shown={GENRES_SHOWN} onPick={genre => update({ genre })} />
                                     </div>
                                 )}
                                 {s.authors.length > 0 && (
@@ -181,8 +167,9 @@ export const PubseriesPageNew = () => {
                         <section className="psr-list" aria-labelledby="psr-books" aria-busy={editions.isFetching}>
                             <div className="psr-tools">
                                 <p id="psr-books" role="status">
-                                    {page && !editions.isPlaceholderData ? <><b>{n(page.total)} {page.total === 1 ? "kirja" : "kirjaa"}</b>
-                                        {state.jarjestys === "sarja" && <span> {numbered ? "sarjan numerojärjestyksessä" : "ilmestymisjärjestyksessä"}</span>}</> : "Haetaan…"}
+                                    {page && !editions.isPlaceholderData ? <><b>{n(page.total)} {page.total === 1 ? "kirja" : "kirjaa"}</b>{pickedGenre && <> / {n(s.editions)}</>}
+                                        {state.jarjestys === "sarja" && <span> {numbered ? "sarjan numerojärjestyksessä" : "ilmestymisjärjestyksessä"}</span>}
+                                        {pickedGenre && <> · <button type="button" className="psr-fgenre" aria-label="Poista genrerajaus" onClick={() => update({ genre: "" })}>{pickedGenre.name} ×</button></>}</> : "Haetaan…"}
                                 </p>
                                 <span>
                                     <label>Järjestys

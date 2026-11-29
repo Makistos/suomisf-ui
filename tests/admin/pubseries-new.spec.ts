@@ -156,3 +156,34 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
     await page.goto('/pubseries/99999999');
     await expect(page.getByText('Kustantajan sarjaa ei löytynyt')).toBeVisible({ timeout: 20000 });
 });
+
+// Issue #99: as on the publisher page (#90), a genre in Genret filters the printings; only with two or more genres.
+test('a genre in Genret filters the printings, one at a time; a second click or the chip clears it (#99)', async ({ adminPage: page }) => {
+    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja kirjoittajat' });
+    const fantasy = genres.getByRole('button', { name: /^Fantasia/ });
+    await expect(fantasy).toHaveAttribute('aria-pressed', 'false', { timeout: 20000 });
+    const response = page.waitForResponse(r => r.url().includes(`/api/pubseries/${SCIFI}/editions`) && r.url().includes('genre=F'));
+    await fantasy.click();
+    const data: { total: number } = await (await response).json();
+    await expect(page).toHaveURL(/genre=F(&|$)/);
+    await expect(fantasy).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#psr-books')).toContainText(`${data.total} kirja`);
+    await expect(page.locator('#psr-books')).toContainText('Fantasia');
+    await expect(books(page)).toHaveCount(data.total);
+    for (const g of await page.locator('.er-genres').allInnerTexts()) expect(g).toContain('Fantasia');
+    await genres.getByRole('button', { name: /^Kokoelma/ }).click();
+    await expect(page).toHaveURL(/genre=kok/);
+    await expect(fantasy).toHaveAttribute('aria-pressed', 'false');
+    await genres.getByRole('button', { name: /^Kokoelma/ }).click();
+    await expect(page).not.toHaveURL(/genre=/);
+    // a genre beyond the six shown stays visible while picked; the chip clears it
+    await genres.getByRole('button', { name: /genreä kaikkiaan/ }).click();
+    const last = genres.getByRole('button', { name: /^Vaihtoehtohistoria/ });
+    await last.click();
+    await genres.getByRole('button', { name: 'Näytä vähemmän' }).click();
+    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Poista genrerajaus' }).first().click();
+    await expect(page).not.toHaveURL(/genre=/);
+    await expect(genres.locator('[aria-pressed="true"]')).toHaveCount(0);
+});

@@ -90,6 +90,8 @@ test.describe('on Kirjaehdotukset', () => {
         await expect(cardEl(page).locator('.wc-t')).toBeVisible();
         await expect(cardEl(page).locator('.wc-desc')).toHaveCount(0);
         await expect(cardEl(page)).not.toContainText('Palkittu');
+        // a reply still in the route would otherwise fail after the test ends
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
     });
 
     test('the open card has no accessibility violations, light and dark', async ({ adminPage: page }) => {

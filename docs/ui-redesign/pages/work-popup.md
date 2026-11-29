@@ -2,7 +2,7 @@
 
 **Route:** none: a shared component, first on `/suggestions` (new page) and the front page's *Viimeisimmät lisäykset* (new page)
 **Code:** new `src/components/work-card/` (to be written); uses `GET /api/works/:id` (no backend change)
-**Status:** Agreed (2026-11-29, issue #102) · **Updated:** 2026-11-29
+**Status:** Agreed and built (2026-11-29, issue #102); on the admin-trial pages · **Updated:** 2026-11-29
 **Samples:** Pimeyden vasen käsi (typical), Tuomiopäivän kirja (five awards), Jaro Karkinen's 138-character title (no description),
 Satujen maan taistelu (no cover, no description).
 **Mockup:** [work-popup.html](../mockups/work-popup.html)
@@ -107,6 +107,21 @@ pages become the default.
   latest additions show "Lisätty: …"; signed-in user with an owned printing sees ★ Omistat (user fixture).
 - a11y spec: the open card has no violations, light and dark.
 - Full suites before done.
+
+## Implementation (2026-11-29)
+
+Built from [the implementation plan](../implementation/2026-11-29-work-card.md), UI only:
+
+- `src/components/work-card/work-card-text.ts`: authors, original title, awards, printings, *Lisätty*, the user's mark (Vitest).
+- `work-card.tsx` + `work-card.css`: the card in the identity tokens, light and dark; loading and error states (Vitest).
+- `hover-card.tsx` + `place-card.ts`: 0.3 s open, 0.2 s grace, Esc, one card at a time, keyboard focus on the title, the first touch
+  tap (on the tap's end, cancelling the click: Playwright's Firefox sends no click after a tap), placement and the pointer;
+  a scroll closes it only after the page moved more than 20 px (a tap's scroll into view arrived just after opening);
+  the request retries once instead of the app's three times, so a failure shows within a second or two.
+- Kirjaehdotukset: each card's cover is wrapped in the hover card; the open card's cover is outlined.
+- Front page: each shelf book is now a cover link and a title link (both to the printing); the book lifts while its card is open.
+- `tests/admin/work-card.spec.ts`: hover, staying on the card, leaving, Esc, passing over covers, keyboard, title click, the left
+  flip, a failed request, a sparse reply, accessibility light and dark, a touch tap, *Lisätty* and *Omistat*; Chromium and Firefox.
 
 ## Open questions
 

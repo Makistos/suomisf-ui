@@ -87,7 +87,8 @@ The suggestions are random, so the comparison is of the options for Science Fict
 2026-11-28, project owner:
 - Ten random suggestions show before any choice (as built).
 - *Vain omistamani* and *Piilota jo lukemani* stay under *Muut* for now.
-- No description line on the cards: a popup window with the work's details comes later instead (see the README's later list).
+- No description line on the cards: hovering a cover (or focusing a title, or the first tap on a touch screen) opens the shared work card
+  with the description, awards and printings ([work-popup.md](work-popup.md), built 2026-11-29).
 
 ## Shared principles used or added
 

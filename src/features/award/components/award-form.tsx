@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useForm, FormProvider, RegisterOptions } from 'react-hook-form';
-import { Button } from 'primereact/button';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { Toast } from 'primereact/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -33,11 +34,17 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
     });
 
     const methods = useForm<AwardFormData>({ defaultValues: convToForm(award) });
+    useFormChanges(methods);
     const disabled = isDisabled(user, methods.formState.isSubmitting);
 
     const isNew = award.id === 0;
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+    const dialog = useFormDialog();
+    const fail = (error: unknown) => (dialog ? dialog.fail(saveErrorMessage(error))
+        : toast.current?.show({ severity: 'error', summary: 'Tallennus epäonnistui', detail: saveErrorMessage(error), sticky: true }));
+    const { mutate, isPending } = useMutation({
+        onMutate: () => dialog?.clearError(),
         mutationFn: (data: AwardFormData) => isNew
             ? postApiContent('awards', { data }, user)
             : putApiContent('awards', { data }, user),
@@ -48,12 +55,10 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
                 toast.current?.show({ severity: 'success', summary: 'Tallennettu' });
                 onClose();
             } else {
-                toast.current?.show({ severity: 'error', summary: 'Tallennus epäonnistui', detail: response.response, sticky: true });
+                fail(response);
             }
         },
-        onError: (error: any) => {
-            toast.current?.show({ severity: 'error', summary: 'Tallennus epäonnistui', detail: error.message, sticky: true });
-        }
+        onError: (error: any) => fail(error)
     });
 
     return (
@@ -95,7 +100,7 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
                             <LinksField id="links" disabled={disabled} linkType="award" />
                         </div>
                         <div className="field col-12">
-                            <Button type="submit" label="Tallenna" className="w-full justify-content-center" />
+                            <SaveButton saving={isPending} disabled={disabled} />
                         </div>
                     </div>
                 </form>

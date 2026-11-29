@@ -2,7 +2,7 @@ import "../../user/new/user-new.css";
 
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 
 import { getCurrenUser } from "@services/auth-service";
 import { isAdmin } from "@features/user/utils/is-admin";
@@ -63,11 +63,11 @@ export const AdminPageNew = () => {
                 </section>
             </div>
             {form && (
-                <Dialog maximizable blockScroll className="w-full lg:w-6" header={form === "work" ? "Uusi teos" : "Uusi henkilö"} visible onHide={() => setForm(null)}>
+                <FormDialog maximizable blockScroll className="w-full lg:w-6" header={form === "work" ? "Uusi teos" : "Uusi henkilö"} visible onHide={() => setForm(null)}>
                     <Suspense fallback={<p className="usr-empty">Ladataan…</p>}>
                         {form === "work" ? <WorkForm workId={null} onSubmitCallback={() => setForm(null)} /> : <PersonForm data={null} onSubmitCallback={() => setForm(null)} />}
                     </Suspense>
-                </Dialog>
+                </FormDialog>
             )}
         </main>
     );

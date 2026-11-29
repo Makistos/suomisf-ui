@@ -10,7 +10,8 @@ import { FormInputText } from "../../../components/forms/field/form-input-text";
 import { FormEditor } from "../../../components/forms/field/form-editor";
 import { PublisherSelector } from "../../publisher/components/publisher-selector";
 import { LinksField } from "../../../components/forms/links-field";
-import { Button } from "primereact/button";
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
 interface FormProps<T> {
     pubseries: T | null,
@@ -19,6 +20,7 @@ interface FormProps<T> {
 
 type FormObjectProps = {
     onSubmit: any,
+    saving: boolean,
     methods: any
 }
 
@@ -59,7 +61,13 @@ export const PubseriesForm = (props: FormProps<Pubseries>) => {
         }
     }
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+    const dialog = useFormDialog();
+
+    const { mutate, isPending } = useMutation({
+
+        onMutate: () => dialog?.clearError(),
         mutationFn: (data: PubseriesFormData) => updatePubseries(data),
         onSuccess: (data: HttpStatusResponse, variables) => {
             props.onSubmitCallback(true, "");
@@ -75,15 +83,23 @@ export const PubseriesForm = (props: FormProps<Pubseries>) => {
                     console.log("Failed to save pubseries data")
                 }
             }
+        },
+        // before forms.md step 1 a failed save went unnoticed
+        onError: (error: any) => {
+            if (dialog) dialog.fail(saveErrorMessage(error));
+            else props.onSubmitCallback(false, saveErrorMessage(error));
         }
     })
 
     const methods = useForm<PubseriesFormData>({ defaultValues: formData });
 
+    useFormChanges(methods);
+
     return <>
         {formData ? (
             <FormObject
                 onSubmit={mutate}
+                saving={isPending}
                 methods={methods}
             />
         ) :
@@ -91,7 +107,7 @@ export const PubseriesForm = (props: FormProps<Pubseries>) => {
     </>
 }
 
-const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
     
 
     const required_rule: RegisterOptions = { required: "Pakollinen kenttä" };
@@ -135,7 +151,7 @@ const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
                                 disabled={false}
                             />
                         </div>
-                        <Button type="submit" className="w-full justify-content-center">Tallenna</Button>
+                        <SaveButton saving={saving} />
 
                     </div>
                 </form>

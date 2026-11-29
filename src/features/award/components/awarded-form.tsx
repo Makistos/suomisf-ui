@@ -12,6 +12,8 @@ import { AutoComplete } from 'primereact/autocomplete';
 import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
+import { useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
 interface AwardFormProps {
     workId?: string,
@@ -110,6 +112,7 @@ const AwardedFormContent = ({ workId, personId, onClose, thisId, user }: AwardFo
 
     
 
+    const dialog = useFormDialog();
     const form = useForm({
         defaultValues: {
             id: data ? thisId : 0,
@@ -136,20 +139,31 @@ const AwardedFormContent = ({ workId, personId, onClose, thisId, user }: AwardFo
                 }] as AwardedRowData[],
         },
         onSubmit: async ({ value }) => {
-            const response = await postApiContent('awarded', value, user);
-            if (response.status === 200) {
+            dialog?.clearError();
+            // the API helper rejects a failed request; before forms.md step 1 that went unhandled
+            const response = await postApiContent('awarded', value, user).catch(error => error);
+            if (response?.status === 200) {
                 queryClient.invalidateQueries({ queryKey: ['awarded', thisId] });
                 onClose();
+            } else if (dialog) {
+                dialog.fail(saveErrorMessage(response));
             } else {
                 toastRef.current?.show({
                     severity: 'error',
                     summary: 'Tallentaminen epäonnistui',
-                    detail: response.response,
+                    detail: saveErrorMessage(response),
                     life: 6000,
                 });
             }
         }
     })
+
+    // unsaved changes told to the FormDialog when it closes, which then asks first (forms.md step 1)
+    useEffect(() => {
+        if (!dialog) return;
+        dialog.clearError();
+        return dialog.register(() => (form.store.state.isDirty ? ['awards'] : []));
+    }, [dialog, form]);
 
     const filterAwards = async (event: any) => {
         const url = "awards/filter/" + event.query;
@@ -301,9 +315,10 @@ const AwardedFormContent = ({ workId, personId, onClose, thisId, user }: AwardFo
                     selector={(state) => [state.canSubmit, state.isSubmitting]}
                     children={([canSubmit, isSubmitting]) => (
                         <Button type="submit"
-                            disabled={!canSubmit}
+                            disabled={!canSubmit || !!isSubmitting}
+                            aria-busy={!!isSubmitting}
                             className='w-full justify-content-center'>
-                            {isSubmitting ? '...' : 'Tallenna'}
+                            {isSubmitting ? 'Tallennetaan…' : 'Tallenna'}
                         </Button>
                     )}
                 />

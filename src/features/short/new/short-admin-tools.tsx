@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
@@ -60,17 +60,16 @@ export const ShortAdminTools = ({ short, shortId, onFormOpen }: {
             <ConfirmDialog />
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times" buttonClassName="p-button-primary" />
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa" visible={open === "edit"} onHide={close}>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa" visible={open === "edit"} onHide={close}>
                 {open === "edit" && (
                     <ShortsForm short={short}
                         onSubmitCallback={() => { toastRef.current?.show({ severity: "success", summary: "Tallentaminen onnistui" }); close(); }}
-                        onClose={close}
-                        onDelete={() => { queryClient.invalidateQueries({ queryKey: ["short", shortId] }); navigate(-1); }} />
+                        onClose={close} />
                 )}
-            </Dialog>
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close} closeOnEscape>
+            </FormDialog>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close} closeOnEscape>
                 {open === "awards" && <AwardedForm shortId={String(short.id)} onClose={close} />}
-            </Dialog>
+            </FormDialog>
         </>
     );
 };

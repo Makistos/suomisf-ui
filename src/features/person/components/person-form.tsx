@@ -5,7 +5,8 @@ import {
     RegisterOptions
 } from 'react-hook-form';
 
-import { Button } from 'primereact/button';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { useMutation } from '@tanstack/react-query';
 import { ProgressBar } from 'primereact/progressbar';
 
@@ -22,6 +23,7 @@ import { FormEditor } from '../../../components/forms/field/form-editor';
 
 type FormObjectProps = {
     onSubmit: any,
+    saving: boolean,
     methods: any,
 }
 
@@ -75,6 +77,7 @@ export const PersonForm = (props: PersonFormProps) => {
 
     const formData = props.data ? convToForm(props.data) : defaultValues;
     const methods = useForm<PersonFormData>({ defaultValues: formData });
+    useFormChanges(methods);
     const { reset } = methods;
 
     useEffect(() => {
@@ -91,7 +94,13 @@ export const PersonForm = (props: PersonFormProps) => {
         }
     }
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+    const dialog = useFormDialog();
+
+    const { mutate, isPending } = useMutation({
+
+        onMutate: () => dialog?.clearError(),
         mutationFn: (values: PersonFormData) => updatePerson(values),
         onSuccess: (data: HttpStatusResponse, variables) => {
             props.onSubmitCallback(variables.id === null ? String(data.response) : undefined);
@@ -113,7 +122,8 @@ export const PersonForm = (props: PersonFormProps) => {
             }
         },
         onError: (error: any) => {
-            console.log(error.message);
+            // before forms.md step 1 a failed save was only logged
+            dialog?.fail(saveErrorMessage(error));
         }
     })
 
@@ -123,6 +133,7 @@ export const PersonForm = (props: PersonFormProps) => {
         {formData ? (
             <FormObject
                 onSubmit={mutate}
+                saving={isPending}
                 methods={methods}
             />
         ) :
@@ -131,7 +142,7 @@ export const PersonForm = (props: PersonFormProps) => {
     </>
 }
 
-const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
     const user = useMemo(() => { return getCurrenUser() }, []);
     const [loading] = useState(false);
     const disabled = isDisabled(user, loading);
@@ -255,7 +266,7 @@ const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
                                 disabled={disabled}
                             />
                         </div>
-                        <Button type="submit" className="w-full justify-content-center">Tallenna</Button>
+                        <SaveButton saving={saving} disabled={disabled} />
                     </div>
                 </form>
             </FormProvider>

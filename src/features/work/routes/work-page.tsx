@@ -10,6 +10,7 @@ import { LoadError } from "@components/load-error";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import { FileUpload, FileUploadHandlerEvent } from "primereact/fileupload";
 import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SelectButton } from 'primereact/selectbutton';
@@ -688,22 +689,22 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         </div>
 
                         {/* Dialogs */}
-                        <Dialog maximizable blockScroll
+                        <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
                             header={!formData || !editWork ? "Uusi teos" : "Teoksen muokkaus"} visible={isEditVisible}
                             onShow={() => onDialogShow()}
                             onHide={() => onDialogHide()}
                         >
                             <WorkForm workId={!formData || !editWork ? null : (workId ?? null)} onSubmitCallback={workFormCallback} />
-                        </Dialog>
-                        <Dialog maximizable blockScroll
+                        </FormDialog>
+                        <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
                             header="Uusi painos" visible={isEditionFormVisible}
                             onShow={() => onEditionDialogShow()}
                             onHide={() => onEditionDialogHide()}
                         >
                             <EditionForm editionid={null} work={workData} onSubmitCallback={editionFormCallback} />
-                        </Dialog>
+                        </FormDialog>
                         <Dialog maximizable blockScroll
                             className="w-full xl:x-6"
                             header="Novellit" visible={isShortsFormVisible}
@@ -722,7 +723,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         >
                             <WorkOmnibusPicker id={workId ?? ""} onClose={() => onOmnibusFormHide()} />
                         </Dialog>
-                        <Dialog maximizable blockScroll
+                        <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
                             header="Palkinnot" visible={isAwardsFormVisible}
                             onShow={() => onAwardsFormShow()}
@@ -733,7 +734,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                                 workId={workData.id.toString()}
                                 onClose={() => onAwardsFormHide()}
                             />
-                        </Dialog>
+                        </FormDialog>
                         <Dialog blockScroll
                             className="w-full xl:w-5"
                             header={`${priceSource}-hinnat`}

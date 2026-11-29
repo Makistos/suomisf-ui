@@ -2,7 +2,6 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useForm, FormProvider, RegisterOptions } from 'react-hook-form';
-import { Button } from 'primereact/button';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ProgressBar } from 'primereact/progressbar';
 
@@ -21,6 +20,8 @@ import { FormAutoComplete } from '../../../components/forms/field/form-auto-comp
 import { FormEditor } from '../../../components/forms/field/form-editor';
 import { getWorkFormData } from '@api/work/get-workform-data';
 import { FormTagAutoComplete } from '@components/forms/field/form-tag-auto-complete';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
 interface FormProps {
   workId: string | null,
@@ -35,6 +36,7 @@ type FormObjectProps = {
   onSubmit: any;
   data: WorkFormData;
   types: WorkType[];
+  saving: boolean;
 }
 
 
@@ -81,8 +83,11 @@ export const WorkForm = (props: FormProps) => {
     return retval;
   }
 
-  const { mutate } = useMutation({
+  // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+  const dialog = useFormDialog();
+  const { mutate, isPending } = useMutation({
     mutationFn: (values: WorkFormData) => updateWork(values),
+    onMutate: () => dialog?.clearError(),
     onSuccess: (data: HttpStatusResponse, variables) => {
       queryClient.invalidateQueries({ queryKey: ['work', props.workId] });
       props.onSubmitCallback(true, variables.id === null ? String(data.response) : "");
@@ -102,7 +107,8 @@ export const WorkForm = (props: FormProps) => {
       }
     },
     onError: (error: any) => {
-      props.onSubmitCallback(false, error.message);
+      if (dialog) dialog.fail(saveErrorMessage(error));
+      else props.onSubmitCallback(false, saveErrorMessage(error));
     }
   })
 
@@ -117,6 +123,7 @@ export const WorkForm = (props: FormProps) => {
           onSubmit={mutate}
           data={data}
           types={types}
+          saving={isPending}
         />
       )
         :
@@ -126,7 +133,7 @@ export const WorkForm = (props: FormProps) => {
   )
 }
 
-const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
+const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
   const user = useMemo(() => { return getCurrenUser() }, []);
   const [genres, setGenres] = useState([]);
   const [filteredLanguages, setFilteredLanguages] = useState([]);
@@ -136,6 +143,7 @@ const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
 
   const methods = useForm<WorkFormData>({ defaultValues: data });
   const { reset } = methods;
+  useFormChanges(methods);
 
   useEffect(() => {
     reset(data);
@@ -335,7 +343,7 @@ const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
                 disabled={disabled}
               />
             </div>
-            <Button type="submit" disabled={disabled} className="w-full justify-content-center">Tallenna</Button>
+            <SaveButton saving={saving} disabled={disabled} />
           </div>
         </form>
         {/* <DevTool control={methods.control} /> */}

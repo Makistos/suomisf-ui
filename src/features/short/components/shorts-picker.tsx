@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AutoComplete } from "primereact/autocomplete";
 import { OrderList } from "primereact/orderlist"
 import { Dropdown } from "primereact/dropdown";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { Button } from "primereact/button";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -331,7 +331,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
 
   return (
     <div className="card mt-3">
-      <Dialog maximizable blockScroll
+      <FormDialog maximizable blockScroll
         onShow={() => onShortDialogShow()}
         onHide={() => onShortDialogHide()}
         visible={isShortFormVisible}
@@ -339,9 +339,8 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
         <ShortsForm short={null}
           onSubmitCallback={onNewShort}
           onClose={() => setIsShortFormVisible(false)}
-          onDelete={() => setIsShortFormVisible(false)}
         />
-      </Dialog>
+      </FormDialog>
       <div className="grid">
         <div className="flex flex-stretch field col-12 align-items-center justify-content-center">
           <div className="grid col-10 align-items-center justify-content-center">

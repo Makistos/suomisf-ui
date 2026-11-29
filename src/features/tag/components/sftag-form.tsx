@@ -1,4 +1,5 @@
-import { Button } from 'primereact/button';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { FormProvider, useForm } from "react-hook-form";
 import { TagFormData, TagType } from '../types';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,7 +12,6 @@ import { getTagFormData } from '@api/tag/get-tag-form-data';
 import { updateTag } from '@api/tag/update-tag';
 import { FormInputText } from '@components/forms/field/form-input-text';
 import { FormDropdown } from '@components/forms/field/form-dropdown';
-import { replyMessage } from '@components/forms/reply-message';
 import { FormEditor } from '@components/forms/field/form-editor';
 
 interface FormProps {
@@ -21,6 +21,7 @@ interface FormProps {
 
 interface FormObjectProps {
     onSubmit: any
+    saving: boolean,
     data: TagFormData,
     types: TagType[]
 }
@@ -43,15 +44,18 @@ export const SfTagForm = (props: FormProps) => {
     })
 
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+    const dialog = useFormDialog();
+    const { mutate, isPending } = useMutation({
+        onMutate: () => dialog?.clearError(),
         mutationKey: ['tag', props.tagId],
         mutationFn: (data: any) => updateTag(data, user),
         onSuccess: () => {
             props.onSubmitCallback(true, "");
         },
         onError: (error: any) => {
-            const errMsg = replyMessage(error);
-            props.onSubmitCallback(false, errMsg);
+            if (dialog) dialog.fail(saveErrorMessage(error));
+            else props.onSubmitCallback(false, saveErrorMessage(error));
         }
     })
 
@@ -66,6 +70,7 @@ export const SfTagForm = (props: FormProps) => {
             {data ? (
                 <FormObject
                     onSubmit={mutate}
+                    saving={isPending}
                     data={data}
                     types={types}
                 />
@@ -77,11 +82,12 @@ export const SfTagForm = (props: FormProps) => {
     )
 }
 
-const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
 
     const editor_style: React.CSSProperties = { height: '320px' };
 
     const methods = useForm<TagFormData>({ defaultValues: data });
+    useFormChanges(methods);
     return (
         <div className="card mt-3">
             <FormProvider {...methods}>
@@ -114,9 +120,7 @@ const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
                         />
                     </div>
                     <div className="grid col">
-                        <Button type="submit" className="w-full justify-content-center">
-                            Vaihda
-                        </Button>
+                        <SaveButton saving={saving} label="Vaihda" />
                     </div>
 
                 </form>

@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import { useForm, RegisterOptions, FormProvider } from 'react-hook-form';
 
 import { useMutation } from '@tanstack/react-query';
-import { Button } from 'primereact/button';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
 import { HttpStatusResponse, postApiContent, putApiContent } from '../../../services/user-service';
 import { isDisabled } from '../../../components/forms/forms';
@@ -22,6 +23,7 @@ interface FormProps<T> {
 
 type FormObjectProps = {
   onSubmit: any,
+  saving: boolean,
   methods: any
 }
 
@@ -57,7 +59,13 @@ export const PublisherForm = (props: FormProps<Publisher>) => {
     }
   }
 
-  const { mutate } = useMutation({
+  // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+  const dialog = useFormDialog();
+
+  const { mutate, isPending } = useMutation({
+
+      onMutate: () => dialog?.clearError(),
     mutationFn: (values: PublisherFormData) => updatePublisher(values),
     onSuccess: (data: HttpStatusResponse, variables) => {
       props.onSubmitCallback(true, "");
@@ -76,12 +84,14 @@ export const PublisherForm = (props: FormProps<Publisher>) => {
       }
     },
     onError: (error: any) => {
-      console.log(error.message);
-      props.onSubmitCallback(false, error.message)
+      if (dialog) dialog.fail(saveErrorMessage(error));
+      else props.onSubmitCallback(false, saveErrorMessage(error));
     }
   })
 
   const methods = useForm<PublisherFormData>({ defaultValues: formData });
+
+  useFormChanges(methods);
 
   // const queryClient = useQueryClient()
   // const { register, control, handleSubmit, formState: { isDirty, dirtyFields } } = useForm<PublisherFormData>({ defaultValues: formData });
@@ -103,6 +113,7 @@ export const PublisherForm = (props: FormProps<Publisher>) => {
     {formData ? (
       <FormObject
         onSubmit={mutate}
+        saving={isPending}
         methods={methods}
       />
     ) :
@@ -111,7 +122,7 @@ export const PublisherForm = (props: FormProps<Publisher>) => {
   </>
 }
 
-const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
   const user = useMemo(() => { return getCurrenUser() }, []);
   const [loading] = useState(false);
   const disabled = isDisabled(user, loading);
@@ -162,7 +173,7 @@ const FormObject = ({ onSubmit, methods }: FormObjectProps) => {
               />
             </div>
           </div>
-          <Button type="submit" className="w-full justify-content-center">Tallenna</Button>
+          <SaveButton saving={saving} disabled={disabled} />
         </form>
       </FormProvider>
     </div>

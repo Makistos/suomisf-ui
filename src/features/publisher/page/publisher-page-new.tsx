@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -158,14 +158,14 @@ export const PublisherPageNew = () => {
                     <ConfirmDialog />
                     <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
                     <SpeedDial model={dial} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times" buttonClassName="p-button-primary" />
-                    <Dialog visible={editing} onHide={() => setEditing(false)} header="Kustantajan muokkaus" maximizable blockScroll className="w-full xl:w-6">
+                    <FormDialog visible={editing} onHide={() => setEditing(false)} header="Kustantajan muokkaus" maximizable blockScroll className="w-full xl:w-6">
                         {editing && s && (
                             <PublisherForm publisher={s as unknown as Publisher} onSubmitCallback={() => {
                                 setEditing(false);
                                 queryClient.invalidateQueries({ queryKey: ["publisher-summary", id] });
                             }} />
                         )}
-                    </Dialog>
+                    </FormDialog>
                 </>
             )}
 

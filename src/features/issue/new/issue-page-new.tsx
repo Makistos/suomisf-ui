@@ -7,6 +7,7 @@ import axios from "axios";
 
 import { SpeedDial } from "primereact/speeddial";
 import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { FileUpload, FileUploadHandlerEvent } from "primereact/fileupload";
@@ -133,10 +134,10 @@ export const IssuePageNew = () => {
                             { label: "Artikkelit ja novellit", icon: "pi pi-list", command: () => setForm("contents") },
                             { label: "Poista numero", icon: "pi pi-trash", command: removeIssue },
                         ]} />
-                    <Dialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa numeroa" visible={form === "issue"}
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Muokkaa numeroa" visible={form === "issue"}
                         onHide={() => { setForm(null); reload(); }}>
                         <IssueForm issueid={issueId} magazineid={data.magazine.id} onSubmitCallback={() => { setForm(null); reload(); }} />
-                    </Dialog>
+                    </FormDialog>
                     <Dialog maximizable blockScroll className="w-full xl:w-9" header="Novellien muokkaus" visible={form === "contents"}
                         onHide={() => { setForm(null); reload(); }}>
                         <IssueShortsPicker id={String(data.id)} onClose={() => { setForm(null); reload(); }} />

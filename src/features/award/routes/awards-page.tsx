@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Button } from 'primereact/button';
-import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 
 import { getApiContent } from '../../../services/user-service';
 import { getCurrenUser } from '../../../services/auth-service';
@@ -93,7 +93,7 @@ export const Awards = () => {
                     </>
                 }
             </div>
-            <Dialog
+            <FormDialog
                 maximizable
                 blockScroll
                 className="w-full xl:w-6"
@@ -102,7 +102,7 @@ export const Awards = () => {
                 header="Lisää palkinto"
             >
                 <AwardForm award={emptyAward} onClose={onFormClose} />
-            </Dialog>
+            </FormDialog>
         </main >
     )
 }

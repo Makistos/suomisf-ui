@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 import { confirmPopup, ConfirmPopup } from 'primereact/confirmpopup';
 import { Toast } from 'primereact/toast';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -282,14 +283,14 @@ export const EditionDetails = ({ edition, work, card, onSubmitCallback, editionP
 
     return (
         <div>
-            <Dialog maximizable blockScroll className="w-full xl:w-6"
+            <FormDialog maximizable blockScroll className="w-full xl:w-6"
                 header="Painoksen muokkaus"
                 visible={editVisible}
                 onShow={() => onDialogShow()}
                 onHide={() => onDialogHide()}
             >
                 {work && <EditionForm editionid={edition.id} work={work} onSubmitCallback={onFormSubmit} />}
-            </Dialog>
+            </FormDialog>
             <Dialog maximizable blockScroll className='w-full xl:w-9'
                 header="Novellien muokkaus"
                 visible={shortsFormVisible}

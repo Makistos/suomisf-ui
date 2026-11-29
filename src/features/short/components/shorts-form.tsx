@@ -1,9 +1,8 @@
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 import { useForm, RegisterOptions, FormProvider } from 'react-hook-form';
-import { Button } from 'primereact/button';
-import { confirmPopup, ConfirmPopup } from 'primereact/confirmpopup';
-import { Toast } from 'primereact/toast';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { ProgressBar } from 'primereact/progressbar';
 import { useMutation } from '@tanstack/react-query';
 
@@ -20,7 +19,6 @@ import { FormDropdown } from '../../../components/forms/field/form-dropdown';
 import { FormAutoComplete } from '../../../components/forms/field/form-auto-complete';
 import { FormMultiSelect } from '../../../components/forms/field/form-multi-select';
 import { ContributorField } from '../../../components/forms/contributor-field';
-import { deleteApiContent } from '../../../services/user-service';
 import { Contribution } from '../../../types/contribution';
 import { emptyContributor } from '../../../components/forms/contributor-field';
 import { removeDuplicateContributions } from '../../../utils';
@@ -33,13 +31,12 @@ interface ShortFormProps {
     short: Short | null,
     onSubmitCallback: ((id: string, state: boolean) => void),
     onClose: () => void,
-    onDelete: () => void
 }
 
 type FormObjectProps = {
     onSubmit: any;
     onClose: any;
-    onDelete: any;
+    saving: boolean;
     methods: any;
     id: number | null | undefined;
 }
@@ -82,6 +79,7 @@ export const ShortsForm = (props: ShortFormProps) => {
     const formData = props.short ? convToForm(props.short) : defaultValues;
 
     const methods = useForm<ShortForm>({ defaultValues: formData });
+    useFormChanges(methods);
 
     const updateShort = (data: ShortForm) => {
         const saveData = { data: data };
@@ -92,7 +90,10 @@ export const ShortsForm = (props: ShortFormProps) => {
         }
     }
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+    const dialog = useFormDialog();
+    const { mutate, isPending } = useMutation({
+        onMutate: () => dialog?.clearError(),
         mutationFn: (values: ShortForm) => updateShort(values),
         onSuccess: (data: HttpStatusResponse) => {
             const id = data.response;
@@ -100,7 +101,8 @@ export const ShortsForm = (props: ShortFormProps) => {
 
         },
         onError: (error: any) => {
-            console.log(error.message);
+            // before forms.md step 1 a failed save was only logged
+            dialog?.fail(saveErrorMessage(error));
         }
     })
 
@@ -110,7 +112,7 @@ export const ShortsForm = (props: ShortFormProps) => {
                 <FormObject
                     onSubmit={mutate}
                     onClose={props.onClose}
-                    onDelete={props.onDelete}
+                    saving={isPending}
                     methods={methods}
                     id={props.short?.id}
                 />
@@ -120,16 +122,14 @@ export const ShortsForm = (props: ShortFormProps) => {
     )
 }
 
-const FormObject = ({ onSubmit, onDelete, methods, id }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
     const user = useMemo(() => { return getCurrenUser() }, []);
     const [typeList, setTypeList] = useState([]);
     const [genres, setGenres] = useState([]);
     const [filteredLanguages, setFilteredLanguages] = useState([]);
     const [filteredTags, setFilteredTags] = useState([]);
-    const [loading, setLoading] = useState(false);
     const required_rule: RegisterOptions = { required: "Pakollinen kenttä" };
-    const toast = useRef<Toast>(null);
-    const disabled = isDisabled(user, loading);
+    const disabled = isDisabled(user, false);
 
     useEffect(() => {
         async function getTypes() {
@@ -160,61 +160,11 @@ const FormObject = ({ onSubmit, onDelete, methods, id }: FormObjectProps) => {
         setFilteredTags(response.data);
     }
 
-    const deleteShort = async (id: number) => {
-        setLoading(true);
-        if (id !== null) {
-            await deleteApiContent("shorts/" + id).then(
-                response => {
-                    if (response.status === 200) {
-                        toast.current?.show(
-                            {
-                                severity: 'success',
-                                summary: 'Novelli poistettu'
-                            });
-                    } else {
-                        toast.current?.show(
-                            {
-                                severity: 'error',
-                                summary: 'Novellia ei poistettu',
-                                detail: response.response,
-                                sticky: true
-                            });
-                    }
-                });
-        }
-    }
-
-    const confirmShortDelete = (event: any) => {
-        confirmPopup({
-            target: event.currentTarget,
-            message: "Haluatko varmasti poistaa novellin?",
-            icon: "pi pi-exclamation-triangle",
-            acceptClassName: "p-button-danger",
-            accept: () => {
-                if (id) {
-                    deleteShort(id);
-                    setLoading(false);
-                    onDelete();
-                }
-            },
-            reject: () => {
-                toast.current?.show({
-                    severity: 'info',
-                    summary: 'Novellia ei poistettu'
-                });
-            }
-        })
-    }
-
     return (
         <div className="card mt-3">
-            {loading ?
-                <ProgressBar />
-                :
+            {
                 <FormProvider {...methods}>
                     <form onSubmit={methods.handleSubmit(onSubmit)}>
-                        <Toast ref={toast} />
-                        <ConfirmPopup />
                         <div className="formgrid grid">
                             <div className="field col-12">
                                 <FormInputText
@@ -304,19 +254,9 @@ const FormObject = ({ onSubmit, onDelete, methods, id }: FormObjectProps) => {
                                     contributionTarget="short"
                                 />
                             </div>
-                            <div className="field col-10">
-                                <Button type="submit" className="w-full justify-content-center">Tallenna</Button>
-                            </div>
-                            <div className="field col-2">
-                                <Button
-                                    type="button"
-                                    label="Poista"
-                                    icon="pi pi-trash"
-                                    severity="danger"
-                                    className="w-full justify-content-center"
-                                    onClick={confirmShortDelete}
-                                    disabled={disabled || !id}
-                                />
+                            {/* Poista is in the story page's admin menu, behind a confirmation (forms.md step 1) */}
+                            <div className="field col-12">
+                                <SaveButton saving={saving} disabled={disabled} />
                             </div>
                         </div>
                     </form>

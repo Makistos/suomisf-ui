@@ -6,7 +6,7 @@ import { Tooltip } from "primereact/tooltip";
 import { SpeedDial } from "primereact/speeddial";
 import { Toast } from "primereact/toast";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getCurrenUser } from "../../../services/auth-service";
@@ -277,7 +277,7 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                         </div>
 
                         {/* Dialogs */}
-                        <Dialog
+                        <FormDialog
                             visible={isFormVisible}
                             onHide={onDialogHide}
                             header={formHeader}
@@ -286,7 +286,7 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                             className="w-full xl:w-6"
                         >
                             <BookseriesForm data={formData} onSubmitCallback={onDialogHide} />
-                        </Dialog>
+                        </FormDialog>
                     </div>
                 )
             )}

@@ -70,17 +70,20 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
         = useState<ContributorFieldPair[]>([]);
     const [realNameOptions, setRealNameOptions] = useState<PersonBrief[]>([]);
 
-    const { control, setValue, getValues } = useFormContext();
+    const { control, setValue, getValues, resetField } = useFormContext();
 
     async function fetchRealNames(personId: number, overwrite: boolean = false) {
         const response = await getApiContent(`people/${personId}/real-names`, user);
         const names: PersonBrief[] = response.data;
         setRealNameOptions(names);
         if (overwrite) {
+            // Only the row's first load overwrites: the filled-in real name becomes the field's starting value, so it doesn't
+            // count as an unsaved change (forms.md step 1: closing asks only about the admin's own edits).
+            const path = `${id}.${index}.real_person`;
             if (names.length === 1) {
-                setValue(`${id}.${index}.real_person`, names[0]);
+                resetField(path, { defaultValue: names[0] });
             } else if (names.length === 0) {
-                setValue(`${id}.${index}.real_person`, { name: '', id: 0, alt_name: '', fullname: '' });
+                resetField(path, { defaultValue: { name: '', id: 0, alt_name: '', fullname: '' } });
             }
         }
     }

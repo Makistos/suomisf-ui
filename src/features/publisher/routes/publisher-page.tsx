@@ -5,7 +5,7 @@ import { TabPanel, TabView } from "primereact/tabview";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 import { useGlobalToast } from "@components/global-toast";
@@ -255,7 +255,7 @@ export const PublisherPage = ({ id }: PublisherPageProps) => {
                         </div>
 
                         {/* Dialogs */}
-                        <Dialog
+                        <FormDialog
                             visible={isEditVisible}
                             onHide={onDialogHide}
                             header="Kustantajan muokkaus"
@@ -264,7 +264,7 @@ export const PublisherPage = ({ id }: PublisherPageProps) => {
                             className="w-full xl:w-6"
                         >
                             <PublisherForm publisher={data} onSubmitCallback={onDialogHide} />
-                        </Dialog>
+                        </FormDialog>
                     </div>
                 )
             )}

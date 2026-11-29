@@ -5,7 +5,7 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { ProgressSpinner } from "primereact/progressspinner";
 import { Tooltip } from "primereact/tooltip";
 import { SpeedDial } from "primereact/speeddial";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import _ from "lodash";
 
@@ -476,21 +476,21 @@ export const PersonPage = ({ id }: PersonPageProps) => {
                             </>
                         )}
 
-                        <Dialog maximizable blockScroll
+                        <FormDialog maximizable blockScroll
                             className="w-full lg:w-6"
                             header="Henkilön tietojen muokkaus" visible={isEditVisible}
                             onShow={() => onDialogShow()}
                             onHide={() => onDialogHide()}
                         >
                             <PersonForm data={!formData || !editPerson ? null : formData} onSubmitCallback={onDialogHide} />
-                        </Dialog>
+                        </FormDialog>
                         <PersonImagePickerDialog
                             person={data}
                             visible={isImagePickerVisible}
                             onHide={() => setImagePickerVisible(false)}
                             onSave={() => queryClient.invalidateQueries({ queryKey: ["person", thisId] })}
                         />
-                        <Dialog maximizable blockScroll
+                        <FormDialog maximizable blockScroll
                             className="w-full lg:w-6"
                             header="Palkintojen muokkaus" visible={isAwardsVisible}
                             onShow={() => onAwardsShow()}
@@ -501,7 +501,7 @@ export const PersonPage = ({ id }: PersonPageProps) => {
                                 personId={data.id.toString()}
                                 onClose={() => onAwardsHide()}
                             />
-                        </Dialog>
+                        </FormDialog>
                     </div>
                 )
             )}

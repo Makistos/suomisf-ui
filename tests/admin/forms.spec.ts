@@ -1,0 +1,150 @@
+import { test, expect } from '../fixtures/auth';
+import { Page } from '@playwright/test';
+
+// The admin edit dialogs, step 1 of docs/ui-redesign/pages/forms.md: nothing unsaved is lost without asking, a failed save keeps the
+// dialog and what was typed, one click is one save, and the story form has no Poista (the story page's menu has it).
+
+async function trial(page: Page, key: string) {
+    await page.goto('/faq');
+    await page.evaluate(k => localStorage.setItem(k, 'uusi'), key);
+}
+async function dial(page: Page, label: string) {
+    await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
+    await page.locator(`a.p-speeddial-action[aria-label="${label}"]`).click();
+}
+const formDialog = (page: Page, header: string | RegExp) =>
+    page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: header }) });
+const confirm = (page: Page) => page.locator('.form-dialog-confirm');
+
+async function ready(page: Page, header: string | RegExp, save: RegExp = /^(Tallenna|Vaihda)$/) {
+    const d = formDialog(page, header);
+    await expect(d.getByRole('button', { name: save })).toBeVisible({ timeout: 20000 });
+    await page.waitForLoadState('networkidle');
+    // let the description editor and the contributor rows settle: they must not count as changes
+    await page.waitForTimeout(700);
+    return d;
+}
+
+const openers: [string, string | RegExp, (page: Page) => Promise<void>][] = [
+    ['work, new page', 'Teoksen muokkaus', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
+    ['work, current page', 'Teoksen muokkaus', async page => { await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
+    ['new work from the main menu', 'Uusi teos', async page => {
+        await page.goto('/faq');
+        await page.getByRole('menuitem', { name: 'Ylläpito' }).click();
+        await page.getByRole('menuitem', { name: 'Uusi teos' }).click();
+    }],
+    ['printing', 'Painoksen muokkaus', async page => {
+        await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/10');
+        await page.locator('.wn-kebab').first().click({ timeout: 20000 });
+        await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
+    }],
+    ['person', /muokkaus/, async page => { await trial(page, 'suomisf.personPageVersion'); await page.goto('/people/368'); await dial(page, 'Muokkaa'); }],
+    ['short story', /Muokkaa|muokkaus/, async page => {
+        const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(d => d.shorts[0].id);
+        await trial(page, 'suomisf.shortPageVersion'); await page.goto(`/shorts/${id}`); await dial(page, 'Muokkaa');
+    }],
+    ['awards of a work', 'Palkinnot', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/10'); await dial(page, 'Palkinnot'); }],
+    ['tag', 'Muokkaa', async page => { await trial(page, 'suomisf.tagPageVersion'); await page.goto('/tags/303'); await dial(page, 'Muokkaa'); }],
+];
+
+for (const [name, header, open] of openers) {
+    test(`${name}: closing without changes asks nothing`, async ({ adminPage: page }) => {
+        await open(page);
+        const d = await ready(page, header);
+        await page.keyboard.press('Escape');
+        await expect(d).toHaveCount(0);
+        await expect(confirm(page)).toBeHidden();
+    });
+}
+
+async function openWork(page: Page) {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/10');
+    await dial(page, 'Muokkaa');
+    return ready(page, 'Teoksen muokkaus');
+}
+
+test('with a change, Esc and × ask first and name the field; Jatka muokkausta keeps it, Hylkää muutokset closes', async ({ adminPage: page }) => {
+    const d = await openWork(page);
+    await d.locator('#misc').fill('muutos jota ei tallenneta');
+    await page.keyboard.press('Escape');
+    await expect(confirm(page)).toBeVisible();
+    await expect(confirm(page)).toContainText('Hylätäänkö muutokset?');
+    await expect(confirm(page)).toContainText('Muutit kenttää Muuta.');
+    await confirm(page).getByRole('button', { name: 'Jatka muokkausta' }).click();
+    await expect(confirm(page)).toBeHidden();
+    await expect(d.locator('#misc')).toHaveValue('muutos jota ei tallenneta');
+    await d.locator('#subtitle').fill('alaotsikko');
+    await d.locator('.p-dialog-header-close').click();
+    await expect(confirm(page)).toContainText('Muutit kenttiä Alaotsikko ja Muuta.');
+    await confirm(page).getByRole('button', { name: 'Hylkää muutokset' }).click();
+    await expect(d).toHaveCount(0);
+    // nothing was saved: the form opens as before
+    await dial(page, 'Muokkaa');
+    const again = await ready(page, 'Teoksen muokkaus');
+    await expect(again.locator('#misc')).toHaveValue('');
+});
+
+test('reloading or closing the tab with unsaved changes gets the browser to ask; without changes it does not', async ({ adminPage: page }) => {
+    const d = await openWork(page);
+    const asks = () => page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+    expect(await asks()).toBe(false);
+    await d.locator('#misc').fill('x');
+    expect(await asks()).toBe(true);
+    await d.locator('#misc').fill('');
+    expect(await asks()).toBe(false);
+});
+
+test('a failed save keeps the dialog and the text and says why; two clicks send one save; saving again works', async ({ adminPage: page }) => {
+    const d = await openWork(page);
+    let puts = 0;
+    let fail = true;
+    await page.route('**/api/works', async route => {
+        if (route.request().method() !== 'PUT') return route.continue();
+        puts++;
+        await new Promise(r => setTimeout(r, 1200));
+        // no real save: the E2E database stays as it is
+        return fail ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ msg: 'testivirhe' }) })
+            : route.fulfill({ status: 200, contentType: 'application/json', body: '10' });
+    });
+    await d.locator('#misc').fill('tallennetaan');
+    const save = d.getByRole('button', { name: 'Tallenna' });
+    await save.click();
+    const busy = d.getByRole('button', { name: 'Tallennetaan…' });
+    await expect(busy).toBeDisabled();
+    await busy.click({ force: true }).catch(() => undefined);
+    const alert = d.getByRole('alert');
+    await expect(alert).toContainText('Tallennus epäonnistui: testivirhe.', { timeout: 10000 });
+    await expect(alert).toContainText('Muutoksesi ovat yhä tässä ikkunassa');
+    await expect(alert).toBeFocused();
+    expect(puts).toBe(1);
+    await expect(d.locator('#misc')).toHaveValue('tallennetaan');
+    fail = false;
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d).toHaveCount(0, { timeout: 10000 });
+    await expect(confirm(page)).toBeHidden();
+    expect(puts).toBe(2);
+});
+
+test('the awards form (TanStack Form) also keeps its dialog when the save fails', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/10');
+    await dial(page, 'Palkinnot');
+    const d = await ready(page, 'Palkinnot');
+    await page.route('**/api/awarded', route => route.request().method() === 'POST'
+        ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ msg: 'palkintovirhe' }) }) : route.continue());
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d.getByRole('alert')).toContainText('Tallennus epäonnistui: palkintovirhe.', { timeout: 10000 });
+    await expect(d).toBeVisible();
+});
+
+test('the story form has no Poista; the story page deletes from its admin menu', async ({ adminPage: page }) => {
+    const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(d => d.shorts[0].id);
+    await trial(page, 'suomisf.shortPageVersion');
+    await page.goto(`/shorts/${id}`);
+    await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
+    await expect(page.locator('a.p-speeddial-action[aria-label="Poista"]')).toBeAttached();
+    await page.locator('a.p-speeddial-action[aria-label="Muokkaa"]').click();
+    const d = await ready(page, /Muokkaa|muokkaus/);
+    await expect(d.getByRole('button', { name: 'Poista', exact: true })).toHaveCount(0);
+});

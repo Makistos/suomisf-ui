@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { Toast } from "primereact/toast";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
@@ -87,23 +87,23 @@ export const PersonAdminTools = ({ person, issueCount, editWorkId, onEditWorkClo
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times"
                 buttonClassName="p-button-primary" />
-            <Dialog maximizable blockScroll className="w-full lg:w-6" header="Henkilön tietojen muokkaus"
+            <FormDialog maximizable blockScroll className="w-full lg:w-6" header="Henkilön tietojen muokkaus"
                 visible={form !== null} onHide={() => { setForm(null); refresh(); }}>
                 <PersonForm data={form === "edit" ? person : null} onSubmitCallback={() => { setForm(null); refresh(); }} />
-            </Dialog>
+            </FormDialog>
             <PersonImagePickerDialog person={person} visible={imageVisible} onHide={() => setImageVisible(false)} onSave={refresh} />
-            <Dialog maximizable blockScroll closeOnEscape className="w-full lg:w-6" header="Palkintojen muokkaus"
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full lg:w-6" header="Palkintojen muokkaus"
                 visible={awardsVisible} onHide={() => { setAwardsVisible(false); refresh(); }}>
                 <AwardedForm personId={String(person.id)} onClose={() => { setAwardsVisible(false); refresh(); }} />
-            </Dialog>
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header="Teoksen muokkaus"
+            </FormDialog>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Teoksen muokkaus"
                 visible={editWorkId !== null} onHide={onEditWorkClose}>
                 {editWorkId !== null && (
                     <Suspense fallback={<div className="flex justify-content-center p-4"><ProgressSpinner style={{ width: "3rem", height: "3rem" }} /></div>}>
                         <WorkForm workId={String(editWorkId)} onSubmitCallback={workSaved} />
                     </Suspense>
                 )}
-            </Dialog>
+            </FormDialog>
         </>
     );
 };

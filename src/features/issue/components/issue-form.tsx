@@ -13,7 +13,8 @@ import { FormInputText } from "@components/forms/field/form-input-text"
 import { FormEditor } from "@components/forms/field/form-editor"
 import { FormDropdown } from "@components/forms/field/form-dropdown"
 import { ContributorField, emptyContributor } from "@components/forms/contributor-field"
-import { Button } from "primereact/button"
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { getPublicationSizes } from "@api/issue/get-publication-sizes"
 import { PublicationSize } from "@features/issue"
 
@@ -25,6 +26,7 @@ interface IssueFormProps {
 
 interface FormObjectProps {
     onSubmit: any,
+    saving: boolean,
     sizes: PublicationSize[],
     data: IssueFormData
 }
@@ -83,7 +85,13 @@ export const IssueForm = (props: IssueFormProps) => {
         enabled: queryEnabled
     })
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+    const dialog = useFormDialog();
+
+    const { mutate, isPending } = useMutation({
+
+        onMutate: () => dialog?.clearError(),
         mutationFn: (values: IssueFormData) => saveIssue(values, user),
         onSuccess: (retval: HttpStatusResponse, variables) => {
             props.onSubmitCallback(true, "");
@@ -102,8 +110,8 @@ export const IssueForm = (props: IssueFormProps) => {
             }
         },
         onError: (error: any) => {
-            const errMsg = replyMessage(error);
-            props.onSubmitCallback(false, errMsg);
+            if (dialog) dialog.fail(saveErrorMessage(error));
+            else props.onSubmitCallback(false, saveErrorMessage(error));
         }
     })
 
@@ -114,6 +122,7 @@ export const IssueForm = (props: IssueFormProps) => {
                 :
                 <FormObject
                     onSubmit={mutate}
+                    saving={isPending}
                     sizes={sizes}
                     data={data}
                 />
@@ -122,11 +131,13 @@ export const IssueForm = (props: IssueFormProps) => {
     )
 }
 
-const FormObject = ({ onSubmit, data, sizes }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
     
     const editor_style: React.CSSProperties = { height: '320px' };
 
     const methods = useForm<IssueFormData>({ defaultValues: data });
+
+    useFormChanges(methods);
 
     const required_rule: RegisterOptions = { required: "Pakollinen kenttä" };
 
@@ -230,9 +241,7 @@ const FormObject = ({ onSubmit, data, sizes }: FormObjectProps) => {
                             name="magazine_id"
                             methods={methods}
                         />
-                        <Button type="submit" className="w-full justify-content-center">
-                            Tallenna
-                        </Button>
+                        <SaveButton saving={saving} />
                     </div>
                 </form>
             </FormProvider>

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
@@ -108,10 +108,10 @@ export const AwardPageNew = () => {
                             { label: "Muokkaa", icon: "pi pi-pencil", command: () => setDialog("edit") },
                             ...(data.has_import_source ? [{ label: "Tuo voittajat", icon: "pi pi-download", command: () => setDialog("import") }] : []),
                         ]} />
-                    <Dialog maximizable blockScroll className="w-full xl:w-6" visible={dialog === "edit"} header="Muokkaa palkintoa"
+                    <FormDialog maximizable blockScroll className="w-full xl:w-6" visible={dialog === "edit"} header="Muokkaa palkintoa"
                         onHide={() => { setDialog(null); reload(); }}>
                         <AwardForm award={data} onClose={() => { setDialog(null); reload(); }} />
-                    </Dialog>
+                    </FormDialog>
                     <AwardImportDialog awardId={data.id} awardName={data.name} visible={dialog === "import"} onHide={() => setDialog(null)} onSaved={reload} />
                 </>
             )}

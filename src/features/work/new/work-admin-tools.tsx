@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
@@ -79,22 +80,22 @@ export const WorkAdminTools = ({ work, workId, onFormOpen }: {
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times"
                 buttonClassName="p-button-primary" />
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header={open === "new" ? "Uusi teos" : "Teoksen muokkaus"}
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={open === "new" ? "Uusi teos" : "Teoksen muokkaus"}
                 visible={open === "new" || open === "edit"} onHide={close}>
                 {(open === "new" || open === "edit") && <WorkForm workId={open === "edit" ? workId : null} onSubmitCallback={saved} />}
-            </Dialog>
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header="Uusi painos" visible={open === "edition"} onHide={close}>
+            </FormDialog>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Uusi painos" visible={open === "edition"} onHide={close}>
                 {open === "edition" && <EditionForm editionid={null} work={work} onSubmitCallback={saved} />}
-            </Dialog>
+            </FormDialog>
             <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Novellit" visible={open === "stories"} onHide={close}>
                 {open === "stories" && <WorkShortsPicker id={workId} onClose={close} />}
             </Dialog>
             <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Kokoomateos" visible={open === "omnibus"} onHide={close}>
                 {open === "omnibus" && <WorkOmnibusPicker id={workId} onClose={close} />}
             </Dialog>
-            <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close}>
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Palkinnot" visible={open === "awards"} onHide={close}>
                 {open === "awards" && <AwardedForm workId={String(work.id)} onClose={close} />}
-            </Dialog>
+            </FormDialog>
             <Dialog blockScroll closeOnEscape className="w-full xl:w-5" header={`${priceSource}-hinnat`} visible={open === "prices"} onHide={close}>
                 {open === "prices" && <AntikvaariProductPicker work={work} onClose={close} onSourceChange={setPriceSource} />}
             </Dialog>

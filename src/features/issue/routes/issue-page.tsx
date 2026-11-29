@@ -12,6 +12,7 @@ import { Button } from 'primereact/button';
 import { ConfirmPopup, confirmPopup } from 'primereact/confirmpopup';
 import { IssueForm } from '../components/issue-form';
 import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 import { Toast } from 'primereact/toast';
 import { deleteIssue } from '@api/issue/delete-issue';
 import { ImageView } from '@utils/image-view';
@@ -330,7 +331,7 @@ export const IssuePage = ({ id: issue_id }: IssueProps) => {
                             />
                         </>
                     )}
-                    <Dialog maximizable blockScroll
+                    <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
                         visible={issueFormVisible}
                         onShow={onDialogShow}
@@ -341,7 +342,7 @@ export const IssuePage = ({ id: issue_id }: IssueProps) => {
                             magazineid={data.magazine.id}
                             onSubmitCallback={onFormSubmit}
                         />
-                    </Dialog>
+                    </FormDialog>
                     <Dialog maximizable blockScroll className="w-full xl:w-9"
                         header="Novellien muokkaus"
                         visible={shortsFormVisible}

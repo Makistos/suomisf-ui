@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Step 1 done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -168,6 +168,35 @@ page switch** (decided). **UI only:** no backend or data changes (decided). The 
 4. **Person and short story forms**, then the eight smaller ones.
 5. **Identity look** for the dialog and the fields (`src/components/forms/forms.css`, tokens as in `src/features/work/new/`), both themes.
 6. **Wiki:** `Ylläpito.md`, the editing sections and their screenshots.
+
+## Implementation
+
+### Step 1 (2026-11-29): nothing lost, one click one save
+
+For all twelve forms, on the current and the new pages, in the current look.
+
+- **`src/components/forms/form-dialog.tsx`:** `FormDialog`, PrimeReact's `Dialog` with the same props, now around every form (41 host
+  files). Esc and × with unsaved changes open *Hylätäänkö muutokset?*, which names the changed fields in the form's order ("Muutit kenttiä
+  Alaotsikko ja Muuta."), with *Jatka muokkausta* focused and *Hylkää muutokset*; without changes the dialog closes at once. The dialog
+  asks the form for its changes at the moment of closing, so a keystroke just before Esc counts. A close the host makes itself (after a
+  successful save) is never questioned (PrimeReact also calls `onHide` when its close animation ends). Reloading or closing the tab with
+  changes gets the browser's own question. A failed save shows "Tallennus epäonnistui: …. Muutoksesi ovat yhä tässä ikkunassa; yritä
+  uudelleen." at the top of the dialog, focused, and the form stays as it was. `useFormChanges(methods)` tells a react-hook-form form's
+  changes; `SaveButton` is disabled and says *Tallennetaan…* while the request is on its way.
+- **`form-dialog-utils.ts`** (Vitest): the changed fields from react-hook-form's `dirtyFields`, the confirm's Finnish sentence, and
+  `saveErrorMessage`, which reads the server's message from the API helpers' rejected `{response, status}` (before, the work form's error
+  toast was empty because it read `error.message`).
+- **Forms:** every form's save reports a failure to its dialog (the person, story and publisher-series forms used to only log it; the
+  awards form's failed request went unhandled) and uses `SaveButton` (the awards form, on TanStack Form, its own `isSubmitting`).
+- **The author rows** (`contributor-field.tsx`) fill in a person's real name when a row loads; that fill is now the field's starting value
+  (`resetField`), so it doesn't count as an unsaved change.
+- **The story form's *Poista*** is gone; both story pages delete from their admin menu, behind a confirmation.
+- **Not covered:** the browser's Back button inside the app can't be held back while a dialog has changes, because the app uses
+  `BrowserRouter`, which has no navigation blocking (`useBlocker` needs a data router). Moving to a data router is a separate change.
+- **Tests:** Vitest `form-dialog-utils.test.ts`; Playwright `tests/admin/forms.spec.ts` (eight dialogs on the new and current pages close
+  at once without changes; with a change Esc and × ask, name the fields, keep them on *Jatka muokkausta* and close on *Hylkää*; the
+  browser's question on reload; a failed save keeps the dialog, the text and the reason, two clicks send one save, and saving again
+  closes it; the awards form's failed save; no *Poista* in the story form). The existing create, edit and delete specs pass unchanged.
 
 ## Tests
 

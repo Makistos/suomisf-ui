@@ -2,7 +2,8 @@ import { useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { FormProvider, useForm } from 'react-hook-form'
-import { Button } from 'primereact/button'
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { Toast } from 'primereact/toast'
 import { useMutation } from "@tanstack/react-query"
 
@@ -21,6 +22,7 @@ import { FormAutoComplete } from '@components/forms/field/form-auto-complete';
 
 export interface FormObjectProps {
   onSubmit: any;
+  saving: boolean;
   methods: any;
   disabled: boolean;
 }
@@ -54,6 +56,7 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
   const data = props.data ? convToForm(props.data) : defaultValues;
   
   const methods = useForm<BookseriesFormData>({ defaultValues: data });
+  useFormChanges(methods);
 
   console.log(data);
   const updateBookseries = (data: BookseriesFormData) => {
@@ -72,7 +75,10 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
     return retval
   }
 
-  const { mutate } = useMutation({
+  // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+  const dialog = useFormDialog();
+  const { mutate, isPending } = useMutation({
+    onMutate: () => dialog?.clearError(),
     mutationFn: (values: BookseriesFormData) => updateBookseries(values),
     onSuccess: (data) => {
       props.onSubmitCallback();
@@ -101,13 +107,12 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
       }
     },
     onError: (error: any) => {
-      const errMsg = JSON.parse(error.response).data["msg"];
+      if (dialog) { dialog.fail(saveErrorMessage(error)); return; }
       toastRef.current?.show({
         severity: 'error',
         summary: 'Tietojen tallentaminen ei onnistunut',
-        detail: errMsg
+        detail: saveErrorMessage(error)
       });
-      console.log(error.message);
     }
   })
 
@@ -117,6 +122,7 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
       {data ? (
         <FormObject
           onSubmit={mutate}
+          saving={isPending}
           methods={methods}
           disabled={isDisabled(user, loading)} />
       )
@@ -127,7 +133,7 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
   )
 }
 
-const FormObject = ({ onSubmit, methods, disabled }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) => {
   const user = useMemo(() => { return getCurrenUser() }, []);
   
   const rules = { required: true };
@@ -201,9 +207,7 @@ const FormObject = ({ onSubmit, methods, disabled }: FormObjectProps) => {
                 checked={false}
               />
             </div>
-            <Button type="submit" className="w-full justify-content-center">
-              Tallenna
-            </Button>
+            <SaveButton saving={saving} disabled={disabled} />
           </div>
         </form>
       </FormProvider>

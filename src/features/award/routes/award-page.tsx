@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DataTable } from 'primereact/datatable'
 import { Card } from 'primereact/card';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 import { SpeedDial } from 'primereact/speeddial';
 import { Tooltip } from 'primereact/tooltip';
 
@@ -248,7 +248,7 @@ export const AwardPage = ({ id }: AwardPageProps) => {
                             </div>
                         )}
 
-                        <Dialog
+                        <FormDialog
                             maximizable
                             blockScroll
                             className="w-full xl:w-6"
@@ -257,7 +257,7 @@ export const AwardPage = ({ id }: AwardPageProps) => {
                             header="Muokkaa palkintoa"
                         >
                             <AwardForm award={data} onClose={onFormClose} />
-                        </Dialog>
+                        </FormDialog>
 
                         <AwardImportDialog
                             awardId={data.id}

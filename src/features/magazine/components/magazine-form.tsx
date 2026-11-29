@@ -10,8 +10,8 @@ import { getMagazine } from "@api/magazine/get-magazine";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { getApiContent, HttpStatusResponse, postApiContent, putApiContent } from "@services/user-service";
-import { Button } from "primereact/button";
-import { replyMessage } from "@components/forms/reply-message";
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { useNavigate } from 'react-router-dom';
 
 interface MagazineFormProps {
@@ -21,6 +21,7 @@ interface MagazineFormProps {
 
 interface FormObjectProps {
     onSubmit: any,
+    saving: boolean,
     data: MagazineFormData,
     types: any
 }
@@ -73,7 +74,13 @@ export const MagazineForm = ({ id, onSubmitCallback }: MagazineFormProps) => {
         return reval;
     }
 
-    const { mutate } = useMutation({
+    // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+    const dialog = useFormDialog();
+
+    const { mutate, isPending } = useMutation({
+
+        onMutate: () => dialog?.clearError(),
         mutationFn: (data: MagazineFormData) => updateMagazine(data),
         onSuccess: (data: HttpStatusResponse, variables) => {
             onSubmitCallback(true, "");
@@ -91,8 +98,8 @@ export const MagazineForm = ({ id, onSubmitCallback }: MagazineFormProps) => {
             }
         },
         onError: (error: any) => {
-            const errMsg = replyMessage(error);
-            onSubmitCallback(false, errMsg);
+            if (dialog) dialog.fail(saveErrorMessage(error));
+            else onSubmitCallback(false, saveErrorMessage(error));
         }
     })
     const fetchMagazine = async (magazineId: string | null) => {
@@ -114,6 +121,7 @@ export const MagazineForm = ({ id, onSubmitCallback }: MagazineFormProps) => {
                 :
                 <FormObject
                     onSubmit={mutate}
+                    saving={isPending}
                     data={data}
                     types={typeList}
                 />
@@ -122,9 +130,10 @@ export const MagazineForm = ({ id, onSubmitCallback }: MagazineFormProps) => {
     )
 }
 
-const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
     const editor_style: React.CSSProperties = { height: '320px' };
     const methods = useForm<MagazineFormData>({ defaultValues: data });
+    useFormChanges(methods);
     const required_rule: RegisterOptions = { required: "Pakollinen kenttä" };
 
     // const addNewTag = (data: any) => {
@@ -216,7 +225,7 @@ const FormObject = ({ onSubmit, data, types }: FormObjectProps) => {
                                 disabled={false}
                             />
                         </div> */}
-                        <Button type="submit" disabled={false} className="w-full justify-content-center">Tallenna</Button>
+                        <SaveButton saving={saving} />
                     </div>
                 </form>
             </FormProvider>

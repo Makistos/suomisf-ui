@@ -7,6 +7,7 @@ import { Button } from 'primereact/button';
 import { ProgressSpinner } from "primereact/progressspinner";
 import { SpeedDial } from 'primereact/speeddial';
 import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 import { classNames } from "primereact/utils";
 import { AutoComplete } from 'primereact/autocomplete';
 import { ConfirmDialog } from 'primereact/confirmdialog';
@@ -350,7 +351,7 @@ export const SFTag = (_props: SfTagProps) => {
                         </div>
 
                         {/* Dialogs */}
-                        <Dialog
+                        <FormDialog
                             header="Muokkaa" visible={displayChangeName} onHide={() => onHide('displayChangeName')}
                             className="w-full xl:w-6"
                         >
@@ -360,7 +361,7 @@ export const SFTag = (_props: SfTagProps) => {
                             <div className="mt-5 pt-4 border-top-1 surface-border">
                                 <SimilarTagsEditor tagId={data.id} />
                             </div>
-                        </Dialog>
+                        </FormDialog>
                         <Dialog
                             header="Yhdistä asiasana" visible={displayMerge} onHide={() => onHide('displayMerge')}
                             className="w-full xl:w-4"

@@ -1,5 +1,6 @@
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { Galleria } from "primereact/galleria";
 import { Toolbar } from "primereact/toolbar";
 import { Checkbox } from "primereact/checkbox";
@@ -549,7 +550,7 @@ export const ContributorWorkControl = ({ works, personName = "", collaborationsL
             {/* Work edit dialog (admins) */}
             <Toast ref={toastRef} />
             {isAdmin(currentUser) && (
-                <Dialog maximizable blockScroll
+                <FormDialog maximizable blockScroll
                     className="w-full xl:w-6"
                     header="Teoksen muokkaus"
                     visible={editWorkId !== null}
@@ -560,7 +561,7 @@ export const ContributorWorkControl = ({ works, personName = "", collaborationsL
                             <WorkForm workId={String(editWorkId)} onSubmitCallback={workSaved} />
                         </Suspense>
                     )}
-                </Dialog>
+                </FormDialog>
             )}
 
             {/* Image Gallery Dialog */}

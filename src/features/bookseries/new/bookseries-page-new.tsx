@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Toast } from "primereact/toast";
 
@@ -102,11 +102,11 @@ export const BookseriesPageNew = () => {
                                 }); },
                             },
                         ]} />
-                    <Dialog visible={form !== null} onHide={closeForm} header={form === "new" ? "Uusi kirjasarja" : "Muokkaa kirjasarjaa"}
+                    <FormDialog visible={form !== null} onHide={closeForm} header={form === "new" ? "Uusi kirjasarja" : "Muokkaa kirjasarjaa"}
                         maximizable blockScroll className="w-full xl:w-6">
                         {form === "new" && <BookseriesForm data={null} onSubmitCallback={closeForm} />}
                         {form === "edit" && full.data && <BookseriesForm data={full.data} onSubmitCallback={closeForm} />}
-                    </Dialog>
+                    </FormDialog>
                 </>
             )}
 

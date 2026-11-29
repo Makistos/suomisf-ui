@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { OverlayPanel } from "primereact/overlaypanel";
 import { confirmPopup, ConfirmPopup } from "primereact/confirmpopup";
 import { Toast } from "primereact/toast";
@@ -298,7 +299,7 @@ export const EditionTable = ({ work, laitos, user, admin, ownership, prices, pic
                     </table>
                 </div>
             ))}
-            <Dialog maximizable blockScroll className="w-full xl:w-6" header="Painoksen muokkaus"
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Painoksen muokkaus"
                 visible={dialog?.action === "edit"} onHide={() => setDialog(null)}>
                 {dialog?.action === "edit" && (
                     <EditionForm editionid={dialog.edition.id} work={work} onSubmitCallback={(status: boolean, message: string) => {
@@ -308,7 +309,7 @@ export const EditionTable = ({ work, laitos, user, admin, ownership, prices, pic
                             : { severity: "error", summary: "Tietojen tallentaminen epäonnistui", detail: message, life: 6000 });
                     }} />
                 )}
-            </Dialog>
+            </FormDialog>
             <Dialog maximizable blockScroll className="w-full xl:w-9" header="Novellien muokkaus"
                 visible={dialog?.action === "stories"} onHide={() => { setDialog(null); refresh(); }}>
                 {dialog?.action === "stories" && <EditionShortsPicker id={String(dialog.edition.id)} onClose={() => { setDialog(null); refresh(); }} />}

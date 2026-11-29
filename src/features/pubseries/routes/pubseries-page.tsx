@@ -4,7 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { ProgressSpinner } from "primereact/progressspinner";
-import { Dialog } from "primereact/dialog";
+import { FormDialog } from "@components/forms/form-dialog";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { Toast } from "primereact/toast";
@@ -254,7 +254,7 @@ export const PubseriesPage = ({ id }: PubseriesPageProps) => {
                         </div>
 
                         {/* Dialogs */}
-                        <Dialog
+                        <FormDialog
                             visible={isEditVisible}
                             onHide={onDialogHide}
                             header="Sarjan muokkaus"
@@ -263,7 +263,7 @@ export const PubseriesPage = ({ id }: PubseriesPageProps) => {
                             className="w-full xl:w-6"
                         >
                             <PubseriesForm pubseries={formData} onSubmitCallback={onDialogHide} />
-                        </Dialog>
+                        </FormDialog>
                     </div>
                 )
             )}

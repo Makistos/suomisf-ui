@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { Menubar } from 'primereact/menubar';
-import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 
 import { getCurrenUser } from '../services/auth-service';
 import { logout } from '../services/auth-service';
@@ -242,22 +242,22 @@ export default function MainMenu() {
     return (
         <nav aria-label="Päävalikko">
             {workFormVisible &&
-                <Dialog maximizable blockScroll
+                <FormDialog maximizable blockScroll
                     className="w-full lg:w-6"
                     header="Uusi teos" visible={true}
                     onHide={() => setWorkFormVisible(false)}
                 >
                     <Suspense fallback={dialogFallback}><WorkForm workId={null} onSubmitCallback={workFormCallback} navigateOnSuccess={false} /></Suspense>
-                </Dialog>
+                </FormDialog>
             }
             {personFormVisible &&
-                <Dialog maximizable blockScroll
+                <FormDialog maximizable blockScroll
                     className="w-full lg:w-6"
                     header="Uusi henkilö" visible={true}
                     onHide={() => setPersonFormVisible(false)}
                 >
                     <Suspense fallback={dialogFallback}><PersonForm data={null} onSubmitCallback={personFormCallback} navigateOnSuccess={false} /></Suspense>
-                </Dialog>
+                </FormDialog>
             }
 
             <Menubar className="navbar-dark" model={user === null ? not_logged_items : logged_items} start={start} end={<SearchBox />} />

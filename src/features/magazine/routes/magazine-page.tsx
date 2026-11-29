@@ -6,7 +6,7 @@ import { useDocumentTitle } from '../../../components/document-title';
 import { Toast } from 'primereact/toast';
 import { useGlobalToast } from "@components/global-toast";
 import { IssueForm } from '@features/issue/components/issue-form';
-import { Dialog } from 'primereact/dialog';
+import { FormDialog } from "@components/forms/form-dialog";
 import { isAdmin } from '@features/user';
 import { Tooltip } from 'primereact/tooltip';
 import { SpeedDial } from 'primereact/speeddial';
@@ -281,7 +281,7 @@ export const MagazinePage = () => {
                             </TabView>
                         </div>
                     )}
-                    <Dialog maximizable blockScroll
+                    <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
                         header="Muokkaa"
                         visible={isMagazineFormVisible}
@@ -291,8 +291,8 @@ export const MagazinePage = () => {
                             id={targetId}
                             onSubmitCallback={onMagazineFormHide}
                         />
-                    </Dialog>
-                    <Dialog maximizable blockScroll
+                    </FormDialog>
+                    <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
                         header="Uusi numero"
                         visible={isIssueFormVisible}
@@ -303,7 +303,7 @@ export const MagazinePage = () => {
                             magazineid={data.id}
                             onSubmitCallback={onIssueFormHide}
                         />
-                    </Dialog>
+                    </FormDialog>
 
                 </div>
             </div>

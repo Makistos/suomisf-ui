@@ -9,7 +9,7 @@ import { ProgressSpinner } from "primereact/progressspinner"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { ShortsForm } from "../components"
-import { Dialog } from "primereact/dialog"
+import { FormDialog } from "@components/forms/form-dialog";
 import { Toast } from "primereact/toast"
 import { useGlobalToast } from "@components/global-toast";
 import { SpeedDial } from "primereact/speeddial"
@@ -156,11 +156,6 @@ export const ShortPage = (props: ShortPageProps) => {
         onHide();
     }
 
-    const shortDeleted = () => {
-        queryClient.invalidateQueries({ queryKey: ['short', thisId] });
-        navigate(-1);
-    }
-
     const onAwardsFormShow = () => {
         setAwardsFormVisible(true);
     }
@@ -304,7 +299,7 @@ export const ShortPage = (props: ShortPageProps) => {
                             )}
                         </TabView>
                     </div>
-                    <Dialog maximizable blockScroll
+                    <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
                         visible={shortFormVisible}
                         onShow={onShow}
@@ -313,10 +308,9 @@ export const ShortPage = (props: ShortPageProps) => {
                         <ShortsForm short={data}
                             onSubmitCallback={onNewShort}
                             onClose={() => onHide()}
-                            onDelete={() => shortDeleted()}
                         />
-                    </Dialog>
-                    <Dialog maximizable blockScroll
+                    </FormDialog>
+                    <FormDialog maximizable blockScroll
                         className="w-full xl:w-6"
                         header="Palkinnot" visible={isAwardsFormVisible}
                         onShow={() => onAwardsFormShow()}
@@ -327,7 +321,7 @@ export const ShortPage = (props: ShortPageProps) => {
                             shortId={data.id.toString()}
                             onClose={() => onAwardsFormHide()}
                         />
-                    </Dialog>
+                    </FormDialog>
 
                 </div>
             )

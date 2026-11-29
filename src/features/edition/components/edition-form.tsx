@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { useForm, FieldValues, FormProvider } from 'react-hook-form';
-import { Button } from 'primereact/button';
+import { SaveButton, useFormChanges, useFormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getCurrenUser } from '../../../services/auth-service';
@@ -20,7 +21,6 @@ import { FormInputNumber } from '../../../components/forms/field/form-input-numb
 import { FormDropdown } from '../../../components/forms/field/form-dropdown';
 import { FormTriStateCheckbox } from '../../../components/forms/field/form-tri-state-checkbox';
 import { FormCheckbox } from '../../../components/forms/field/form-checkbox';
-import { replyMessage } from '@components/forms/reply-message';
 import { getEdition } from '@api/edition/get-edition';
 
 interface EditionFormProps {
@@ -32,6 +32,7 @@ interface EditionFormProps {
 
 interface FormObjectProps {
   onSubmit: any,
+  saving: boolean,
   data: Edition | null | undefined,
   work: Work,
   bindings: Binding[],
@@ -79,7 +80,13 @@ export const EditionForm = (props: EditionFormProps) => {
     }
   }
 
-  const { mutate } = useMutation({
+  // in a FormDialog a failed save is shown there and the dialog stays open (forms.md step 1)
+
+  const dialog = useFormDialog();
+
+  const { mutate, isPending } = useMutation({
+
+      onMutate: () => dialog?.clearError(),
     mutationFn: (values: EditionFormData) => updateEdition(values),
     onSuccess: (data: HttpStatusResponse) => {
       if (data.status === 200 || data.status === 201) {
@@ -93,21 +100,22 @@ export const EditionForm = (props: EditionFormProps) => {
         // } else {
         // }
       } else {
-        const errMsg = replyMessage(data);
-        props.onSubmitCallback(false, errMsg);
+        const errMsg = saveErrorMessage(data);
+        if (dialog) dialog.fail(errMsg);
+        else props.onSubmitCallback(false, errMsg);
 
       }
     },
     onError: (error: any) => {
-      const errMsg = replyMessage(error);
-      props.onSubmitCallback(false, errMsg);
+      if (dialog) dialog.fail(saveErrorMessage(error));
+      else props.onSubmitCallback(false, saveErrorMessage(error));
     }
   })
 
   return (
     <>
       {(!isLoading) ?
-        <FormObject onSubmit={mutate}
+        <FormObject onSubmit={mutate} saving={isPending}
           data={data}
           work={props.work}
           bindings={bindings}
@@ -120,7 +128,7 @@ export const EditionForm = (props: EditionFormProps) => {
 
 }
 
-const FormObject = ({ onSubmit, data, work, disabled, bindings }: FormObjectProps) => {
+const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormObjectProps) => {
   const user = useMemo(() => { return getCurrenUser() }, []);
   const [filteredPublishers, setFilteredPublishers] = useState<any>([]);
   const [filteredPubseries, setFilteredPubseries] = useState<any>([]);
@@ -204,6 +212,7 @@ const FormObject = ({ onSubmit, data, work, disabled, bindings }: FormObjectProp
 
   const formData = data ? convToFormData(data) : defaultValues;
   const methods = useForm<EditionFormData>({ defaultValues: formData });
+  useFormChanges(methods);
   
 
   return (
@@ -382,9 +391,7 @@ const FormObject = ({ onSubmit, data, work, disabled, bindings }: FormObjectProp
                 checked={false}
               />
             </div>
-            <Button type="submit" disabled={disabled} className="w-full justify-content-center">
-              Tallenna
-            </Button>
+            <SaveButton saving={saving} disabled={disabled} />
           </div>
         </form>
       </FormProvider>

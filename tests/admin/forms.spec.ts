@@ -241,7 +241,8 @@ test('the person and story forms: sections and the record in the title; the stor
     await dial(page, 'Muokkaa');
     let d = await ready(page, 'Muokkaa henkilöä');
     await expect(d.locator('.p-dialog-title')).toHaveText('Muokkaa henkilöä Sinisalo, Johanna');
-    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Nimet', 'Elämä', 'Esittely', 'Linkit']);
+    // links before the description, when editing and adding (#103)
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Nimet', 'Elämä', 'Linkit', 'Esittely']);
     // the name formats are hints now, not part of the labels
     await expect(d.locator('label[for="name"]')).toHaveText('Nimi *');
     await expect(d.locator('#name-hint')).toHaveText('Sukunimi, Etunimi');

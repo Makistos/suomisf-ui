@@ -15,6 +15,8 @@ test('admin can create, edit and delete a person', async ({ adminPage }) => {
     await dialAction(adminPage, 'Uusi henkilö').click();
 
     const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi henkilö' });
+    // links before the description (#103)
+    await expect(createDialog.locator('.form-section-title')).toHaveText(['Nimet', 'Elämä', 'Linkit', 'Esittely']);
     await createDialog.locator('input[name="name"]').fill(name);
     await createDialog.locator('input[name="alt_name"]').fill(name);
     await createDialog.getByRole('button', { name: 'Lisää henkilö' }).click();

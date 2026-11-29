@@ -106,8 +106,8 @@ Measured 2026-11-29 in the browser as an admin (1400 px and 390 px wide, light a
 2. **Sections with headings**, in the order an admin fills them in. Work: *Perustiedot* (Nimeke, Julkaisuvuosi, Alaotsikko, Alkuperäinen
    nimeke, Kieli, Tyyppi, Muuta), *Kirjasarja*, *Tekijät*, *Luokittelu* (Genret, Asiasanat), *Kuvaus* (with its source), *Linkit*.
    Printing: *Painos*, *Kustantaja ja sarja*, *Tekijät*, *Kirja esineenä* (pages, height, binding, dust jacket, cover), *Lähde ja tila*.
-   Person: *Nimet* (name, alternative and full names, other forms, aliases), *Elämä* (birth and death years, nationality), *Esittely*
-   (description, source, Wikidata), *Linkit*. Short story: *Perustiedot*, *Tekijät*, *Luokittelu*, *Muistiinpanot*. The smaller forms
+   Person: *Nimet* (name, alternative and full names, other forms, aliases), *Elämä* (birth and death years, nationality), *Linkit*,
+   *Esittely* (description, source, Wikidata; below the links since issue #103). Short story: *Perustiedot*, *Tekijät*, *Luokittelu*, *Muistiinpanot*. The smaller forms
    (award, series, publisher, magazine, issue, tag) are short enough for one section.
 3. **Every field has its label above it,** always visible, in the same place whether the field is empty or filled; a short hint under
    the fields that need one (*Julkaisuvuosi*: alkuteoksen vuosi; *Järjestys*: lukujärjestys, jos se poikkeaa numerosta); required fields
@@ -264,7 +264,8 @@ The shared fields rewritten on them with the same props, so every form changed a
 ### Step 4 (2026-11-29): the other ten forms
 
 - **Person form:** sections *Nimet* (Nimi, Vaihtoehtoinen nimi, Koko nimi, Muita käytettyjä nimen muotoja, Aliakset), *Elämä*
-  (Syntymävuosi, Kuolinvuosi, Kansallisuus), *Esittely* (Kuvaus, Kuvauksen lähde, Wikidata QID) and *Linkit*. The name formats moved
+  (Syntymävuosi, Kuolinvuosi, Kansallisuus), *Esittely* (Kuvaus, Kuvauksen lähde, Wikidata QID) and *Linkit* (2026-11-29, issue #103:
+  *Linkit* moved above *Esittely*, when adding and editing). The name formats moved
   from the labels to hints ("Nimi" with "Sukunimi, Etunimi"; Wikidata's "esim. Q12345").
 - **Short story form:** sections *Perustiedot* (Nimi, Alkuperäinen julkaisuvuosi "Ensijulkaisu millä tahansa kielellä", Alkuperäinen
   nimi, Kieli "Alkukieli", Tyyppi), *Tekijät*, *Luokittelu* and *Muistiinpanot*; the nine story types and the genres as chips.

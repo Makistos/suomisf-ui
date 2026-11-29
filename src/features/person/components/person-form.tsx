@@ -201,6 +201,9 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                             </div>
                         </div>
                     </FormSection>
+                    <FormSection id="person-links" title="Linkit">
+                        <LinksField id={"links"} disabled={disabled} linkType="person" hideLabel />
+                    </FormSection>
                     <FormSection id="person-bio" title="Esittely">
                         <FormEditor label="Kuvaus" name="bio" methods={methods} style={editor_style} disabled={disabled} />
                         <div className="formgrid grid mt-3">
@@ -211,9 +214,6 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                                 <FormInputText name="qid" methods={methods} label="Wikidata QID" disabled={disabled} hint="Esim. Q12345" />
                             </div>
                         </div>
-                    </FormSection>
-                    <FormSection id="person-links" title="Linkit">
-                        <LinksField id={"links"} disabled={disabled} linkType="person" hideLabel />
                     </FormSection>
                     <SaveButton saving={saving} disabled={disabled} adds={!methods.getValues("id") ? "henkilö" : undefined} />
                 </form>

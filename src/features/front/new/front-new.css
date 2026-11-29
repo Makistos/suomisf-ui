@@ -98,10 +98,12 @@
     box-shadow: inset 3px 0 0 rgba(0, 0, 0, .18), 0 0 0 1px var(--fn-outline); transition: transform .15s ease; }
 /* a book without a cover: a plain cloth binding, no text on it */
 .fn-cloth { aspect-ratio: 2 / 3; background: var(--fn-spine-blank); box-shadow: inset 4px 0 0 rgba(0, 0, 0, .25); }
-.fn-bk:hover .fn-cz img, .fn-bk:hover .fn-cloth, .fn-bk:focus-visible .fn-cz img, .fn-bk:focus-visible .fn-cloth { transform: translateY(-6px); }
+/* the book lifts when its cover or its title is pointed at, or its card is open */
+.fn-shelf li:hover .fn-cz img, .fn-shelf li:hover .fn-cloth, .fn-shelf li:has(.fn-bk:focus-visible) .fn-cz img,
+.fn-shelf li:has(.fn-bk:focus-visible) .fn-cloth, .wc-anchor[data-open] .fn-cz img, .wc-anchor[data-open] .fn-cloth { transform: translateY(-6px); }
 .fn-bk .fn-t, .fn-bk .fn-a { hyphens: auto; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fn-bk .fn-t { font: 600 14.5px/1.3 var(--fn-serif); margin-top: 12px; }
-.fn-bk:hover .fn-t { color: var(--fn-blue); text-decoration: underline; text-underline-offset: 3px; }
+.fn-shelf li:hover .fn-t { color: var(--fn-blue); text-decoration: underline; text-underline-offset: 3px; }
 .fn-bk .fn-a { font-size: 13px; line-height: 1.35; color: var(--fn-ink-3); margin-top: 3px; }
 
 /* 5 ways in: an index, not tiles */

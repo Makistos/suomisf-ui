@@ -1,6 +1,6 @@
 import "./front-new.css";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "primereact/skeleton";
@@ -8,6 +8,7 @@ import { Skeleton } from "primereact/skeleton";
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { isAdmin } from "@features/user";
+import { HoverCard } from "@components/work-card/hover-card";
 import type { Edition } from "@features/edition";
 import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { searchResultsPath } from "@features/search/utils/search-items";
@@ -199,6 +200,31 @@ const CatalogueCard = () => {
     );
 };
 
+/** A latest addition: hovering the cover (or focusing the title) opens the work card for its work, naming this printing. */
+const ShelfBook = ({ e }: { e: Edition }) => {
+    const title = useRef<HTMLAnchorElement>(null);
+    const cover = (
+        // the cover repeats the title link: one stop for the keyboard and screen readers
+        <Link className="fn-bk fn-bkc" to={`/editions/${e.id}`} tabIndex={-1} aria-hidden="true">
+            <span className="fn-cz"><Cover image={firstCover(e)} alt="" lazy /></span>
+        </Link>
+    );
+    return (
+        <li>
+            {e.work?.id ? (
+                <HoverCard workId={e.work.id} added={e} titleRef={title}
+                    fallback={{ title: e.work.title ?? e.title, author: shelfAuthors(e.work.author_str) }}>
+                    {cover}
+                </HoverCard>
+            ) : cover}
+            <Link className="fn-bk" to={`/editions/${e.id}`} ref={title}>
+                <span className="fn-t">{e.work?.title ?? e.title}</span>
+                <span className="fn-a">{shelfAuthors(e.work?.author_str)}</span>
+            </Link>
+        </li>
+    );
+};
+
 const Latest = () => {
     const { data, isError, refetch } = useQuery<Edition[]>({
         queryKey: ["frontpage", "latest", LATEST_COUNT],
@@ -217,17 +243,7 @@ const Latest = () => {
                 : !data ? <Skeleton height="16rem" />
                     : (
                         <ul className="fn-shelf">
-                            {data.map(e => {
-                                return (
-                                    <li key={e.id}>
-                                        <Link className="fn-bk" to={`/editions/${e.id}`}>
-                                            <span className="fn-cz"><Cover image={firstCover(e)} alt="" lazy /></span>
-                                            <span className="fn-t">{e.work?.title ?? e.title}</span>
-                                            <span className="fn-a">{shelfAuthors(e.work?.author_str)}</span>
-                                        </Link>
-                                    </li>
-                                );
-                            })}
+                            {data.map(e => <ShelfBook key={e.id} e={e} />)}
                         </ul>
                     )}
         </section>

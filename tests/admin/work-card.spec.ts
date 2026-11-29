@@ -122,3 +122,43 @@ test.describe('on a touch screen', () => {
         await expect(cardEl(page)).toHaveCount(0);
     });
 });
+
+test.describe('in the front page\'s latest additions', () => {
+    const shelfCovers = (page: Page) => page.locator('.fn-shelf .fn-cz');
+    async function openFront(page: Page) {
+        await page.goto('/faq');
+        await page.evaluate(() => localStorage.setItem('suomisf.frontPageVersion', 'uusi'));
+        const latest = page.waitForResponse(r => new URL(r.url()).pathname === '/api/frontpage/latest');
+        await page.goto('/');
+        await expect(page.locator('[data-front-page="uusi"]')).toBeVisible({ timeout: 20000 });
+        const editions: { id: number; pubyear: number; publisher?: { name: string } | null }[] = await (await latest).json();
+        await expect(shelfCovers(page)).toHaveCount(editions.length, { timeout: 20000 });
+        // the parts above the shelf finish loading first, or the cover can move from under the pointer before the card opens
+        await page.waitForLoadState('networkidle');
+        return editions;
+    }
+
+    test('a cover opens the card naming the added printing; the title opens the printing on the work page', async ({ adminPage: page }) => {
+        const editions = await openFront(page);
+        await shelfCovers(page).first().hover();
+        await expect(cardEl(page).locator('.wc-foot')).toContainText(
+            `Lisätty: ${[editions[0].publisher?.name, editions[0].pubyear].filter(Boolean).join(' ')}`, { timeout: 5000 });
+        await page.keyboard.press('Escape');
+        await page.locator('.fn-shelf .fn-t').first().click();
+        await expect(page).toHaveURL(new RegExp(`/editions/${editions[0].id}$`));
+    });
+
+    test('a printing the signed-in user owns shows Omistat', async ({ adminPage: page }) => {
+        await openFront(page);
+        const me = await page.evaluate(() => JSON.parse(localStorage.getItem('user')!).id);
+        await page.route('**/api/works/*', async route => {
+            const response = await route.fetch();
+            const body = await response.json();
+            body.editions = body.editions.map((e: object, i: number) => (i === 0 ? { ...e, owners: [{ id: me, name: 'Test Admin' }] } : e));
+            await route.fulfill({ response, json: body });
+        });
+        await shelfCovers(page).nth(1).hover();
+        await expect(cardEl(page).locator('.wc-foot')).toContainText('Omistat', { timeout: 5000 });
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+    });
+});

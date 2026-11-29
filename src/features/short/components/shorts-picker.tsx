@@ -134,8 +134,9 @@ interface ShortsPickerProps {
 const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
   const user = useMemo(() => getCurrenUser(), []);
   // Person selected in the dropdown
-  //const [selectedPerson, setSelectedPerson] = useState<Person | string | null>(null);
   const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
+  // What the person field shows: the typed text, then the chosen person (#104)
+  const [personInput, setPersonInput] = useState<Person | string | null>(null);
   // Shorts written by selected person
   const [personShorts, setPersonShorts] = useState<Short[]>([]);
   // Shorts that have been selected for this item
@@ -274,6 +275,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
 
   const clearPerson = () => {
     setSelectedPerson(null);
+    setPersonInput(null);
     setPersonShorts([]);
   }
 
@@ -350,11 +352,10 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 delay={500}
                 minLength={2}
                 name="people"
-                //value={filter}
-                value={selectedPerson?.name}
+                value={personInput}
                 suggestions={filteredPeople}
                 completeMethod={filterPeople}
-                //onChange={(e) => setFilter(e.value.name)}
+                onChange={(e) => setPersonInput(e.value)}
                 onSelect={(e) => setSelectedPerson(e.value)}
                 onClear={() => clearPerson()}
                 itemTemplate={personTemplate}

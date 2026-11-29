@@ -280,6 +280,22 @@ test('the tag form saves with Tallenna like every form; its type is chips', asyn
     await expect(d.getByRole('group', { name: 'Tyyppi', exact: true }).locator('[aria-pressed="true"]')).toHaveCount(1);
 });
 
+// Issue #104: the typed name stayed only until the search results arrived.
+test('the story picker keeps the typed person name while it searches, then shows the chosen one', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/50');
+    await dial(page, 'Muokkaa novelleja');
+    const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Novellit' }) });
+    const person = d.locator('#picker-person');
+    await person.pressSequentially('Sinis');
+    const options = page.locator('.p-autocomplete-panel .p-autocomplete-item');
+    await expect(options.first()).toBeVisible({ timeout: 20000 });
+    await expect(person).toHaveValue('Sinis');
+    await options.first().click();
+    await expect(person).toHaveValue(/^Sinis.+/);
+    await expect(d.locator('#picker-shorts')).toBeEnabled();
+});
+
 // Step 4b: the pickers and the prices dialog.
 test('a picker: labelled search fields and named row buttons; closing with a changed list asks; a failed save stays in the dialog', async ({ adminPage: page }) => {
     await trial(page, 'suomisf.workPageVersion');

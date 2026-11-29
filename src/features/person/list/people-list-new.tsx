@@ -95,7 +95,7 @@ export const PeopleListNew = () => {
         <main className="ppl" data-people-page="uusi">
             <header className="ppl-head">
                 <h1>Henkilöt</h1>
-                <p>{all ? `${n(all.total)} kirjailijaa, suomentajaa, toimittajaa ja kansitaiteilijaa.` : "Kirjailijat, suomentajat, toimittajat ja kansitaiteilijat."}</p>
+                <p>{all ? `${n(all.total)} kirjailijaa, suomentajaa, toimittajaa, kansitaiteilijaa ja kuvittajaa.` : "Kirjailijat, suomentajat, toimittajat, kansitaiteilijat ja kuvittajat."}</p>
             </header>
 
             {/* key: the text fields follow the URL (back, Tyhjennä) */}

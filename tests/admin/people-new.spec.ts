@@ -35,7 +35,7 @@ test('everyone by name, 50 a page; life years together, flags, counts and roles;
     await openNew(page);
     const data = await (await response).json();
     expect(new URL(page.url()).search).toBe('');
-    await expect(page.locator('.ppl-head p')).toHaveText(`${data.total.toLocaleString('fi-FI').replace(/\s/g, ' ')} kirjailijaa, suomentajaa, toimittajaa ja kansitaiteilijaa.`);
+    await expect(page.locator('.ppl-head p')).toHaveText(`${data.total.toLocaleString('fi-FI').replace(/\s/g, ' ')} kirjailijaa, suomentajaa, toimittajaa, kansitaiteilijaa ja kuvittajaa.`);
     await expect(rows(page)).toHaveCount(50);
     expect(await total(page)).toBe(data.total);
     await expect(page.locator('.ppl-table th.ppl-n')).toHaveText(['Teoksia', 'Novelleja']);

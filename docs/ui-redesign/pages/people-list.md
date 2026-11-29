@@ -51,7 +51,7 @@ These are fixed as part of the people list update (decided), not separately:
 ```
 Hakemistot / Henkilöt
 Henkilöt
-7 858 kirjailijaa, suomentajaa, toimittajaa ja kansitaiteilijaa.
+7 858 kirjailijaa, suomentajaa, toimittajaa, kansitaiteilijaa ja kuvittajaa.
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ [🔍 Hae nimellä…          ] [Kansallisuus: Kaikki ▾] [Syntynyt: vuodesta – vuoteen] │
 │ Rooli (Kaikki) (Kirjoittajat) (Kääntäjät) (Toimittajat) (Kansitaiteilijat) …     │

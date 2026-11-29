@@ -133,7 +133,8 @@ test('type and name filters show faceted counts, live in the URL and clear toget
     await expect(page.locator('.pn-result')).toContainText('Kokoelmat ×');
     const rows = page.locator('.pn-row .pn-r-t a');
     await expect(rows.first()).toBeVisible();
-    for (const title of await rows.allTextContents()) expect(title.toLowerCase()).toContain('yö');
+    // the URL changes before the rows re-render: wait until every row matches
+    await expect.poll(async () => (await rows.allTextContents()).every(t => t.toLowerCase().includes('yö'))).toBe(true);
 
     // Typing replaced the history entry: one back undoes the type chip, not each letter.
     await page.getByRole('button', { name: 'Tyhjennä' }).click();

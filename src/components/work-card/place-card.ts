@@ -13,3 +13,10 @@ export const placeCard = (
     const top = Math.min(Math.max(EDGE, anchor.top - 20), viewport.height - card.height - EDGE);
     return { left, top: Math.max(EDGE, top), side };
 };
+
+/** Touch screens: under the cover, across the window; moved up near the bottom, never above the top (the × stays in view). */
+export const placeBelow = (anchor: DOMRect, height: number, viewport: { width: number; height: number }) => ({
+    left: EDGE,
+    top: Math.max(EDGE, Math.min(anchor.bottom + EDGE, viewport.height - height - EDGE)),
+    width: viewport.width - 2 * EDGE,
+});

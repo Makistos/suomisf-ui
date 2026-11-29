@@ -120,16 +120,38 @@ describe("HoverCard", () => {
         expect(card()?.querySelector(".wc-t")?.textContent).toBe("Toinen");
     });
 
+    const touch = (type: string, el: Element, x: number) => {
+        const e = new TouchEvent(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(e, "changedTouches", { value: [{ clientX: x, clientY: 0 }] });
+        act(() => { el.dispatchEvent(e); });
+        return e;
+    };
+
+    it("a swipe that ends on a cover opens nothing and doesn't cancel the browser's action", () => {
+        const root = two();
+        const cover = root.querySelector(".cover-a")!;
+        touch("touchstart", cover, 0);
+        touch("touchmove", cover, 40);
+        const end = touch("touchend", cover, 40);
+        expect(card()).toBeNull();
+        expect(end.defaultPrevented).toBe(false);
+    });
+
+    it("scrolling an element (the phone shelf) closes the card", () => {
+        const root = two();
+        enter(root.querySelector(".cover-a")!);
+        wait(300);
+        act(() => { root.dispatchEvent(new Event("scroll")); });
+        expect(card()).toBeNull();
+    });
+
     it("opens on the first touch tap instead of following the link", () => {
         const root = two();
         const cover = root.querySelector(".cover-a")!;
         // the tap's end opens the card and cancels the click that would follow it (Firefox sends no click to cancel)
-        const end = new TouchEvent("touchend", { bubbles: true, cancelable: true });
-        act(() => {
-            cover.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
-            cover.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, cancelable: true }));
-            cover.dispatchEvent(end);
-        });
+        act(() => { cover.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })); });
+        touch("touchstart", cover, 10);
+        const end = touch("touchend", cover, 12);
         expect(end.defaultPrevented).toBe(true);
         expect(card()).not.toBeNull();
         expect(card()?.querySelector('button[aria-label="Sulje"]')).not.toBeNull();

@@ -94,6 +94,31 @@ test.describe('on Kirjaehdotukset', () => {
         await page.unrouteAll({ behavior: 'ignoreErrors' });
     });
 
+    test('a description of several paragraphs keeps them apart', async ({ adminPage: page }) => {
+        await openSuggestions(page);
+        await page.route('**/api/works/*', async route => {
+            const response = await route.fetch();
+            const body = await response.json();
+            await route.fulfill({ response, json: { ...body, description: '<p>Ensimmäinen kappale loppuu.</p><p>Toinen alkaa.</p>' } });
+        });
+        await covers(page).first().hover();
+        const desc = cardEl(page).locator('.wc-desc');
+        await expect(desc).toBeVisible({ timeout: 5000 });
+        // innerText reports a break between <p>s even when they render glued together; measure what the reader sees instead:
+        // the second paragraph starts on a new line, or at least a space's width after the first one ends
+        const gap = await desc.evaluate(el => {
+            const [a, b] = [...el.querySelectorAll('p')].map(p => p.firstChild as Text);
+            const r = document.createRange();
+            r.setStart(a, a.length - 1); r.setEnd(a, a.length);
+            const end = r.getBoundingClientRect();
+            r.setStart(b, 0); r.setEnd(b, 1);
+            const start = r.getBoundingClientRect();
+            return start.top > end.top + 2 ? 99 : start.left - end.right;
+        });
+        expect(gap).toBeGreaterThanOrEqual(2);
+        await page.unrouteAll({ behavior: 'ignoreErrors' });
+    });
+
     test('the open card has no accessibility violations, light and dark', async ({ adminPage: page }) => {
         await openSuggestions(page);
         await covers(page).first().hover();

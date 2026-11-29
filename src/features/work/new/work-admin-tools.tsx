@@ -5,6 +5,7 @@ import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Toast } from "primereact/toast";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 
@@ -80,11 +81,11 @@ export const WorkAdminTools = ({ work, workId, onFormOpen }: {
             <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
             <SpeedDial model={items} direction="up" className="fixed-dial" showIcon="pi pi-plus" hideIcon="pi pi-times"
                 buttonClassName="p-button-primary" />
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={open === "new" ? "Uusi teos" : "Teoksen muokkaus"}
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={open === "new" ? <FormTitle action="Uusi teos" /> : <FormTitle action="Muokkaa teosta" name={work.title} />}
                 visible={open === "new" || open === "edit"} onHide={close}>
                 {(open === "new" || open === "edit") && <WorkForm workId={open === "edit" ? workId : null} onSubmitCallback={saved} />}
             </FormDialog>
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Uusi painos" visible={open === "edition"} onHide={close}>
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Uusi painos" name={work.title} />} visible={open === "edition"} onHide={close}>
                 {open === "edition" && <EditionForm editionid={null} work={work} onSubmitCallback={saved} />}
             </FormDialog>
             <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Novellit" visible={open === "stories"} onHide={close}>

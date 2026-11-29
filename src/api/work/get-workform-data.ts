@@ -18,7 +18,8 @@ const convToForm = (work: Work): WorkFormData => ({
     misc: work.misc ? work.misc : '',
     bookseries: work.bookseries,
     bookseriesnum: work.bookseriesnum,
-    bookseriesorder: work.bookseriesorder,
+    // 0 without a series means none: shown and saved empty (forms.md, decided 2026-11-29)
+    bookseriesorder: !work.bookseries && !work.bookseriesorder ? null : work.bookseriesorder,
     contributions: [],
     work_type: work.work_type,
     links: work.links.length > 0 ? work.links : [{ link: '', description: '' }]

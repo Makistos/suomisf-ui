@@ -18,7 +18,9 @@ interface ContributorFieldProps {
     // register: UseFormRegister<T>
     defValues?: Contribution[],
     contributionTarget: string,
-    disabled: boolean
+    disabled: boolean,
+    /** When the form's section heading already says "Tekijät". */
+    hideLabel?: boolean
 }
 // interface ContributorFieldProps {
 //     id: string,
@@ -227,7 +229,7 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, onRemove }: C
 }
 
 export const ContributorField = (
-    { id, disabled, contributionTarget = '' }: ContributorFieldProps) => {
+    { id, disabled, contributionTarget = '', hideLabel }: ContributorFieldProps) => {
     const { control } = useFormContext();
 
     const { fields, append, remove } = useFieldArray({
@@ -244,7 +246,7 @@ export const ContributorField = (
     // }
     return (
         <FormRows id={id} label="Tekijät" columns={["Henkilö", "Rooli", "Lisätieto"]} template="minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.5fr)"
-            addLabel="Lisää tekijä" onAdd={() => append(emptyContributor)} disabled={disabled} empty={fields.length === 0}>
+            addLabel="Lisää tekijä" onAdd={() => append(emptyContributor)} disabled={disabled} empty={fields.length === 0} hideLabel={hideLabel}>
             {fields.map((field, index) =>
                 <ContributorRow key={field.id} id={id} index={index}
                     contributionTarget={contributionTarget}

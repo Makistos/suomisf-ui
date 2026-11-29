@@ -67,7 +67,7 @@ test('admin can create, edit and delete an edition, and the owners panel appears
 
     // Edit - EditionDetails' pencil/trash buttons are icon-only too.
     await reloadedCard.locator('.pi-pencil').click();
-    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Painoksen muokkaus' });
+    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa painosta' });
     const editedMarker = `${marker}_edited`;
     await editDialog.locator('input[name="misc"]').fill(editedMarker);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();

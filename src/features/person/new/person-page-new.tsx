@@ -296,6 +296,7 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
             </Dialog>
             {admin && (
                 <PersonAdminTools person={person} issueCount={issues.length} editWorkId={editWorkId}
+                    editWorkTitle={editWorkId !== null ? personWorks(person).find(w => w.id === editWorkId)?.title : undefined}
                     onEditWorkClose={() => setEditWorkId(null)} onFormOpen={setEditing} />
             )}
         </main>

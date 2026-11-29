@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1 and 2 done 2026-11-29 · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–3 done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -228,6 +228,35 @@ The shared fields rewritten on them with the same props, so every form changed a
   group naming, section heading, the dropdown's label, rows with column names and named buttons, the kept last row, chips single and
   multiple, the toolbar's buttons); Playwright `tests/admin/forms.spec.ts`: every input in seven dialogs has a visible label, and five
   dialogs have no accessibility violations.
+
+### Step 3 (2026-11-29): the work and printing forms in sections
+
+- **Work form** (`work-form.tsx`): sections *Perustiedot* (Nimeke, Julkaisuvuosi, Alaotsikko, Alkuperäinen nimeke, Kieli, Tyyppi, Muuta),
+  *Kirjasarja* (Sarja, Numero, Järjestys, with one line on what numero and järjestys are), *Tekijät*, *Luokittelu* (Genret, Asiasanat),
+  *Kuvaus* (the editor and its source) and *Linkit*. The work type is six chips and the genres 18 toggle chips (`FormChoiceChips`,
+  decided). Hints: Julkaisuvuosi "Alkuteoksen vuosi", Alkuperäinen nimeke "Voi olla tyhjä kotimaisilla teoksilla", Kieli "Alkuteoksen kieli",
+  Muuta "Huomautus, joka näkyy teoksen sivulla". Columns on a wide screen (Nimeke and Julkaisuvuosi side by side, the series row as
+  8 + 2 + 2), one column on a phone.
+- ***Järjestys* without a series** (decided): `get-workform-data.ts` turns a 0 (or empty) order of a work without a series into empty,
+  so the form shows it empty and a save sends it empty; the backend stores that as none. The 1,306 zeros go as those works are saved
+  (each such save also logs the change *Kirjasarjan järjestys* 0 → empty).
+- **Printing form** (`edition-form.tsx`): sections *Painos* (Nimi, Vuosi, Alaotsikko, Laitos with a hint, Painos, Painopaikka, ISBN),
+  *Kustantaja ja sarja*, *Tekijät*, *Kirja esineenä* (Sivuja, Korkeus "senttimetreinä", Sidonta as chips, Kansipaperi and Ylivetokannet
+  as *On / Ei / Ei tiedossa*) and *Lähde ja tila* (Lähde, Muuta, *Tarkastettu kirjasta*). Required Nimi and Vuosi now say so
+  ("Pakollinen kenttä"; before they turned red without a message).
+- ***Lähde* as it renders** (decided): the stored catalogue line through the site's sanitizer (`safeHtml`, DOMPurify), so
+  "&lt;b&gt;Vihreä matka&lt;/b&gt;. Gummerus 1979." shows the title in bold; *Muokkaa lähdettä* opens the text, focused; an empty source
+  opens as the text field.
+- **Titles name the record** (`FormTitle`): "Muokkaa teosta" above *Dyynin messias*, "Muokkaa painosta" above *Vihreä matka, 1. painos
+  1979*, "Uusi painos" above the work's title, on the new and current work pages, the old printing page and the person pages' work lists.
+- **No repeated labels:** where a section heading already says it (Tekijät, Kuvaus, Linkit), the field's own label is for screen readers
+  only (`hideLabel`).
+- **Heights** (at 1400 px, dialog 700 px wide): work 1,972 px (1,829 before step 1), on a phone 3,338 (2,935); printing 1,369 (1,095 for
+  *Vihreä matka* before). The genres and type in view cost the most, on a phone where the 18 genres wrap to six rows; *Tallenna* comes
+  into view in the footer in step 5.
+- **Tests:** `tests/admin/forms.spec.ts`: the work form's sections, title, chips, *Järjestys* shown and sent empty, genres sent as chosen;
+  the printing form's sections, title, chips, *Lähde* rendered and editable. `work.spec.ts` and `changes-audit.spec.ts` choose the type
+  from the chips.
 
 ## Tests
 

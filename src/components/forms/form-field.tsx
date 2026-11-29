@@ -21,6 +21,8 @@ interface FormFieldProps {
     error?: string;
     /** Several controls (chips, rows): the label names the group instead of pointing at one control. */
     group?: boolean;
+    /** The label only for screen readers, when a section heading above already says it on screen. */
+    labelHidden?: boolean;
     className?: string;
     children: ReactNode;
 }
@@ -29,7 +31,8 @@ interface FormFieldProps {
  * One field (docs/ui-redesign/pages/forms.md, step 2): its label above it, always visible and in the same place whether the field is empty
  * or filled; a required field marked with *; a hint under it, which an error replaces, so no line is kept empty for errors.
  */
-export const FormField = ({ id, label, required, hint, error, group, className, children }: FormFieldProps) => {
+export const FormField = ({ id, label, required, hint, error, group, labelHidden, className, children }: FormFieldProps) => {
+    const labelClass = classNames("form-field-label", { "p-hidden-accessible": labelHidden });
     const text = (
         <>
             {typeof label === "string" ? label.trim() : label}
@@ -40,14 +43,22 @@ export const FormField = ({ id, label, required, hint, error, group, className, 
         <div className={classNames("form-field", { "form-field-invalid": !!error }, className)}
             role={group ? "group" : undefined} aria-labelledby={group && label ? `${id}-label` : undefined}>
             {label && (group
-                ? <span id={`${id}-label`} className="form-field-label">{text}</span>
-                : <label htmlFor={id} className="form-field-label">{text}</label>)}
+                ? <span id={`${id}-label`} className={labelClass}>{text}</span>
+                : <label htmlFor={id} className={labelClass}>{text}</label>)}
             {children}
             {error ? <small id={`${id}-error`} className="form-field-error">{error}</small>
                 : hint ? <small id={`${id}-hint`} className="form-field-hint">{hint}</small> : null}
         </div>
     );
 };
+
+/** A dialog's title that names the record (forms.md 1): "Muokkaa teosta" above "Dyynin messias". */
+export const FormTitle = ({ action, name }: { action: string; name?: string | null }) => (
+    <span className="form-title">
+        {/* the space keeps the two read as words: "Muokkaa teosta Dyynin messias" */}
+        {name ? <><span className="form-title-action">{action}</span>{" "}<span className="form-title-name">{name}</span></> : action}
+    </span>
+);
 
 /** A titled part of a long form (forms.md 2). */
 export const FormSection = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
@@ -61,13 +72,15 @@ export const FormSection = ({ id, title, children }: { id: string; title: string
  * Repeated rows (authors, links, aliases; forms.md 4): the column names above the rows on a wide screen and above each field on a phone,
  * a named delete button on each row, and one add button under them. `template` is the rows' grid columns, e.g. "2fr 1.3fr 1.5fr".
  */
-export const FormRows = ({ id, label, columns, template, addLabel, onAdd, disabled, hint, children, empty }: {
+export const FormRows = ({ id, label, columns, template, addLabel, onAdd, disabled, hint, children, empty, hideLabel }: {
     id: string; label: string; columns: string[]; template: string; addLabel: string; onAdd: () => void; disabled?: boolean;
     hint?: ReactNode; children: ReactNode; empty: boolean;
+    /** The label only for screen readers, when a section heading above already says it on screen. */
+    hideLabel?: boolean;
 }) => (
     <div className="form-field form-rows" role="group" aria-labelledby={`${id}-label`} id={id}
         style={{ "--form-rows-template": template } as CSSProperties}>
-        <span id={`${id}-label`} className="form-field-label">{label}</span>
+        <span id={`${id}-label`} className={classNames("form-field-label", { "p-hidden-accessible": hideLabel })}>{label}</span>
         {!empty && (
             <div className="form-rows-head" aria-hidden="true">
                 {columns.map(c => <span key={c}>{c}</span>)}

@@ -27,14 +27,14 @@ async function ready(page: Page, header: string | RegExp, save: RegExp = /^(Tall
 }
 
 const openers: [string, string | RegExp, (page: Page) => Promise<void>][] = [
-    ['work, new page', 'Teoksen muokkaus', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
-    ['work, current page', 'Teoksen muokkaus', async page => { await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
+    ['work, new page', 'Muokkaa teosta', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
+    ['work, current page', 'Muokkaa teosta', async page => { await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
     ['new work from the main menu', 'Uusi teos', async page => {
         await page.goto('/faq');
         await page.getByRole('menuitem', { name: 'Ylläpito' }).click();
         await page.getByRole('menuitem', { name: 'Uusi teos' }).click();
     }],
-    ['printing', 'Painoksen muokkaus', async page => {
+    ['printing', 'Muokkaa painosta', async page => {
         await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/10');
         await page.locator('.wn-kebab').first().click({ timeout: 20000 });
         await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
@@ -97,7 +97,7 @@ async function openWork(page: Page) {
     await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/10');
     await dial(page, 'Muokkaa');
-    return ready(page, 'Teoksen muokkaus');
+    return ready(page, 'Muokkaa teosta');
 }
 
 test('with a change, Esc and × ask first and name the field; Jatka muokkausta keeps it, Hylkää muutokset closes', async ({ adminPage: page }) => {
@@ -117,7 +117,7 @@ test('with a change, Esc and × ask first and name the field; Jatka muokkausta k
     await expect(d).toHaveCount(0);
     // nothing was saved: the form opens as before
     await dial(page, 'Muokkaa');
-    const again = await ready(page, 'Teoksen muokkaus');
+    const again = await ready(page, 'Muokkaa teosta');
     await expect(again.locator('#misc')).toHaveValue('');
 });
 
@@ -184,3 +184,48 @@ test('the story form has no Poista; the story page deletes from its admin menu',
     const d = await ready(page, /Muokkaa|muokkaus/);
     await expect(d.getByRole('button', { name: 'Poista', exact: true })).toHaveCount(0);
 });
+
+// Step 3: the work and printing forms in sections.
+test('the work form: sections, the record in the title, type and genres as chips, Järjestys empty without a series', async ({ adminPage: page }) => {
+    const d = await openWork(page);
+    await expect(d.locator('.p-dialog-title')).toHaveText('Muokkaa teosta Vihreä matka');
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Kirjasarja', 'Tekijät', 'Luokittelu', 'Kuvaus', 'Linkit']);
+    const type = d.getByRole('group', { name: 'Tyyppi', exact: true });
+    await expect(type.getByRole('button', { name: 'Romaani' })).toHaveAttribute('aria-pressed', 'true');
+    const genres = d.getByRole('group', { name: 'Genret', exact: true });
+    await expect(genres.getByRole('button', { name: 'Fantasia', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // Vihreä matka has no series and order 0 in the data: shown empty, and saved empty
+    await expect(d.locator('#bookseriesorder')).toHaveValue('');
+    let sent: Record<string, unknown> | null = null;
+    await page.route('**/api/works', async route => {
+        if (route.request().method() !== 'PUT') return route.continue();
+        sent = route.request().postDataJSON().data;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '10' });
+    });
+    await genres.getByRole('button', { name: 'Kauhu', exact: true }).click();
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect.poll(() => sent).not.toBeNull();
+    expect(sent!.bookseriesorder).toBeNull();
+    expect((sent!.genres as { name: string }[]).map(g => g.name).sort()).toEqual(['Fantasia', 'Kauhu']);
+});
+
+test('the printing form: sections, the record in the title, chips for binding and covers, Lähde as it renders', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/10');
+    await page.locator('.wn-kebab').first().click({ timeout: 20000 });
+    await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
+    const d = await ready(page, 'Muokkaa painosta');
+    await expect(d.locator('.p-dialog-title')).toHaveText('Muokkaa painosta Vihreä matka, 1. painos 1979');
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Painos', 'Kustantaja ja sarja', 'Tekijät', 'Kirja esineenä', 'Lähde ja tila']);
+    await expect(d.getByRole('group', { name: 'Sidonta', exact: true }).getByRole('button', { name: 'Sidottu' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(d.getByRole('group', { name: 'Kansipaperi', exact: true }).getByRole('button', { name: 'On' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(d.getByRole('group', { name: 'Ylivetokannet', exact: true }).getByRole('button', { name: 'Ei tiedossa' })).toHaveAttribute('aria-pressed', 'true');
+    // the source line renders: its <b> is bold text, not "<b>" characters
+    const source = d.locator('.form-source');
+    await expect(source.locator('b')).toHaveText('Vihreä matka');
+    await expect(source).not.toContainText('<b>');
+    await d.getByRole('button', { name: 'Muokkaa lähdettä' }).click();
+    await expect(d.locator('#imported_string')).toHaveValue(/^<b>Vihreä matka<\/b>/);
+    await expect(d.locator('#imported_string')).toBeFocused();
+});
+

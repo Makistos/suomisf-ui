@@ -14,8 +14,8 @@ import { LinksField } from '../../../components/forms/links-field';
 import { HttpStatusResponse } from "../../../services/user-service"
 import { FormInputText } from '../../../components/forms/field/form-input-text';
 import { FormInputNumber } from '../../../components/forms/field/form-input-number';
-import { FormMultiSelect } from '../../../components/forms/field/form-multi-select';
-import { FormDropdown } from '../../../components/forms/field/form-dropdown';
+import { FormChoiceChips } from '../../../components/forms/field/form-choice-chips';
+import { FormSection } from '../../../components/forms/form-field';
 import { FormAutoComplete } from '../../../components/forms/field/form-auto-complete';
 import { FormEditor } from '../../../components/forms/field/form-editor';
 import { getWorkFormData } from '@api/work/get-workform-data';
@@ -192,161 +192,77 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
         <form onSubmit={
           methods.handleSubmit(
             (values) => onSubmit(values, { onSuccess: () => methods.reset() }))}>
-          <div className="formgrid grid">
-            <div className="field col-12">
-              <FormInputText
-                name="title"
-                methods={methods}
-                label="Nimeke"
-                rules={required_rule}
-                autoFocus
-                disabled={disabled}
-              />
+          {/* sections in the order an admin fills them in (forms.md 2, step 3) */}
+          <FormSection id="work-basic" title="Perustiedot">
+            <div className="formgrid grid">
+              <div className="field col-12 md:col-8">
+                <FormInputText name="title" methods={methods} label="Nimeke" rules={required_rule} autoFocus disabled={disabled} />
+              </div>
+              <div className="field col-12 md:col-4">
+                <FormInputNumber name="pubyear" methods={methods} label="Julkaisuvuosi" rules={required_rule} disabled={disabled}
+                  hint="Alkuteoksen vuosi" />
+              </div>
+              <div className="field col-12">
+                <FormInputText name="subtitle" methods={methods} label="Alaotsikko" disabled={disabled} />
+              </div>
+              <div className="field col-12 md:col-8">
+                <FormInputText name="orig_title" methods={methods} label="Alkuperäinen nimeke" disabled={disabled}
+                  hint="Voi olla tyhjä kotimaisilla teoksilla" />
+              </div>
+              <div className="field col-12 md:col-4">
+                <FormAutoComplete name="language" methods={methods} label="Kieli" completeMethod={filterLanguages}
+                  suggestions={filteredLanguages} hint="Alkuteoksen kieli" />
+              </div>
+              <div className="field col-12">
+                <FormChoiceChips name="work_type" methods={methods} label="Tyyppi" options={types} rules={required_rule} disabled={disabled} />
+              </div>
+              <div className="field col-12">
+                <FormInputText name="misc" methods={methods} label="Muuta" disabled={disabled} hint="Huomautus, joka näkyy teoksen sivulla" />
+              </div>
             </div>
-            <div className="field col-12">
-              <FormInputText
-                name="subtitle"
-                methods={methods}
-                label="Alaotsikko"
-                disabled={disabled}
-              />
+          </FormSection>
+          <FormSection id="work-series" title="Kirjasarja">
+            <div className="formgrid grid">
+              <div className="field col-12 md:col-8">
+                <FormAutoComplete name="bookseries" methods={methods} label="Sarja" completeMethod={filterBookseries}
+                  suggestions={filteredBookseries} forceSelection={false} />
+              </div>
+              <div className="field col-6 md:col-2">
+                <FormInputText name="bookseriesnum" methods={methods} label="Numero" disabled={disabled} />
+              </div>
+              <div className="field col-6 md:col-2">
+                <FormInputNumber name="bookseriesorder" methods={methods} label="Järjestys" disabled={disabled} />
+              </div>
             </div>
-            <div className="field col-12">
-              <FormInputText
-                name="orig_title"
-                methods={methods}
-                label="Alkuperäinen nimeke"
-                disabled={disabled}
-              />
+            <p className="form-section-hint">Numero kuten kirjassa (esim. 8 tai 1A). Järjestys vain, jos lukujärjestys poikkeaa numerosta; muuten tyhjä.</p>
+          </FormSection>
+          <FormSection id="work-people" title="Tekijät">
+            <ContributorField id={"contributions"} disabled={disabled} contributionTarget='work' hideLabel />
+          </FormSection>
+          <FormSection id="work-class" title="Luokittelu">
+            <div className="formgrid grid">
+              <div className="field col-12">
+                <FormChoiceChips name="genres" methods={methods} label="Genret" options={genres} multiple disabled={disabled} />
+              </div>
+              <div className="field col-12">
+                <FormTagAutoComplete name="tags" methods={methods} label="Asiasanat" completeMethod={filterTags} suggestions={filteredTags}
+                  forceSelection={false} tagFunction={addNewTag} multiple placeholder='Lisää asiasana…' disabled={disabled} />
+              </div>
             </div>
-            <div className="field col-4">
-              <FormInputNumber
-                name="pubyear"
-                methods={methods}
-                label="Julkaisuvuosi"
-                rules={required_rule}
-                disabled={disabled}
-                labelClass='required-field'
-              />
+          </FormSection>
+          <FormSection id="work-description" title="Kuvaus">
+            <FormEditor name="description" label="Kuvaus" hideLabel methods={methods} style={editor_style} disabled={disabled} />
+            <div className="formgrid grid mt-3">
+              <div className="field col-12">
+                <FormInputText name="descr_attr" methods={methods} label="Kuvauksen lähde" disabled={disabled} />
+              </div>
             </div>
-            <div className="field col-8">
-              <FormAutoComplete
-                name="language"
-                methods={methods}
-                label="Kieli"
-                completeMethod={filterLanguages}
-                suggestions={filteredLanguages}
-                // forceSelection={false}
-                placeholder='Kieli'
-              />
-            </div>
-            <div className="field col-6">
-              <FormAutoComplete
-                name="bookseries"
-                methods={methods}
-                label="Kirjasarja"
-                completeMethod={filterBookseries}
-                suggestions={filteredBookseries}
-                forceSelection={false}
-                placeholder='Kirjasarja'
-              //disabled={disabled}
-              />
-            </div>
-            <div className="field col-3">
-              <FormInputText
-                name="bookseriesnum"
-                methods={methods}
-                label="Kirjasarjan numero"
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-3">
-              <FormInputNumber
-                name="bookseriesorder"
-                methods={methods}
-                label="Kirjasarjan järjestys"
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-12">
-              <FormDropdown
-                name="work_type"
-                methods={methods}
-                options={types}
-                label="Tyyppi"
-                rules={required_rule}
-                labelClass='required-field'
-                disabled={disabled}
-                checked={false}
-              />
-            </div>
-            <div className="field col-12">
-              <ContributorField
-                id={"contributions"}
-                disabled={disabled}
-                contributionTarget='work'
-              />
-            </div>
-            <div className="field col-12">
-              <FormMultiSelect
-                name="genres"
-                methods={methods}
-                label="Genret"
-                options={genres}
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-12">
-              <FormTagAutoComplete
-                name="tags"
-                methods={methods}
-                label="Asiasanat"
-                completeMethod={filterTags}
-                suggestions={filteredTags}
-                forceSelection={false}
-                tagFunction={addNewTag}
-                multiple
-                placeholder='Asiasanat'
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-12">
-              <LinksField
-                id={"links"}
-                disabled={disabled}
-                linkType="work"
-              />
-            </div>
-
-            <div className="field col-12">
-              <FormEditor
-                label="Kuvaus"
-                name="description"
-                methods={methods}
-                style={editor_style}
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-12">
-              <FormInputText
-                name="descr_attr"
-                methods={methods}
-                label="Kuvauksen lähde"
-                disabled={disabled}
-              />
-            </div>
-            <div className="field col-12">
-              <FormInputText
-                name="misc"
-                methods={methods}
-                label="Muuta"
-                disabled={disabled}
-              />
-            </div>
-            <SaveButton saving={saving} disabled={disabled} />
-          </div>
+          </FormSection>
+          <FormSection id="work-links" title="Linkit">
+            <LinksField id={"links"} disabled={disabled} linkType="work" hideLabel />
+          </FormSection>
+          <SaveButton saving={saving} disabled={disabled} />
         </form>
-        {/* <DevTool control={methods.control} /> */}
       </FormProvider>
     </div>
   )

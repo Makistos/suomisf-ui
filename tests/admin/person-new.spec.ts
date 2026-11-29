@@ -298,7 +298,7 @@ test('a person with one cover: a sentence, and a heading instead of tabs', async
 test('the admin pencil opens the work in the edit dialog', async ({ adminPage: page }) => {
     await openNew(page, LE_GUIN);
     await page.getByRole('button', { name: 'Muokkaa teosta Maameren velho' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Teoksen muokkaus' });
+    const dialog = page.getByRole('dialog', { name: 'Muokkaa teosta Maameren velho' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Tallenna' })).toBeVisible({ timeout: 20000 });
     await page.keyboard.press('Escape');

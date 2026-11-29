@@ -5,6 +5,7 @@ import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { OverlayPanel } from "primereact/overlaypanel";
 import { confirmPopup, ConfirmPopup } from "primereact/confirmpopup";
 import { Toast } from "primereact/toast";
@@ -299,7 +300,8 @@ export const EditionTable = ({ work, laitos, user, admin, ownership, prices, pic
                     </table>
                 </div>
             ))}
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Painoksen muokkaus"
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={dialog?.action === "edit" ? <FormTitle action="Muokkaa painosta"
+                    name={`${work.title}, ${editionLabel(dialog.edition)}${dialog.edition.pubyear ? ` ${dialog.edition.pubyear}` : ""}`} /> : "Muokkaa painosta"}
                 visible={dialog?.action === "edit"} onHide={() => setDialog(null)}>
                 {dialog?.action === "edit" && (
                     <EditionForm editionid={dialog.edition.id} work={work} onSubmitCallback={(status: boolean, message: string) => {

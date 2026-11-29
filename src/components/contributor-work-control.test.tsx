@@ -45,7 +45,7 @@ describe("ContributorWorkControl", () => {
 
         click(editButtons()[1]);
         await waitFor(() => expect(byText("Lomake 5")).toHaveLength(1));
-        expect(document.body.textContent).toContain("Teoksen muokkaus");
+        expect(document.body.textContent).toContain("Muokkaa teosta Luolakarhun klaani");
 
         click(byText("Tallenna")[0]);
         await actAsync();

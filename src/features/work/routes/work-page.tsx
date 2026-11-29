@@ -11,6 +11,7 @@ import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
 import { FileUpload, FileUploadHandlerEvent } from "primereact/fileupload";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SelectButton } from 'primereact/selectbutton';
@@ -691,7 +692,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         {/* Dialogs */}
                         <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
-                            header={!formData || !editWork ? "Uusi teos" : "Teoksen muokkaus"} visible={isEditVisible}
+                            header={!formData || !editWork ? <FormTitle action="Uusi teos" /> : <FormTitle action="Muokkaa teosta" name={formData.title} />} visible={isEditVisible}
                             onShow={() => onDialogShow()}
                             onHide={() => onDialogHide()}
                         >
@@ -699,7 +700,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         </FormDialog>
                         <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
-                            header="Uusi painos" visible={isEditionFormVisible}
+                            header={<FormTitle action="Uusi painos" name={workData?.title} />} visible={isEditionFormVisible}
                             onShow={() => onEditionDialogShow()}
                             onHide={() => onEditionDialogHide()}
                         >

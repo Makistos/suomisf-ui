@@ -22,7 +22,8 @@ test('an admin create shows up on the /changes audit log', async ({ adminPage })
     const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi teos' });
     await createDialog.locator('input[name="title"]').fill(title);
     await createDialog.locator('input#pubyear').fill('2024');
-    await selectOption(adminPage, createDialog.locator('.p-dropdown').first(), 'Romaani');
+    // the work type is a choice in view (forms.md step 3)
+    await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Romaani' }).click();
     await fillFirstContributor(adminPage, createDialog, 'Verne', 'Kirjoittaja');
     await createDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByRole('heading', { name: title })).toBeVisible({ timeout: 20000 });

@@ -23,7 +23,9 @@ export type LinkOwnerType =
 interface LinksFieldProps {
   id: string,
   disabled: boolean,
-  linkType: LinkOwnerType
+  linkType: LinkOwnerType,
+  /** When the form's section heading already says "Linkit". */
+  hideLabel?: boolean
 }
 
 const emptyLink: LinkType = { link: "", description: "" };
@@ -87,7 +89,7 @@ const LinkRow = ({ index, descriptions, disabled, canRemove, onRemove }: {
 }
 
 /** A record's links as rows: Osoite, Sivusto (forms.md 4). The last row can't be removed; empty it instead. */
-export const LinksField = ({ id, disabled, linkType }: LinksFieldProps) => {
+export const LinksField = ({ id, disabled, linkType, hideLabel }: LinksFieldProps) => {
   const user = useMemo(() => { return getCurrenUser() }, [])
   const [descriptions, setDescriptions] = useState<string[]>([]);
   const { control } = useFormContext();
@@ -110,7 +112,7 @@ export const LinksField = ({ id, disabled, linkType }: LinksFieldProps) => {
 
   return (
     <FormRows id={id} label="Linkit" columns={["Osoite", "Sivusto"]} template="minmax(0, 3fr) minmax(0, 1.4fr)"
-      addLabel="Lisää linkki" onAdd={() => append(emptyLink)} disabled={disabled} empty={fields.length === 0}>
+      addLabel="Lisää linkki" onAdd={() => append(emptyLink)} disabled={disabled} empty={fields.length === 0} hideLabel={hideLabel}>
       {fields.map((field, index) =>
         <LinkRow key={field.id} index={index} descriptions={descriptions} disabled={disabled} canRemove={fields.length > 1} onRemove={remove} />
       )}

@@ -29,9 +29,8 @@ test('admin can create, edit and delete a work', async ({ adminPage }) => {
     await createDialog.locator('input[name="title"]').fill(title);
     // FormInputNumber puts the id on the wrapping span, not the actual input.
     await createDialog.locator('input#pubyear').fill('2024');
-    // FormDropdown renders an empty <label> (no visible/associated text), so
-    // this is the first .p-dropdown in the form - work_type ("Tyyppi").
-    await selectOption(adminPage, createDialog.locator('.p-dropdown').first(), 'Romaani');
+    // the work type is a choice in view (forms.md step 3)
+    await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Romaani' }).click();
     await fillFirstContributor(adminPage, createDialog, 'Verne', 'Kirjoittaja');
     await createDialog.getByRole('button', { name: 'Tallenna' }).click();
 
@@ -41,7 +40,7 @@ test('admin can create, edit and delete a work', async ({ adminPage }) => {
     // Edit
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();
     await dialAction(adminPage, 'Muokkaa').click();
-    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Teoksen muokkaus' });
+    const editDialog = adminPage.getByRole('dialog').filter({ hasText: 'Muokkaa teosta' });
     await editDialog.locator('input[name="title"]').fill(editedTitle);
     await editDialog.getByRole('button', { name: 'Tallenna' }).click();
     await expect(adminPage.getByRole('heading', { name: editedTitle })).toBeVisible({ timeout: 20000 });

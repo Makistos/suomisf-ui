@@ -1,6 +1,7 @@
 import { Button } from "primereact/button";
 import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Galleria } from "primereact/galleria";
 import { Toolbar } from "primereact/toolbar";
 import { Checkbox } from "primereact/checkbox";
@@ -552,7 +553,7 @@ export const ContributorWorkControl = ({ works, personName = "", collaborationsL
             {isAdmin(currentUser) && (
                 <FormDialog maximizable blockScroll
                     className="w-full xl:w-6"
-                    header="Teoksen muokkaus"
+                    header={<FormTitle action="Muokkaa teosta" name={works.find(w => w.id === editWorkId)?.title} />}
                     visible={editWorkId !== null}
                     onHide={() => setEditWorkId(null)}
                 >

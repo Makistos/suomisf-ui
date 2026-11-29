@@ -11,6 +11,8 @@ interface FormEditorProps extends EditorProps {
   disabled: boolean,
   label?: string,
   hint?: string,
+  /** The label only for screen readers, when a section heading above already says it on screen. */
+  hideLabel?: boolean,
 }
 
 /**
@@ -30,14 +32,14 @@ export const EditorToolbar = () => (
 )
 
 /** PrimeReact's Editor (decided), with the toolbar above, its label above it, and room that grows with the text. */
-export const FormEditor = ({ name, methods, style, disabled, label, hint, ...rest }: FormEditorProps) => {
+export const FormEditor = ({ name, methods, style, disabled, label, hint, hideLabel, ...rest }: FormEditorProps) => {
   const labelId = `${useId()}-${name}`;
   return (
     <Controller
       name={name}
       control={methods.control}
       render={({ field }) => (
-        <FormField id={labelId} label={label} hint={hint} group className="form-editor">
+        <FormField id={labelId} label={label} hint={hint} group labelHidden={hideLabel} className="form-editor">
           <Editor
             {...field}
             // the room grows with the text instead of a fixed height

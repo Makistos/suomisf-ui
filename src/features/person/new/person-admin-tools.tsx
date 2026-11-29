@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
 import { Tooltip } from "primereact/tooltip";
 import { FormDialog } from "@components/forms/form-dialog";
+import { FormTitle } from "@components/forms/form-field";
 import { Toast } from "primereact/toast";
 import { ProgressSpinner } from "primereact/progressspinner";
 import { confirmDialog, ConfirmDialog } from "primereact/confirmdialog";
@@ -21,13 +22,15 @@ type Props = {
     issueCount: number;
     /** Work whose edit dialog is open (the pencil after a title), or null. */
     editWorkId: number | null;
+    /** The work's title for the dialog's title, when known. */
+    editWorkTitle?: string;
     onEditWorkClose: () => void;
     /** The person query is paused while the person form is open, as on the current page, so a refetch can't reset the form. */
     onFormOpen: (open: boolean) => void;
 };
 
 /** The admin's tools on the new person page: the same SpeedDial and dialogs as on the current page. */
-export const PersonAdminTools = ({ person, issueCount, editWorkId, onEditWorkClose, onFormOpen }: Props) => {
+export const PersonAdminTools = ({ person, issueCount, editWorkId, editWorkTitle, onEditWorkClose, onFormOpen }: Props) => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const toastRef = useRef<Toast>(null);
@@ -96,7 +99,7 @@ export const PersonAdminTools = ({ person, issueCount, editWorkId, onEditWorkClo
                 visible={awardsVisible} onHide={() => { setAwardsVisible(false); refresh(); }}>
                 <AwardedForm personId={String(person.id)} onClose={() => { setAwardsVisible(false); refresh(); }} />
             </FormDialog>
-            <FormDialog maximizable blockScroll className="w-full xl:w-6" header="Teoksen muokkaus"
+            <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Muokkaa teosta" name={editWorkTitle} />}
                 visible={editWorkId !== null} onHide={onEditWorkClose}>
                 {editWorkId !== null && (
                     <Suspense fallback={<div className="flex justify-content-center p-4"><ProgressSpinner style={{ width: "3rem", height: "3rem" }} /></div>}>

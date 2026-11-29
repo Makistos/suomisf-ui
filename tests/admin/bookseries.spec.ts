@@ -15,7 +15,7 @@ test('admin can create, edit and delete a bookseries', async ({ adminPage }) => 
     await dialAction(adminPage, 'Uusi kirjasarja').click();
     const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi kirjasarja' });
     await createDialog.locator('input[name="name"]').fill(name);
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää kirjasarja' }).click();
     await expect(adminPage.getByRole('heading', { name })).toBeVisible({ timeout: 20000 });
     // A new series, not series 1 renamed (the form used to get the page's series).
     await expect(adminPage).not.toHaveURL(/\/bookseries\/1$/);

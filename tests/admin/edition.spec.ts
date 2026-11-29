@@ -24,7 +24,7 @@ test('admin can create, edit and delete an edition, and the owners panel appears
     // Edition-level contributor roles differ from work-level ones (no
     // "Kirjoittaja"/author here - that belongs to the work, not the print run).
     await selectOption(adminPage, createDialog.locator('.p-dropdown', { hasText: 'Rooli' }), 'Kääntäjä');
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää painos' }).click();
     await expect(adminPage.getByText('Tallentaminen onnistui')).toBeVisible({ timeout: 20000 });
 
     // The default "Lyhyt" view groups similar editions together and may not

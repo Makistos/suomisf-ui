@@ -218,8 +218,8 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                         <Button
                             type="button"
                             icon="pi pi-times"
-                            severity="danger"
-                            size="small"
+                            text
+                            className="form-rows-remove"
                             aria-label={`Poista teos ${item.title}`}
                             title={`Poista teos ${item.title}`}
                             onClick={() => removeFromSelected(item.id)}
@@ -304,9 +304,8 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
         <div className="card mt-3">
             <DialogChanges changes={() => (listChanged() ? ["omnibus"] : [])} />
             <div className="grid">
-                <div className="flex flex-stretch field col-12 align-items-center justify-content-center">
-                    <div className="grid col-12 align-items-center justify-content-center">
-                        <FormField id="omnibus-person" label="Henkilö" className="mr-3">
+                <div className="form-picker-search field col-12">
+                        <FormField id="omnibus-person" label="Henkilö">
                             <AutoComplete
                                 inputId="omnibus-person"
                                 field="name"
@@ -321,7 +320,7 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 itemTemplate={personTemplate}
                             />
                         </FormField>
-                        <FormField id="omnibus-work" label="Teos" className="mr-3">
+                        <FormField id="omnibus-work" label="Teos">
                             <Dropdown
                                 inputId="omnibus-work"
                                 name="works"
@@ -331,7 +330,7 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 optionLabel="title"
                                 itemTemplate={dropDownWorkTemplate}
                                 filter
-                                className="w-20rem"
+                                className="w-full"
                                 placeholder="Valitse henkilön teos"
                             />
                         </FormField>
@@ -340,7 +339,6 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 Lisää
                             </Button>
                         </span>
-                    </div>
                 </div>
                 <div className="field col-12">
                     <h4 className="mb-2">Valitut teokset</h4>

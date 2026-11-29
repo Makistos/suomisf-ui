@@ -17,7 +17,7 @@ test('admin can create, edit and delete a person', async ({ adminPage }) => {
     const createDialog = adminPage.getByRole('dialog').filter({ hasText: 'Uusi henkilö' });
     await createDialog.locator('input[name="name"]').fill(name);
     await createDialog.locator('input[name="alt_name"]').fill(name);
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää henkilö' }).click();
 
     // A successful create navigates to /people/<new id>
     await expect(adminPage.getByRole('heading', { name })).toBeVisible({ timeout: 20000 });

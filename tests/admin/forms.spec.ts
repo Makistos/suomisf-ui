@@ -17,9 +17,11 @@ const formDialog = (page: Page, header: string | RegExp) =>
     page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: header }) });
 const confirm = (page: Page) => page.locator('.form-dialog-confirm');
 
-async function ready(page: Page, header: string | RegExp, save: RegExp = /^Tallenna$/) {
+// Tallenna, or on a new record Lisää teos, Lisää painos… (forms.md 6)
+async function ready(page: Page, header: string | RegExp, save: RegExp = /^(Tallenna|Lisää \S+)$/) {
     const d = formDialog(page, header);
-    await expect(d.getByRole('button', { name: save })).toBeVisible({ timeout: 20000 });
+    // in the footer: Lisää tekijä and Lisää linkki are in the form
+    await expect(d.locator('.p-dialog-footer').getByRole('button', { name: save })).toBeVisible({ timeout: 20000 });
     await page.waitForLoadState('networkidle');
     // let the description editor and the contributor rows settle: they must not count as changes
     await page.waitForTimeout(700);
@@ -148,6 +150,7 @@ test('a failed save keeps the dialog and the text and says why; two clicks send 
     await save.click();
     const busy = d.getByRole('button', { name: 'Tallennetaan…' });
     await expect(busy).toBeDisabled();
+    await expect(d.getByRole('button', { name: 'Peruuta' })).toBeDisabled();
     await busy.click({ force: true }).catch(() => undefined);
     const alert = d.getByRole('alert');
     await expect(alert).toContainText('Tallennus epäonnistui: testivirhe.', { timeout: 10000 });
@@ -160,6 +163,8 @@ test('a failed save keeps the dialog and the text and says why; two clicks send 
     await expect(d).toHaveCount(0, { timeout: 10000 });
     await expect(confirm(page)).toBeHidden();
     expect(puts).toBe(2);
+    // the dialog says it went through (forms.md 8)
+    await expect(page.locator('.p-toast-message', { hasText: 'Tallennettu' })).toBeVisible();
 });
 
 test('the awards form (TanStack Form) also keeps its dialog when the save fails', async ({ adminPage: page }) => {
@@ -332,5 +337,107 @@ test('the prices dialog: a half-filled price counts as unsaved', async ({ adminP
     await expect(confirm(page)).toContainText('Muutit kenttää Hinta.');
     await confirm(page).getByRole('button', { name: 'Hylkää muutokset' }).click();
     await expect(prices).toHaveCount(0);
+});
+
+// Step 5: the identity look; the footer with Peruuta and Tallenna in view and the unsaved fields named; the changed-field mark.
+const inView = async (page: Page, target: ReturnType<Page['locator']>) => {
+    const b = await target.boundingBox();
+    const v = page.viewportSize()!;
+    return !!b && b.y >= 0 && b.y + b.height <= v.height && b.x >= 0 && b.x + b.width <= v.width;
+};
+
+test('the footer stays in view and names what is unsaved; a changed field is marked; Peruuta asks like Esc', async ({ adminPage: page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const d = await openWork(page);
+    const footer = d.locator('.form-dialog-footer');
+    await expect(footer).toHaveText(/Ei tallentamattomia muutoksia/);
+    expect(Math.round((await d.boundingBox())!.width)).toBe(760);
+    // the form is longer than the window, and its buttons are in view without scrolling
+    expect(await d.locator('.p-dialog-content').evaluate(e => e.scrollHeight > e.clientHeight)).toBe(true);
+    expect(await inView(page, footer.getByRole('button', { name: 'Tallenna' }))).toBe(true);
+    expect(await inView(page, footer.getByRole('button', { name: 'Peruuta' }))).toBe(true);
+    // one Tallenna for the admin: the form's own submit button (for Enter) is hidden
+    await expect(d.getByRole('button', { name: 'Tallenna' })).toHaveCount(1);
+
+    const subtitle = d.locator('#subtitle');
+    const was = await subtitle.inputValue();
+    await d.locator('#misc').fill('e2e muutos');
+    await subtitle.fill('e2e alaotsikko');
+    await expect(footer).toContainText('2 muutosta tallentamatta: Alaotsikko, Muuta');
+    await expect(d.locator('.form-field-changed')).toHaveCount(2);
+    // back to what was saved: no longer a change
+    await subtitle.fill(was);
+    await expect(footer).toContainText('1 muutos tallentamatta: Muuta');
+    await expect(d.locator('.form-field-changed')).toHaveCount(1);
+
+    await footer.getByRole('button', { name: 'Peruuta' }).click();
+    await expect(confirm(page)).toContainText('Muutit kenttää Muuta.');
+    await confirm(page).getByRole('button', { name: 'Jatka muokkausta' }).click();
+    await expect(d.locator('#misc')).toHaveValue('e2e muutos');
+    await footer.getByRole('button', { name: 'Peruuta' }).click();
+    await confirm(page).getByRole('button', { name: 'Hylkää muutokset' }).click();
+    await expect(d).toHaveCount(0);
+
+    // without changes Peruuta closes at once
+    await dial(page, 'Muokkaa');
+    const again = await ready(page, 'Muokkaa teosta');
+    await again.getByRole('button', { name: 'Peruuta' }).click();
+    await expect(again).toHaveCount(0);
+    await expect(confirm(page)).toBeHidden();
+});
+
+test('Enter in a field saves as Tallenna does', async ({ adminPage: page }) => {
+    const d = await openWork(page);
+    let puts = 0;
+    await page.route('**/api/works', route => {
+        if (route.request().method() !== 'PUT') return route.continue();
+        puts++;
+        // no real save
+        return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ msg: 'enter-virhe' }) });
+    });
+    await d.locator('#misc').fill('e2e enter');
+    await d.locator('#misc').press('Enter');
+    await expect(d.getByRole('alert')).toContainText('Tallennus epäonnistui: enter-virhe.', { timeout: 10000 });
+    expect(puts).toBe(1);
+});
+
+test('a new record says what Tallenna does: Lisää teos', async ({ adminPage: page }) => {
+    await page.goto('/faq');
+    await page.getByRole('menuitem', { name: 'Ylläpito' }).click();
+    await page.getByRole('menuitem', { name: 'Uusi teos' }).click();
+    const d = await ready(page, 'Uusi teos', /^Lisää teos$/);
+    await expect(d.getByRole('button', { name: 'Tallenna' })).toHaveCount(0);
+});
+
+test('on a phone the dialog fills the screen with no sideways scroll, and its buttons are in view', async ({ adminPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const d = await openWork(page);
+    expect(Math.round((await d.boundingBox())!.width)).toBe(390);
+    expect(await d.locator('.p-dialog-content').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+    expect(await inView(page, d.getByRole('button', { name: 'Tallenna' }))).toBe(true);
+    expect(await inView(page, d.getByRole('button', { name: 'Peruuta' }))).toBe(true);
+    // the changed-fields line is for a wide screen
+    await expect(d.locator('.form-dialog-status')).toBeHidden();
+});
+
+for (const scheme of ['light', 'dark'] as const) {
+    test(`the work dialog in the identity look, ${scheme}: its colours, and no accessibility violations`, async ({ adminPage: page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        const d = await openWork(page);
+        const sheet = await d.evaluate(e => getComputedStyle(e).backgroundColor);
+        expect(sheet).toBe(scheme === 'dark' ? 'rgb(27, 28, 35)' : 'rgb(255, 255, 255)');
+        expect(await d.locator('.p-dialog-title').evaluate(e => getComputedStyle(e).fontFamily)).toContain('PN Literata');
+        await d.locator('#misc').fill('e2e');
+        await expectAccessible(page, { include: '.p-dialog' });
+    });
+}
+
+test('the prices dialog keeps its own buttons and has no empty footer', async ({ adminPage: page }) => {
+    await page.goto('/works/10');
+    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
+    await page.locator('button:has(.pi-euro)').first().click();
+    const prices = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: /^Hinnat/ }) });
+    await expect(prices.getByRole('button', { name: 'Lisää hinta' })).toBeVisible({ timeout: 20000 });
+    await expect(prices.locator('.p-dialog-footer')).toBeHidden();
 });
 

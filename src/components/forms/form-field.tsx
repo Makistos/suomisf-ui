@@ -23,6 +23,8 @@ interface FormFieldProps {
     group?: boolean;
     /** The label only for screen readers, when a section heading above already says it on screen. */
     labelHidden?: boolean;
+    /** The value differs from the saved one: a thin mark at the field's left edge (forms.md 6). */
+    changed?: boolean;
     className?: string;
     children: ReactNode;
 }
@@ -31,7 +33,7 @@ interface FormFieldProps {
  * One field (docs/ui-redesign/pages/forms.md, step 2): its label above it, always visible and in the same place whether the field is empty
  * or filled; a required field marked with *; a hint under it, which an error replaces, so no line is kept empty for errors.
  */
-export const FormField = ({ id, label, required, hint, error, group, labelHidden, className, children }: FormFieldProps) => {
+export const FormField = ({ id, label, required, hint, error, group, labelHidden, changed, className, children }: FormFieldProps) => {
     const labelClass = classNames("form-field-label", { "p-hidden-accessible": labelHidden });
     const text = (
         <>
@@ -40,7 +42,7 @@ export const FormField = ({ id, label, required, hint, error, group, labelHidden
         </>
     );
     return (
-        <div className={classNames("form-field", { "form-field-invalid": !!error }, className)}
+        <div className={classNames("form-field", { "form-field-invalid": !!error, "form-field-changed": changed }, className)}
             role={group ? "group" : undefined} aria-labelledby={group && label ? `${id}-label` : undefined}>
             {label && (group
                 ? <span id={`${id}-label`} className={labelClass}>{text}</span>

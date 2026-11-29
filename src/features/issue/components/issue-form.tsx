@@ -241,7 +241,7 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                             name="magazine_id"
                             methods={methods}
                         />
-                        <SaveButton saving={saving} />
+                        <SaveButton saving={saving} adds={!data.id ? "numero" : undefined} />
                     </div>
                 </form>
             </FormProvider>

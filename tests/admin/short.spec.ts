@@ -33,7 +33,7 @@ test('admin can create a new short story via the work shorts picker', async ({ a
     await adminPage.locator('.p-autocomplete-item').first().click();
     await selectOption(adminPage, shortDialog.locator('.p-dropdown', { hasText: 'Rooli' }), 'Kirjoittaja');
 
-    await shortDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await shortDialog.getByRole('button', { name: 'Lisää novelli' }).click();
     await expect(shortDialog).not.toBeVisible({ timeout: 20000 });
 
     // Back in the picker, the new short should now be in the working list -

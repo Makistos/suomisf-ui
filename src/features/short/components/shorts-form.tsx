@@ -205,7 +205,7 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                             <FormEditor label="Muistiinpanot" hideLabel name="notes" methods={methods} style={{ height: '150px' }} disabled={disabled} />
                         </FormSection>
                         {/* Poista is in the story page's admin menu, behind a confirmation (forms.md step 1) */}
-                        <SaveButton saving={saving} disabled={disabled} />
+                        <SaveButton saving={saving} disabled={disabled} adds={!methods.getValues("id") ? "novelli" : undefined} />
                     </form>
                     {/* <DevTool control={methods.control} /> */}
                 </FormProvider>

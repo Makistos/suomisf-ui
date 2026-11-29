@@ -207,7 +207,7 @@ const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) =>
                 checked={false}
               />
             </div>
-            <SaveButton saving={saving} disabled={disabled} />
+            <SaveButton saving={saving} disabled={disabled} adds={!methods.getValues("id") ? "kirjasarja" : undefined} />
           </div>
         </form>
       </FormProvider>

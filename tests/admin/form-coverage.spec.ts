@@ -77,7 +77,7 @@ test('an issue: update, add and remove a story in its contents, then delete it',
     const m = dialog(page, 'Uusi lehti');
     await m.locator('input[name="name"]').fill(name);
     await m.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Fanzine' }).click();
-    await m.getByRole('button', { name: 'Tallenna' }).click();
+    await m.getByRole('button', { name: 'Lisää lehti' }).click();
     // the new magazine's own page, not the one the form was opened on
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 20000 });
     await expect(page).not.toHaveURL(/\/magazines\/6$/);
@@ -88,7 +88,7 @@ test('an issue: update, add and remove a story in its contents, then delete it',
     await n.locator('input[name="cover_number"]').fill('1/2026');
     await n.locator('input#count').fill('1');
     await n.locator('input#year').fill('2026');
-    await n.getByRole('button', { name: 'Tallenna' }).click();
+    await n.getByRole('button', { name: 'Lisää numero' }).click();
     await expect(n).toHaveCount(0, { timeout: 20000 });
     await expect.poll(async () => (await getJson(page, `magazines/${magazineId}`)).issues?.length ?? 0, { timeout: 20000 }).toBe(1);
     const issueId = (await getJson(page, `magazines/${magazineId}`)).issues[0].id;

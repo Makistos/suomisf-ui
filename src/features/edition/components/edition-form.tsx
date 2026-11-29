@@ -323,7 +323,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
               </div>
             </div>
           </FormSection>
-          <SaveButton saving={saving} disabled={disabled} />
+          <SaveButton saving={saving} disabled={disabled} adds={!data?.id ? "painos" : undefined} />
         </form>
       </FormProvider>
     </div>

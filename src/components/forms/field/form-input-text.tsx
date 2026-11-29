@@ -22,7 +22,7 @@ export const FormInputText = ({ name, methods, rules, label, labelClass, hint, .
       const error = fieldState.error?.message?.toString();
       const required = isRequired(rules, labelClass);
       return (
-        <FormField id={name} label={label} required={required} hint={hint} error={error}>
+        <FormField id={name} changed={fieldState.isDirty} label={label} required={required} hint={hint} error={error}>
           <InputText
             {...field}
             id={name}

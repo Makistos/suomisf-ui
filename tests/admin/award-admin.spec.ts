@@ -13,7 +13,7 @@ test('admin creates a domestic award and renames it', async ({ adminPage }) => {
     // The "Kotimainen" label floats over the box; click the box itself.
     await dialog.locator('.p-checkbox').first().click();
     await expect(dialog.locator('#domestic')).toBeChecked();
-    await dialog.getByRole('button', { name: 'Tallenna' }).click();
+    await dialog.getByRole('button', { name: 'Lisää palkinto' }).click();
     await expect(dialog).not.toBeVisible({ timeout: 20000 });
 
     // Listed among the domestic awards (they come before the foreign ones).

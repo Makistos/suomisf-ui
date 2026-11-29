@@ -6,6 +6,7 @@ import { Checkbox } from 'primereact/checkbox';
 import { Column } from 'primereact/column';
 import { ConfirmPopup, confirmPopup } from 'primereact/confirmpopup';
 import { DialogChanges, FormDialog } from '@components/forms/form-dialog';
+import { FormTitle } from '@components/forms/form-field';
 import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { DataTable } from 'primereact/datatable';
 import { Dropdown } from 'primereact/dropdown';
@@ -371,10 +372,10 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
 
     return (
         <FormDialog
-            header={`Hinnat${title ? ` — ${title}` : ''}`}
+            header={<FormTitle action="Hinnat" name={title || undefined} />}
             visible={visible}
             onHide={() => { setError(null); cancelForm(); onHide(); }}
-            className="w-11 xl:w-9"
+            wide
             maximizable
             error={error}
         >

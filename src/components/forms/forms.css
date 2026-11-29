@@ -1,48 +1,182 @@
-/* The admin forms' shared parts (docs/ui-redesign/pages/forms.md, step 2), in the site's current theme; step 5 gives them the identity look. */
+/* The admin forms (docs/ui-redesign/pages/forms.md): the shared parts (step 2) and the identity look of the form dialogs (step 5):
+   the identity tokens and type of work-identity.md, light and dark. Rules outside a form dialog fall back to the site's theme. */
+@import "../identity-fonts/fonts.css";
 
-.form-field { display: flex; flex-direction: column; min-width: 0; }
-.form-field-label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.3rem; color: var(--text-color); }
-.form-field-required { color: var(--red-600, #c62828); }
-.form-field-hint, .form-field-error { display: block; margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.35; }
-.form-field-hint { color: var(--text-color-secondary); }
-.form-field-error { color: var(--red-600, #c62828); }
-.form-required-star { color: var(--red-600, #c62828); }
-.form-required-legend { display: none; margin: 0 0 1rem; font-size: 0.8125rem; color: var(--text-color-secondary); }
-.form-dialog-body:has(.form-field-required) > .form-required-legend { display: block; }
+.form-dialog {
+    --fd-ink: #1D1F2B; --fd-ink-2: #4F5262; --fd-ink-3: #66697A; --fd-rule: #DADBD4; --fd-rule-2: #A9ABA3; --fd-blue: #2B44B8;
+    --fd-blue-soft: #E7EAF7; --fd-sheet: #FFFFFF; --fd-hover: #ECEEE8; --fd-red: #A32B2B; --fd-red-soft: #FBECEC;
+    --fd-serif: 'PN Literata', Georgia, serif; --fd-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+    .form-dialog {
+        --fd-ink: #E9E8E3; --fd-ink-2: #B4B4BE; --fd-ink-3: #8B8C97; --fd-rule: #2E3039; --fd-rule-2: #4A4C57; --fd-blue: #A3B3FF;
+        --fd-blue-soft: #262C46; --fd-sheet: #1B1C23; --fd-hover: #21232B; --fd-red: #FF9C9C; --fd-red-soft: #3A2222;
+    }
+}
 
-.form-section { padding-top: 0.25rem; }
-.form-section + .form-section { margin-top: 0.25rem; border-top: 1px solid var(--surface-border); padding-top: 0.75rem; }
-.form-section-title { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 600; }
+/* ---- the dialog: 760 px on a wide screen, the whole screen on a phone; a rule on top instead of rounded corners ---- */
+.p-dialog.form-dialog { width: min(760px, calc(100vw - 32px)) !important; border-radius: 0; border-top: 3px solid var(--fd-ink);
+    background: var(--fd-sheet); color: var(--fd-ink); font-family: var(--fd-sans); }
+.p-dialog.form-dialog.form-dialog-wide { width: min(1100px, calc(100vw - 32px)) !important; }
+.p-dialog.form-dialog.form-dialog-confirm { width: min(440px, calc(100vw - 32px)) !important; }
+.p-dialog.form-dialog.p-dialog-maximized { width: 100vw !important; }
+.form-dialog .p-dialog-header { background: var(--fd-sheet); color: var(--fd-ink); border-bottom: 1px solid var(--fd-rule); border-radius: 0;
+    padding: 1rem 1.5rem 0.85rem; }
+.form-dialog .p-dialog-title { font: 650 1.45rem/1.2 var(--fd-serif); letter-spacing: -0.01em; color: var(--fd-ink); }
+.form-dialog .p-dialog-header-icon { color: var(--fd-ink-2); }
+.form-dialog .p-dialog-header-icon:hover { background: var(--fd-hover); color: var(--fd-ink); }
+.form-dialog .p-dialog-content { background: var(--fd-sheet); color: var(--fd-ink); padding: 0.25rem 1.5rem 1.25rem; }
+.form-dialog .p-dialog-content .card { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0; }
+.form-dialog .p-dialog-footer { background: var(--fd-sheet); border-top: 1px solid var(--fd-rule); border-radius: 0; padding: 0.75rem 1.5rem; }
+.form-dialog-confirm .p-dialog-content { padding-top: 0.5rem; }
+@media (max-width: 640px) {
+    .p-dialog.form-dialog:not(.form-dialog-confirm) { width: 100vw !important; max-height: 100% !important; height: 100%; margin: 0; border-top: 0; }
+    .form-dialog .p-dialog-header, .form-dialog .p-dialog-footer { padding-left: 1rem; padding-right: 1rem; }
+    .form-dialog .p-dialog-content { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* the footer that stays in view: what is unsaved, Peruuta and Tallenna (forms.md 6) */
+.form-dialog-footer { display: flex; align-items: center; gap: 0.75rem; }
+/* a dialog that keeps its own buttons (the prices dialog) has no footer strip */
+.form-dialog .p-dialog-footer:has(> .form-dialog-footer:empty) { display: none; }
+.form-dialog-status { flex: 1; font-size: 0.875rem; color: var(--fd-ink-3); text-align: left; min-width: 0; }
+.form-dialog-status b { color: var(--fd-blue); font-weight: 600; }
+.form-dialog-footer .p-button { margin: 0; font-family: var(--fd-sans); font-weight: 650; border-radius: 6px; }
+.form-dialog-footer .form-dialog-save { background: var(--fd-ink); border-color: var(--fd-ink); color: var(--fd-sheet); }
+.form-dialog-footer .form-dialog-save:enabled:hover { background: var(--fd-ink-2); border-color: var(--fd-ink-2); }
+.form-dialog-footer .form-dialog-cancel { background: transparent; color: var(--fd-ink); border-color: var(--fd-rule-2); }
+/* the confirm: Jatka muokkausta as the main button, Hylkää muutokset outlined in red */
+.form-dialog-confirm .p-dialog-footer .p-button { margin: 0; font-family: var(--fd-sans); font-weight: 650; border-radius: 6px; }
+.form-dialog-confirm .form-dialog-save { background: var(--fd-ink); border-color: var(--fd-ink); color: var(--fd-sheet); }
+.form-dialog-confirm .form-dialog-save:enabled:hover { background: var(--fd-ink-2); border-color: var(--fd-ink-2); }
+.form-dialog-confirm .form-dialog-discard { background: transparent; color: var(--fd-red); border-color: var(--fd-red); }
+.form-dialog-confirm .form-dialog-discard:enabled:hover { background: var(--fd-red-soft); }
+@media (max-width: 640px) {
+    .form-dialog-status { display: none; }
+    .form-dialog-footer .p-button { flex: 1; justify-content: center; }
+}
 
 /* the dialog's title names the record */
 .form-title { display: flex; flex-direction: column; line-height: 1.25; }
-.form-title-action { font-size: 0.875rem; font-weight: 400; color: var(--text-color-secondary); }
+.form-title-action { font: 400 0.875rem var(--fd-sans, inherit); color: var(--fd-ink-3, var(--text-color-secondary)); letter-spacing: 0; }
 .form-title-name { overflow-wrap: anywhere; }
-.form-section-hint { margin: -0.25rem 0 0.5rem; font-size: 0.8125rem; color: var(--text-color-secondary); }
+
+/* a failed save */
+.form-dialog .form-dialog-error.p-message { border-radius: 0; border: 0; border-left: 3px solid var(--fd-red); background: var(--fd-red-soft);
+    color: var(--fd-ink); }
+.form-dialog .form-dialog-error .p-message-icon, .form-dialog .form-dialog-error b { color: var(--fd-red); }
+
+/* ---- fields ---- */
+.form-field { display: flex; flex-direction: column; min-width: 0; }
+.form-field-label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.3rem; color: var(--fd-ink, var(--text-color)); }
+.form-field-required, .form-required-star { color: var(--fd-red, var(--red-600, #c62828)); }
+.form-field-hint, .form-field-error { display: block; margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.35; }
+.form-field-hint { color: var(--fd-ink-3, var(--text-color-secondary)); }
+.form-field-error { color: var(--fd-red, var(--red-600, #c62828)); }
+.form-required-legend { display: none; margin: 0.75rem 0 0.25rem; font-size: 0.8125rem; color: var(--fd-ink-3, var(--text-color-secondary)); }
+.form-dialog-body:has(.form-field-required) > .form-required-legend { display: block; }
+
+/* PrimeReact's inputs in the identity look, inside a form dialog only */
+.form-dialog .p-inputtext, .form-dialog .p-dropdown, .form-dialog .p-multiselect, .form-dialog .p-inputnumber-input,
+.form-dialog .p-autocomplete-multiple-container {
+    font-family: var(--fd-sans); font-size: 0.97rem; color: var(--fd-ink); background: var(--fd-sheet); border: 1px solid var(--fd-rule-2);
+    border-radius: 6px; }
+.form-dialog .p-dropdown .p-inputtext, .form-dialog .p-autocomplete-multiple-container .p-autocomplete-input-token input { border: 0; }
+.form-dialog .p-inputtext:enabled:focus, .form-dialog .p-dropdown:not(.p-disabled).p-focus, .form-dialog .p-multiselect:not(.p-disabled).p-focus,
+.form-dialog .p-autocomplete-multiple-container:not(.p-disabled).p-focus {
+    border-color: var(--fd-blue); box-shadow: 0 0 0 2px var(--fd-blue-soft); }
+.form-dialog .p-inputtext::placeholder { color: var(--fd-ink-3); }
+.form-dialog .p-invalid.p-inputtext, .form-dialog .p-invalid > .p-inputtext, .form-dialog .p-dropdown.p-invalid { border-color: var(--fd-red); }
+.form-dialog .p-autocomplete-token { background: var(--fd-blue-soft); color: var(--fd-ink); border-radius: 4px; }
+.form-dialog .p-checkbox .p-checkbox-box { border-color: var(--fd-rule-2); border-radius: 4px; }
+.form-dialog .p-checkbox .p-checkbox-box.p-highlight { background: var(--fd-ink); border-color: var(--fd-ink); }
+/* a changed field: a thin mark at its left edge (forms.md 6) */
+.form-dialog .form-field-changed > .p-inputtext, .form-dialog .form-field-changed > .p-dropdown,
+.form-dialog .form-field-changed > .p-inputnumber > .p-inputtext, .form-dialog .form-field-changed > .p-autocomplete > .p-inputtext,
+.form-dialog .form-field-changed > .p-autocomplete .p-autocomplete-multiple-container, .form-dialog .form-field-changed > .p-multiselect,
+.form-dialog .form-field-changed .ql-container {
+    box-shadow: inset 3px 0 0 var(--fd-blue); }
+
+/* PrimeReact's own buttons inside a form dialog (the pickers' Lisää and Uusi, the order arrows, the prices form): ink, as Tallenna */
+.form-dialog .p-dialog-content .p-button:not(.p-button-text, .p-button-outlined, .p-button-danger, .p-autocomplete-dropdown):not(.p-selectbutton .p-button) {
+    background: var(--fd-ink); border-color: var(--fd-ink); color: var(--fd-sheet); font-family: var(--fd-sans); border-radius: 6px; }
+.form-dialog .p-dialog-content .p-button:not(.p-button-text, .p-button-outlined, .p-button-danger, .p-autocomplete-dropdown):not(.p-selectbutton .p-button):enabled:hover {
+    background: var(--fd-ink-2); border-color: var(--fd-ink-2); }
+.form-dialog .p-dialog-content .p-button:disabled:not(.p-selectbutton .p-button) { opacity: 0.45; }
+.form-dialog .p-dialog-content .p-button.p-button-outlined:not(.p-button-danger) { color: var(--fd-ink); border-color: var(--fd-rule-2);
+    background: transparent; font-family: var(--fd-sans); border-radius: 6px; }
+/* an autocomplete's dropdown arrow (Sivusto) as part of its field, like a Dropdown's */
+.form-dialog .p-autocomplete-dropdown.p-button { background: var(--fd-sheet); color: var(--fd-ink-2); border: 1px solid var(--fd-rule-2);
+    border-left: 0; border-radius: 0 6px 6px 0; }
+.form-dialog .p-autocomplete-dd .p-autocomplete-input { border-radius: 6px 0 0 6px; }
+.form-dialog .p-orderlist .p-orderlist-list { border-color: var(--fd-rule); background: var(--fd-sheet); color: var(--fd-ink); }
+.form-dialog .p-orderlist .p-orderlist-item { color: var(--fd-ink); }
+.form-dialog .p-orderlist .p-orderlist-item.p-highlight { background: var(--fd-blue-soft); color: var(--fd-ink); }
+
+/* the pickers' search row: Henkilö, Novelli / Teos, Lisää, and Uusi at the end */
+.form-picker-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.form-picker-search > .form-field { flex: 1 1 14rem; }
+.form-picker-search .p-autocomplete, .form-picker-search .p-autocomplete-input, .form-picker-search .p-dropdown { width: 100%; }
+.form-picker-search .form-picker-new { margin-left: auto; }
+/* a story in the stories picker: author, title, original title, year, × */
+.form-picker-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr) 3rem 2.5rem; gap: 0.75rem;
+    align-items: start; }
+.form-picker-row-remove { margin-top: -0.4rem; }
+@media (max-width: 640px) {
+    .form-picker-row { grid-template-columns: minmax(0, 1fr) 2.5rem; gap: 0.15rem 0.5rem; }
+    .form-picker-row > * { grid-column: 1; }
+    .form-picker-row > .form-picker-row-remove { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* text buttons (Lisää tekijä, Muokkaa lähdettä) and the rows' delete buttons */
+.form-dialog .p-button.p-button-text { color: var(--fd-blue); }
+.form-dialog .form-rows-remove.p-button { color: var(--fd-ink-3); }
+.form-dialog .form-rows-remove.p-button:enabled:hover { color: var(--fd-red); background: var(--fd-hover); }
+
+/* ---- sections ---- */
+.form-section { padding-top: 0.25rem; }
+.form-section + .form-section { margin-top: 0.25rem; border-top: 1px solid var(--fd-rule, var(--surface-border)); padding-top: 0.75rem; }
+.form-section-title { margin: 0 0 0.6rem; font: 650 1rem var(--fd-sans, inherit); color: var(--fd-ink, inherit); }
+.form-section-hint { margin: -0.25rem 0 0.5rem; font-size: 0.8125rem; color: var(--fd-ink-3, var(--text-color-secondary)); }
 
 /* a printing's source line, shown as it renders */
-.form-source { padding: 0.5rem 0.75rem; border: 1px solid var(--surface-border); border-radius: 6px; background: var(--surface-ground); }
+.form-source { padding: 0.5rem 0.75rem; border: 1px solid var(--fd-rule, var(--surface-border)); border-radius: 6px;
+    background: var(--fd-hover, var(--surface-ground)); font-family: var(--fd-serif, inherit); }
 .form-source-edit { align-self: flex-start; padding-left: 0; }
 
 /* a multi-value autocomplete (tags) fills its column even when empty */
 .form-field .p-autocomplete-multiple-container { width: 100%; }
 
-/* repeated rows */
+/* ---- repeated rows ---- */
 .form-rows-head, .form-rows-row { display: grid; grid-template-columns: var(--form-rows-template, 1fr) 2.5rem; gap: 0.5rem; align-items: center; }
-.form-rows-head { font-size: 0.8125rem; font-weight: 600; color: var(--text-color-secondary); margin-bottom: 0.25rem; }
+.form-rows-head { font-size: 0.8125rem; font-weight: 600; color: var(--fd-ink-2, var(--text-color-secondary)); margin-bottom: 0.25rem; }
 .form-rows-row { margin-bottom: 0.5rem; }
 .form-rows-cell { min-width: 0; }
 .form-rows-cell-label { display: none; }
-.form-rows-sublabel { display: block; font-size: 0.8125rem; color: var(--text-color-secondary); margin-bottom: 0.2rem; }
+.form-rows-sublabel { display: block; font-size: 0.8125rem; color: var(--fd-ink-3, var(--text-color-secondary)); margin-bottom: 0.2rem; }
 .form-rows-cell > .p-inputtext, .form-rows-cell > .p-dropdown, .form-rows-cell > .p-autocomplete { width: 100%; }
 .form-rows .form-rows-add { align-self: flex-start; padding-left: 0; }
 
-/* choices in view: PrimeReact SelectButton drawn as chips */
+/* ---- choices in view: PrimeReact SelectButton drawn as chips ---- */
 .form-chips.p-selectbutton { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.form-chips.p-selectbutton .p-button { border-radius: 999px !important; border: 1px solid var(--surface-border) !important; padding: 0.3rem 0.8rem;
-    font-size: 0.875rem; background: transparent; color: var(--text-color); margin: 0 !important; }
-.form-chips.p-selectbutton .p-button.p-highlight { background: var(--primary-color); border-color: var(--primary-color) !important; color: var(--primary-color-text); }
+.form-chips.p-selectbutton .p-button { border-radius: 999px !important; border: 1px solid var(--fd-rule-2, var(--surface-border)) !important;
+    padding: 0.3rem 0.8rem; font-size: 0.875rem; font-family: var(--fd-sans, inherit); background: transparent;
+    color: var(--fd-ink, var(--text-color)); margin: 0 !important; }
+.form-chips.p-selectbutton .p-button:not(.p-highlight):hover { background: var(--fd-hover, var(--surface-hover)); }
+.form-chips.p-selectbutton .p-button.p-highlight { background: var(--fd-ink, var(--primary-color)); border-color: var(--fd-ink, var(--primary-color)) !important;
+    color: var(--fd-sheet, var(--primary-color-text)); }
 
+/* ---- the description editor ---- */
+.form-editor .ql-container { height: auto; }
+.form-editor .ql-editor { min-height: 8rem; }
+.form-dialog .form-editor .ql-toolbar.ql-snow, .form-dialog .form-editor .ql-container.ql-snow { border-color: var(--fd-rule-2); }
+.form-dialog .form-editor .ql-toolbar.ql-snow { border-radius: 6px 6px 0 0; background: var(--fd-sheet); }
+.form-dialog .form-editor .ql-container.ql-snow { border-radius: 0 0 6px 6px; background: var(--fd-sheet); }
+/* the text in the page's serif, so it reads as it will on the page */
+.form-dialog .form-editor .ql-editor { font: 1rem/1.6 var(--fd-serif); color: var(--fd-ink); }
+.form-dialog .form-editor .ql-snow .ql-stroke { stroke: var(--fd-ink-2); }
+.form-dialog .form-editor .ql-snow .ql-fill { fill: var(--fd-ink-2); }
+.form-dialog .form-editor .ql-snow button:hover .ql-stroke, .form-dialog .form-editor .ql-snow .ql-active .ql-stroke { stroke: var(--fd-blue); }
 /* the editor's link box in Finnish (Quill writes its texts in CSS) */
 .form-editor .ql-snow .ql-tooltip::before { content: "Linkki:"; }
 .form-editor .ql-snow .ql-tooltip[data-mode="link"]::before { content: "Linkin osoite:"; }
@@ -50,13 +184,9 @@
 .form-editor .ql-snow .ql-tooltip a.ql-remove::before { content: "Poista"; }
 .form-editor .ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: "Tallenna"; }
 
-/* the description editor grows with its text */
-.form-editor .ql-container { height: auto; }
-.form-editor .ql-editor { min-height: 8rem; }
-
 @media (max-width: 640px) {
     .form-rows-head { display: none; }
-    .form-rows-row { grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: start; border: 1px solid var(--surface-border);
+    .form-rows-row { grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: start; border: 1px solid var(--fd-rule, var(--surface-border));
         border-radius: 6px; padding: 0.5rem; }
     .form-rows-row > .form-rows-cell { grid-column: 1; }
     .form-rows-row > .form-rows-remove { grid-column: 2; grid-row: 1; }

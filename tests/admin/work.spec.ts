@@ -32,7 +32,8 @@ test('admin can create, edit and delete a work', async ({ adminPage }) => {
     // the work type is a choice in view (forms.md step 3)
     await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Romaani' }).click();
     await fillFirstContributor(adminPage, createDialog, 'Verne', 'Kirjoittaja');
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää teos' }).click();
+    await expect(adminPage.locator('.p-toast-message', { hasText: 'Teos lisätty' })).toBeVisible({ timeout: 20000 });
 
     // A successful create navigates to /works/<new id>
     await expect(adminPage.getByRole('heading', { name: title })).toBeVisible({ timeout: 20000 });

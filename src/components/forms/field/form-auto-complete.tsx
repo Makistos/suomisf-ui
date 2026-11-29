@@ -21,7 +21,7 @@ export const FormAutoComplete = ({ name, methods, label, labelClass, hint, ...re
     render={({ field, fieldState }) => {
       const error = fieldState.error?.message?.toString();
       return (
-        <FormField id={name} label={label} required={isRequired(undefined, labelClass)} hint={hint} error={error}>
+        <FormField id={name} changed={fieldState.isDirty} label={label} required={isRequired(undefined, labelClass)} hint={hint} error={error}>
           <AutoComplete
             {...field}
             inputId={name}

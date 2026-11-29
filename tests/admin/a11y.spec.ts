@@ -10,7 +10,8 @@ async function openFromDial(page: Page, action: string) {
     await dialAction(page, action).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Tallenna' })).toBeVisible({ timeout: 20000 });
+    // Tallenna, or Lisää painos on the new-printing form
+    await expect(dialog.getByRole('button', { name: /^(Tallenna|Lisää painos)$/ })).toBeVisible({ timeout: 20000 });
     return dialog;
 }
 

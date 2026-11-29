@@ -105,7 +105,7 @@ const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
                             <FormEditor label="Kuvaus" name="description" methods={methods} style={editor_style} disabled={false} />
                         </div>
                     </div>
-                    <SaveButton saving={saving} />
+                    <SaveButton saving={saving} adds={!data.id ? "asiasana" : undefined} />
 
                 </form>
             </FormProvider>

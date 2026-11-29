@@ -202,7 +202,7 @@ const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
                                 disabled={false}
                             />
                         </div> */}
-                        <SaveButton saving={saving} />
+                        <SaveButton saving={saving} adds={!data.id ? "lehti" : undefined} />
                     </div>
                 </form>
             </FormProvider>

@@ -52,7 +52,8 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
             if (response.status === 200 || response.status === 201) {
                 queryClient.invalidateQueries({ queryKey: ['award', award.id.toString()] });
                 queryClient.invalidateQueries({ queryKey: ['awards'] });
-                toast.current?.show({ severity: 'success', summary: 'Tallennettu' });
+                // in a FormDialog the dialog says it when it closes
+                if (!dialog) toast.current?.show({ severity: 'success', summary: 'Tallennettu' });
                 onClose();
             } else {
                 fail(response);
@@ -100,7 +101,7 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
                             <LinksField id="links" disabled={disabled} linkType="award" />
                         </div>
                         <div className="field col-12">
-                            <SaveButton saving={isPending} disabled={disabled} />
+                            <SaveButton saving={isPending} disabled={disabled} adds={isNew ? "palkinto" : undefined} />
                         </div>
                     </div>
                 </form>

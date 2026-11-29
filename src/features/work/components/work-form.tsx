@@ -261,7 +261,7 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
           <FormSection id="work-links" title="Linkit">
             <LinksField id={"links"} disabled={disabled} linkType="work" hideLabel />
           </FormSection>
-          <SaveButton saving={saving} disabled={disabled} />
+          <SaveButton saving={saving} disabled={disabled} adds={!data.id ? "teos" : undefined} />
         </form>
       </FormProvider>
     </div>

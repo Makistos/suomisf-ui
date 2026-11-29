@@ -19,7 +19,7 @@ export const FormMultiSelect = ({ name, methods, label, labelClass, hint, ...res
     render={({ field, fieldState }) => {
       const error = fieldState.error?.message?.toString();
       return (
-        <FormField id={name} label={label} required={isRequired(undefined, labelClass)} hint={hint} error={error}>
+        <FormField id={name} changed={fieldState.isDirty} label={label} required={isRequired(undefined, labelClass)} hint={hint} error={error}>
           <MultiSelect
             {...field}
             inputId={name}

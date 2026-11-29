@@ -23,7 +23,7 @@ export const FormDropdown = ({ name, methods, label, rules, labelClass, hint, ..
       const required = isRequired(rules, labelClass);
       return (
         // the label used to be empty (the value alone showed, "Romaani"); now it is above the field like the others
-        <FormField id={name} label={label} required={required} hint={hint} error={error}>
+        <FormField id={name} changed={fieldState.isDirty} label={label} required={required} hint={hint} error={error}>
           <Dropdown
             {...field}
             inputId={name}

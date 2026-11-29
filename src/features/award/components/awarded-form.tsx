@@ -10,9 +10,8 @@ import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { AutoComplete } from 'primereact/autocomplete';
 import { Dropdown } from 'primereact/dropdown';
-import { Button } from 'primereact/button';
 import { Toast } from 'primereact/toast';
-import { useFormDialog } from '@components/forms/form-dialog';
+import { SaveButton, useFormDialog } from '@components/forms/form-dialog';
 import { FormCell, FormRow, FormRows } from '@components/forms/form-field';
 import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 
@@ -256,12 +255,7 @@ const AwardedFormContent = ({ workId, personId, onClose, thisId, user }: AwardFo
                 <form.Subscribe
                     selector={(state) => [state.canSubmit, state.isSubmitting]}
                     children={([canSubmit, isSubmitting]) => (
-                        <Button type="submit"
-                            disabled={!canSubmit || !!isSubmitting}
-                            aria-busy={!!isSubmitting}
-                            className='w-full justify-content-center'>
-                            {isSubmitting ? 'Tallennetaan…' : 'Tallenna'}
-                        </Button>
+                        <SaveButton saving={!!isSubmitting} disabled={!canSubmit} />
                     )}
                 />
             </form>

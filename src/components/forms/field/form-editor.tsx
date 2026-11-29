@@ -38,8 +38,8 @@ export const FormEditor = ({ name, methods, style, disabled, label, hint, hideLa
     <Controller
       name={name}
       control={methods.control}
-      render={({ field }) => (
-        <FormField id={labelId} label={label} hint={hint} group labelHidden={hideLabel} className="form-editor">
+      render={({ field, fieldState }) => (
+        <FormField id={labelId} label={label} hint={hint} group labelHidden={hideLabel} changed={fieldState.isDirty} className="form-editor">
           <Editor
             {...field}
             // the room grows with the text instead of a fixed height

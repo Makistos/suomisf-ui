@@ -30,7 +30,7 @@ export const FormChoiceChips = ({ name, methods, label, options, optionLabel = "
             const error = fieldState.error?.message?.toString();
             const required = isRequired(rules);
             return (
-                <FormField id={name} label={label} required={required} hint={hint} error={error} group>
+                <FormField id={name} changed={fieldState.isDirty} label={label} required={required} hint={hint} error={error} group>
                     <SelectButton value={field.value} onChange={e => field.onChange(e.value)} options={options} optionLabel={optionLabel}
                         dataKey={optionValue ? undefined : dataKey} optionValue={optionValue} multiple={multiple} allowEmpty={allowEmpty ?? (multiple || !required)} disabled={disabled}
                         className="form-chips" aria-describedby={describedBy(name, error, hint)} />

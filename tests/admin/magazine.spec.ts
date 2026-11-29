@@ -13,7 +13,7 @@ async function createMagazine(adminPage: Page, name: string) {
     await createDialog.locator('input[name="name"]').fill(name);
     // the type is a choice in view (forms.md step 4)
     await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Fanzine' }).click();
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää lehti' }).click();
     // A successful create navigates to /magazines/<new id>
     await expect(adminPage.getByText(name, { exact: true })).toBeVisible({ timeout: 20000 });
 }
@@ -29,7 +29,7 @@ test('admin can create a magazine and add an issue to it', async ({ adminPage })
     await issueDialog.locator('input[name="cover_number"]').fill('1/2026');
     await issueDialog.locator('input#count').fill('1');
     await issueDialog.locator('input#year').fill('2026');
-    await issueDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await issueDialog.getByRole('button', { name: 'Lisää numero' }).click();
     await expect(issueDialog).not.toBeVisible({ timeout: 20000 });
     await expect(adminPage.getByText('1 numeroa')).toBeVisible({ timeout: 20000 });
 
@@ -68,7 +68,7 @@ test('admin can edit a magazine without a publisher', async ({ adminPage }) => {
     await createDialog.locator('input[name="name"]').fill(name);
     // the type is a choice in view (forms.md step 4)
     await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Fanzine' }).click();
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää lehti' }).click();
     await expect(adminPage.getByText(name, { exact: true })).toBeVisible({ timeout: 20000 });
 
     await adminPage.locator('.fixed-dial .p-speeddial-button').click();

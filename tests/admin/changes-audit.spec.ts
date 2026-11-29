@@ -25,7 +25,7 @@ test('an admin create shows up on the /changes audit log', async ({ adminPage })
     // the work type is a choice in view (forms.md step 3)
     await createDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Romaani' }).click();
     await fillFirstContributor(adminPage, createDialog, 'Verne', 'Kirjoittaja');
-    await createDialog.getByRole('button', { name: 'Tallenna' }).click();
+    await createDialog.getByRole('button', { name: 'Lisää teos' }).click();
     await expect(adminPage.getByRole('heading', { name: title })).toBeVisible({ timeout: 20000 });
 
     // Verify via the API rather than the /changes UI's grouped/paginated

@@ -214,23 +214,23 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
 
   const itemTemplate = (item: Short) => {
     return (
-      <div className="flex">
-        <div className="flex-1 flex-column">
+      <div className="form-picker-row">
+        <div>
           {authorsString(item)}
         </div>
-        <div className="flex-1 flex-column">
+        <div>
           <b>{item.title}</b>
         </div>
-        <div className="flex-1 flex-column">
+        <div>
           {item.orig_title && item.lang?.id !== 7 &&
             item.orig_title
           }
         </div>
-        <div className="flex-1 flex-column">
+        <div>
           {item.pubyear}
         </div>
-        <div className="flex-1 flex-column">
-          <Button type="button" icon="pi pi-times" aria-label={`Poista novelli ${item.title}`} title={`Poista novelli ${item.title}`}
+        <div className="form-picker-row-remove">
+          <Button type="button" icon="pi pi-times" text className="form-rows-remove" aria-label={`Poista novelli ${item.title}`} title={`Poista novelli ${item.title}`}
             onClick={() => removeFromSelected(item.id)}>
           </Button>
         </div>
@@ -342,9 +342,8 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
         />
       </FormDialog>
       <div className="grid">
-        <div className="flex flex-stretch field col-12 align-items-center justify-content-center">
-          <div className="grid col-10 align-items-center justify-content-center">
-            <FormField id="picker-person" label="Henkilö" className="mr-3">
+        <div className="form-picker-search field col-12">
+            <FormField id="picker-person" label="Henkilö">
               <AutoComplete
                 inputId="picker-person"
                 field="name"
@@ -361,7 +360,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 itemTemplate={personTemplate}
               />
             </FormField>
-            <FormField id="picker-shorts" label="Novelli" className="mr-3">
+            <FormField id="picker-shorts" label="Novelli">
               <Dropdown
                 inputId="picker-shorts"
                 name="shorts"
@@ -371,7 +370,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 optionLabel="title"
                 itemTemplate={dropDownShortTemplate}
                 filter
-                className="w-20rem"
+                className="w-full"
                 placeholder="Valitse henkilön novelli"
               />
             </FormField>
@@ -380,13 +379,10 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 Lisää
               </Button>
             </span>
-          </div>
-          <div className="grid col-2 align-items-center justify-content-end">
-            <Button onClick={() => setIsShortFormVisible(true)}>
+            <Button type="button" outlined className="form-picker-new" onClick={() => setIsShortFormVisible(true)}>
               Uusi
             </Button>
           </div>
-        </div>
         <div className="field col-12">
           {selectedItemShorts &&
             <OrderList dataKey="id" value={selectedItemShorts}

@@ -151,7 +151,7 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                                 disabled={false}
                             />
                         </div>
-                        <SaveButton saving={saving} />
+                        <SaveButton saving={saving} adds={!methods.getValues("id") ? "sarja" : undefined} />
 
                     </div>
                 </form>

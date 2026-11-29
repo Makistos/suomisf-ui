@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–4 and 4b done 2026-11-29 · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. All steps (1–6 and 4b) done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -315,6 +315,42 @@ fixes.
   failed save in the dialog; the omnibus picker's labels; the prices dialog asking about a half-filled price. `form-coverage.spec.ts`
   checks the single popup and uses the named price buttons. `shorts-picker.spec.ts` (closing a changed list now asks) and
   `issue-new.spec.ts` (the new title) were updated.
+
+### Step 5 (2026-11-29): the identity look, the footer in view
+
+- **The footer** ([layout item 6](#proposed-layout)): `SaveButton` inside a `FormDialog` renders into the dialog's footer through a portal,
+  with *Peruuta* (closes as Esc and × do, asking first when something is unsaved) and, on a wide screen, the unsaved fields by their
+  labels in the form's order ("2 muutosta tallentamatta: Alaotsikko, Muuta"; "Ei tallentamattomia muutoksia"). The form keeps a hidden
+  submit button, so Enter in a field still saves; the footer's button submits the form it belongs to (`requestSubmit`). While saving both
+  buttons are disabled. A form outside a dialog keeps its own button as before. The awards list (TanStack Form) moved to `SaveButton`.
+  The prices dialog keeps its buttons under its rows, and its empty footer strip is hidden.
+- **New records say what the button does:** `SaveButton adds="teos"` makes *Lisää teos* (painos, henkilö, novelli, lehti, numero,
+  asiasana, kirjasarja, kustantaja, sarja, palkinto); editing says *Tallenna*.
+- **"Tallennettu"** ([item 8](#proposed-layout)): when *Tallenna* starts a save, the dialog keeps the note ("Tallennettu", or "Teos
+  lisätty"); if the host then closes the dialog (hosts close it only after a save went through) or stops rendering it, the note goes to
+  the app's `GlobalToastProvider`, which outlives the dialog. A failed save or a close by the admin clears it. The awards form's own
+  "Tallennettu" toast now shows only outside a dialog.
+- **The changed-field mark:** `FormField changed` (every shared field passes react-hook-form's `fieldState.isDirty`) draws a 3 px
+  catalogue-blue line at the input's left edge; a field changed back to its saved value loses it.
+- **The look** (`forms.css`, scoped to `.form-dialog`): the identity tokens of `src/features/work/new/` (ink, rules, catalogue blue, red;
+  light and dark under `prefers-color-scheme`, as the identity pages), Literata for the title and the description text, Schibsted Grotesk
+  for fields and buttons; a 3 px ink rule on top instead of rounded corners; 760 px on a wide screen (the prices dialog 1,100 px for its
+  table), the whole screen on a phone; inputs, chips, the editor, the order lists, the confirm's buttons and PrimeReact's own buttons inside
+  the dialogs (the pickers' *Lisää* and *Uusi*, the order arrows) in the tokens. The pickers' search fields are in one row, and the stories
+  picker's rows are a grid with room for the titles; their row × is a quiet icon button, as in the form rows.
+- **Tests:** `forms.spec.ts`: the footer in view on a long form and on a phone (390 px: full width, no sideways scroll), its unsaved line
+  following changes, the mark added and removed, *Peruuta* asking like Esc and closing at once without changes, Enter saving, *Lisää teos*
+  on a new work, "Tallennettu" after a save, *Peruuta* disabled while saving, the work dialog's colours and fonts with axe in light and
+  dark, the prices dialog without a footer strip. `work.spec.ts` checks "Teos lisätty" after a real create. The create specs click
+  *Lisää teos*, *Lisää painos*… Vitest (`form-dialog.test.tsx`): the button outside and inside a dialog, the footer line, the note after
+  a save, no note after a failure.
+
+### Step 6 (2026-11-29): the wiki
+
+`Ylläpito.md`: *Muokkausikkunat* says what the footer, the changed-field mark, *Lisää teos*, "Tallennettu", the two-line title and the
+dialog's size do; *Teoksen lisääminen*, the stories picker's *Novelli* field and the printing title updated. New pictures from the E2E
+stack (nothing saved): the work and printing forms (Kapteeni Nemo), the stories (Hämähäkkilaakso ja muita kertomuksia), the omnibus
+(Narnian tarinat), the awards (Tuomiopäivän kirja) and the prices (Kolmen kopla). The Antikvaari search picture is unchanged.
 
 ## Pickers and the prices dialog (added 2026-11-29)
 

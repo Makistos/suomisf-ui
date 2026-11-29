@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work card mockup</title>
+<style>body { margin: 0; padding: 24px; background: #fff; font-family: system-ui, sans-serif; } h2 { margin: 0 0 4px; } .subtitle { color: #555; margin: 0 0 24px; }</style>
+</head><body>
+<style>
+@font-face { font-family: 'PN Literata'; font-weight: 400 700; src: url('../../../src/components/identity-fonts/literata-latin.woff2') format('woff2'); }
+@font-face { font-family: 'PN Literata'; font-style: italic; font-weight: 400 600; src: url('../../../src/components/identity-fonts/literata-italic-latin.woff2') format('woff2'); }
+@font-face { font-family: 'PN Schibsted'; font-weight: 400 700; src: url('../../../src/components/identity-fonts/schibsted-grotesk-latin.woff2') format('woff2'); }
+.wp { --paper: #F4F4F1; --sheet: #fff; --ink: #1D1F2B; --ink2: #4F5262; --ink3: #66697A; --rule: #DADBD4; --blue: #2B44B8; --gold: #B08A00;
+  --serif: 'PN Literata', Georgia, serif; --sans: 'PN Schibsted', system-ui, sans-serif; color: var(--ink); font-family: var(--sans); }
+.wp.dark { --paper: #121318; --sheet: #1B1C23; --ink: #E9E8E3; --ink2: #B4B4BE; --ink3: #8B8C97; --rule: #2E3039; --blue: #A3B3FF; --gold: #E2C04A; }
+.wp a { color: var(--blue); text-decoration: none; }
+.case { margin: 0 0 30px; }
+.case h3 { margin-bottom: 4px; } .case > p { margin: 0 0 10px; color: #666; font-size: 14px; }
+.stage { background: var(--paper); border-radius: 6px; padding: 22px; display: flex; gap: 18px; align-items: flex-start; min-height: 300px; }
+.card { width: 120px; flex: none; font: 13px/1.3 var(--sans); color: var(--ink); }
+.card .cv { width: 120px; aspect-ratio: 2/3; border-radius: 2px; background: var(--rule); overflow: hidden; display: flex; align-items: center; justify-content: center;
+  text-align: center; font: 600 13px/1.3 var(--serif); color: var(--ink2); padding: 8px; box-sizing: border-box; }
+.card .cv img { width: 100%; height: 100%; object-fit: cover; }
+.card .cv.on { outline: 3px solid var(--blue); outline-offset: 2px; }
+.card b { display: block; margin-top: 6px; font: 600 14px/1.25 var(--serif); color: var(--blue); }
+.pop { position: relative; width: 360px; background: var(--sheet); border-radius: 6px; padding: 16px 18px 12px; box-shadow: 0 14px 40px -10px rgba(20,22,35,.45);
+  border: 1px solid var(--rule); margin-top: 18px; }
+.pop::before { content: ""; position: absolute; left: -8px; top: 34px; width: 14px; height: 14px; background: var(--sheet); border-left: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule); transform: rotate(45deg); }
+.by { font: 500 14.5px var(--serif); margin: 0; }
+.t { font: 650 21px/1.15 var(--serif); letter-spacing: -.01em; margin: 2px 0 0; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+.orig { font: italic 14px/1.35 var(--serif); color: var(--ink2); margin: 3px 0 0; }
+.meta { font-size: 13.5px; color: var(--ink2); margin: 8px 0 0; line-height: 1.5; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.desc { font: 14.5px/1.5 var(--serif); margin: 10px 0 0; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--rule); padding-top: 9px; margin-top: 11px; font-size: 13.5px; color: var(--ink2); }
+.foot a { font-weight: 600; white-space: nowrap; }
+.star { color: var(--gold); }
+.phone { width: 360px; background: var(--paper); border-radius: 22px; border: 8px solid #222; padding: 14px; box-sizing: border-box; }
+.phone .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phone .pop { width: auto; margin-top: 12px; }
+.phone .pop::before { left: 46px; top: -8px; transform: rotate(135deg); }
+.note { font-size: 13px; color: #666; margin-top: 8px; }
+</style>
+
+<div class="wp">
+<h2>Work card (hover popup): five cases</h2>
+<p class="subtitle">Opens after a short pause on the cover (or keyboard focus); stays while the pointer is on the cover or the card. Title under the cover goes straight to the work page. Real data.</p>
+
+<div class="case">
+ <h3>1. Typical: a suggestion card</h3>
+ <p>Author, title, original title and year; genre, series and awards on one or two lines; 5 lines of description; your star and the printings; Avaa teossivu.</p>
+ <div class="stage">
+  <div class="card"><div class="cv on"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/LeGuin_Ursula_K_Pimeydenvasenkasi_1p.jpg" alt=""></div><b>Pimeyden vasen käsi</b>Ursula K. Le Guin</div>
+  <div class="pop">
+   <p class="by"><a href="#">Ursula K. Le Guin</a></p>
+   <h4 class="t">Pimeyden vasen käsi</h4>
+   <p class="orig">The Left Hand of Darkness, 1969</p>
+   <p class="meta"><span class="dot" style="background:#1E5BD8"></span>Science Fiction · <a href="#">Hain-sarja</a><br>Palkittu: Hugo 1970, Nebula 1970</p>
+   <p class="desc">Genly Ai, Maan lähettiläs, on saapunut Talvi-planeetalle neuvotellakseen planeettojen välisestä yhteistyöstä. Mutta hänen kohtalonsa on joutua Talven sisäisten ristiriitojen pelinappulaksi, ja hänen ylevä tehtävänsä muuttuu painajaismaiseksi koettelemukseksi Talvi-planeetan ainaisessa hyytävässä kylmyydessä. Tätä jännittävää romaania on verrattu Tolkienin Taruun Sormusten Herrasta.</p>
+   <div class="foot"><span><span class="star">★</span> Omistat · 3 painosta, WSOY 1976–1992</span><a href="#">Avaa teossivu →</a></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h3>2. Many awards: a latest addition (a printing)</h3>
+ <p>Awards beyond three are counted. In latest additions the foot names the added printing.</p>
+ <div class="stage">
+  <div class="card"><div class="cv on"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/Willis_Conniw_Tuomiopaivankirja_1p.jpg" alt=""></div><b>Tuomiopäivän kirja</b>Connie Willis</div>
+  <div class="pop">
+   <p class="by"><a href="#">Connie Willis</a></p>
+   <h4 class="t">Tuomiopäivän kirja</h4>
+   <p class="orig">Doomsday Book, 1992</p>
+   <p class="meta"><span class="dot" style="background:#1E5BD8"></span>Science Fiction<br>Palkittu: Nebula 1993, Hugo 1993, Locus 1993 ja 2 muuta</p>
+   <p class="desc">Scifin mestarin jo klassikoksi noussut menestysromaani aikamatkasta keskiaikaan. ”Olen pahassa pulassa, herra Dunworthy. En tiedä missä olen, enkä osaa puhua paikallista kieltä. Eikä se ole edes kiperin ongelmani.” Vuonna 2054 opiskelijatyttö Kivrin lähetetään keskiajalle…</p>
+   <div class="foot"><span>Lisätty: Otava 2000, 2. painos</span><a href="#">Avaa teossivu →</a></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h3>3. Long title, Finnish work, no description</h3>
+ <p>No original title row when it is the same (domestic work); the year moves to the meta line. No description: the card is just shorter.</p>
+ <div class="stage">
+  <div class="card"><div class="cv on"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/Karkinen_Jaro_Erasmaailmankaikkeuksienylipresidentti_1p.jpg" alt=""></div><b>Eräs maailmankaikkeuksien ylipresidentti…</b>Jaro Karkinen</div>
+  <div class="pop">
+   <p class="by"><a href="#">Jaro Karkinen</a></p>
+   <h4 class="t">Eräs maailmankaikkeuksien ylipresidentti Richard 3. William ja hänen yrityksensä löytää elämäntarkoitus alati kasvavassa joukossa universumeja</h4>
+   <p class="meta"><span class="dot" style="background:#1E5BD8"></span>Science Fiction · 2019</p>
+   <div class="foot"><span>1 painos, Varjo kustannus 2019</span><a href="#">Avaa teossivu →</a></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h3>4. Sparse: no cover, no description</h3>
+ <p>The cover is the plain title binding; the card holds what there is.</p>
+ <div class="stage" style="min-height:220px">
+  <div class="card"><div class="cv on">Satujen maan taistelu</div><b>Satujen maan taistelu</b>Unelma Julma</div>
+  <div class="pop">
+   <p class="by"><a href="#">Unelma Julma</a></p>
+   <h4 class="t">Satujen maan taistelu</h4>
+   <p class="meta"><span class="dot" style="background:#3E8E3E"></span>Nuorten fantasia · 2001</p>
+   <div class="foot"><span>1 painos, Porvoon Julmapaino 2001</span><a href="#">Avaa teossivu →</a></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h3>5. Phone (tap the cover) and dark theme</h3>
+ <p>On a touch screen the first tap on a cover opens the card under it, full width; a tap outside or on × closes it. The title still goes to the work page.</p>
+ <div style="display:flex;gap:24px;flex-wrap:wrap">
+  <div class="phone">
+   <div class="grid">
+    <div class="card" style="width:auto"><div class="cv on" style="width:auto"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/LeGuin_Ursula_K_Pimeydenvasenkasi_1p.jpg" alt=""></div></div>
+    <div class="card" style="width:auto"><div class="cv" style="width:auto"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/Willis_Conniw_Tuomiopaivankirja_1p.jpg" alt=""></div></div>
+   </div>
+   <div class="pop">
+    <span style="position:absolute;right:12px;top:8px;font-size:20px;color:var(--ink3)">×</span>
+    <p class="by"><a href="#">Ursula K. Le Guin</a></p>
+    <h4 class="t">Pimeyden vasen käsi</h4>
+    <p class="orig">The Left Hand of Darkness, 1969</p>
+    <p class="meta"><span class="dot" style="background:#1E5BD8"></span>Science Fiction · <a href="#">Hain-sarja</a><br>Palkittu: Hugo 1970, Nebula 1970</p>
+    <p class="desc">Genly Ai, Maan lähettiläs, on saapunut Talvi-planeetalle neuvotellakseen planeettojen välisestä yhteistyöstä. Mutta hänen kohtalonsa on joutua Talven sisäisten ristiriitojen pelinappulaksi…</p>
+    <div class="foot"><span><span class="star">★</span> Omistat · 3 painosta</span><a href="#">Avaa teossivu →</a></div>
+   </div>
+  </div>
+  <div class="wp dark" style="flex:1;min-width:440px">
+   <div class="stage">
+    <div class="card"><div class="cv on"><img src="https://www.sf-bibliografia.fi:5000/static/images/books/LeGuin_Ursula_K_Pimeydenvasenkasi_1p.jpg" alt=""></div><b>Pimeyden vasen käsi</b>Ursula K. Le Guin</div>
+    <div class="pop">
+     <p class="by"><a href="#">Ursula K. Le Guin</a></p>
+     <h4 class="t">Pimeyden vasen käsi</h4>
+     <p class="orig">The Left Hand of Darkness, 1969</p>
+     <p class="meta"><span class="dot" style="background:#5B8CFF"></span>Science Fiction · <a href="#">Hain-sarja</a><br>Palkittu: Hugo 1970, Nebula 1970</p>
+     <p class="desc">Genly Ai, Maan lähettiläs, on saapunut Talvi-planeetalle neuvotellakseen planeettojen välisestä yhteistyöstä. Mutta hänen kohtalonsa on joutua Talven sisäisten ristiriitojen pelinappulaksi…</p>
+     <div class="foot"><span><span class="star">★</span> Omistat · 3 painosta, WSOY 1976–1992</span><a href="#">Avaa teossivu →</a></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <p class="note">Near the right edge of the page the card opens to the left of the cover instead.</p>
+</div>
+</div>
+
+</body></html>

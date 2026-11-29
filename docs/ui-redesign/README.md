@@ -69,6 +69,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Account pages live; FAQ admin trial, 2026-11-28 |
 | Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Admin trial, 2026-11-28 |
+| Work card (hover popup) | on `/suggestions`, front page latest additions | [work-popup.md](pages/work-popup.md) | Agreed 2026-11-29 (#102) | Not started (shown only on admin-trial pages) |
 | Admin edit dialogs (forms) | dialogs on work, edition, person, story and other pages | [forms.md](pages/forms.md) | Done 2026-11-29 (steps 1–6: no lost edits; labels, rows, editor; every form regrouped; pickers and prices; identity look and footer; wiki) | Default, 2026-11-29 (no trial, decided) |
 
 Status values: **Not started** → **Reviewed** (current page looked at, problems listed) → **Proposal** (layout and mockup) →
@@ -101,8 +102,7 @@ Things agreed for after the redesign is implemented:
 
 - **Colour scheme in user settings:** a logged-in user can choose follow the browser / always light / always dark for this site,
   saved with their account, overriding the browser setting (see the dark theme rule in [principles.md](principles.md)).
-- **Work popup on the suggestions page:** a popup window with the work's details (description and more) from a suggestion card,
-  instead of a description line on the card (decided 2026-11-28, see [suggestions.md](pages/suggestions.md)).
+- ~~**Work popup on the suggestions page**~~ planned 2026-11-29 as the shared work card ([work-popup.md](pages/work-popup.md), #102).
 - **Change history for short stories,** like works and people have (see [short.md](pages/short.md)).
 - **Original-year differences between translations:** find out why translations of the same story have different original years
   (e.g. *The Tell-Tale Heart* 1843 vs 1850). If they aren't errors, remove the admin note added by the short story plan.

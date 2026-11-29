@@ -30,6 +30,7 @@ test('the switch button and Shift+U swap the short story index', async ({ adminP
 test('the list shows every story before any search, 50 a page by title', async ({ adminPage: page }) => {
     await openNew(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novellit ja artikkelit');
+    await expect(page).toHaveTitle('Novellit ja artikkelit');
     expect(new URL(page.url()).search).toBe('');
     expect(await total(page)).toBeGreaterThan(10000);
     await expect(rows(page)).toHaveCount(50);

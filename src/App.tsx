@@ -1,4 +1,4 @@
-import { useState, useEffect, StrictMode } from 'react';
+import { useEffect, StrictMode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -197,11 +197,7 @@ function App() {
 
   locale('fi');
 
-  const [title] = useState("SF-Bibliografia");
-
-  useEffect(() => {
-    document.title = title;
-  }, [title]);
+  // No default title here: index.html has it, and an effect here would run after the pages' own and overwrite them on load.
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,0 +1,32 @@
+/* The work card (docs/ui-redesign/pages/work-popup.md) in the identity tokens. The host pages load the identity fonts. */
+.wc {
+    --wc-sheet: #FFFFFF; --wc-ink: #1D1F2B; --wc-ink-2: #4F5262; --wc-ink-3: #66697A; --wc-rule: #DADBD4; --wc-blue: #2B44B8; --wc-gold: #A07D00;
+    --wc-serif: 'PN Literata', Georgia, serif; --wc-sans: 'PN Schibsted Grotesk', system-ui, sans-serif;
+    position: relative; box-sizing: border-box; width: 360px; max-width: calc(100vw - 16px); padding: 16px 18px 12px;
+    background: var(--wc-sheet); color: var(--wc-ink); border: 1px solid var(--wc-rule); border-radius: 6px;
+    box-shadow: 0 14px 40px -10px rgba(20, 22, 35, .45); font: 14px/1.45 var(--wc-sans); text-align: left;
+}
+@media (prefers-color-scheme: dark) {
+    .wc { --wc-sheet: #1B1C23; --wc-ink: #E9E8E3; --wc-ink-2: #B4B4BE; --wc-ink-3: #8B8C97; --wc-rule: #2E3039; --wc-blue: #A3B3FF; --wc-gold: #E2C04A;
+        box-shadow: 0 14px 40px -10px rgba(0, 0, 0, .8); }
+}
+.wc a { color: var(--wc-blue); text-decoration: none; }
+.wc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wc p { margin: 0; }
+.wc-by { font: 500 14.5px/1.35 var(--wc-serif); padding-right: 22px; }
+.wc-t { font: 650 21px/1.15 var(--wc-serif); letter-spacing: -.01em; margin: 2px 0 0; color: var(--wc-ink);
+    overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+.wc-orig { font: italic 14px/1.35 var(--wc-serif); color: var(--wc-ink-2); margin-top: 3px !important; }
+.wc-meta { font-size: 13.5px; color: var(--wc-ink-2); margin-top: 8px !important; line-height: 1.5; }
+.wc-meta:empty { display: none; }
+.wc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.wc-desc { font: 14.5px/1.5 var(--wc-serif); margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.wc-desc p, .wc-desc div { display: inline; margin: 0; }
+.wc-status { color: var(--wc-ink-3); margin-top: 8px !important; }
+.wc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--wc-rule);
+    padding-top: 9px; margin-top: 11px; font-size: 13.5px; color: var(--wc-ink-2); }
+.wc-foot a.wc-open { font-weight: 600; white-space: nowrap; }
+.wc-star { color: var(--wc-gold); font-size: 12px; }
+.wc-wish { color: var(--wc-ink-2); font-size: 12px; }
+.wc-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; color: var(--wc-ink-3); font-size: 22px; line-height: 1;
+    padding: 4px 6px; cursor: pointer; }

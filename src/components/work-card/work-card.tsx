@@ -47,7 +47,8 @@ export const WorkCard = ({ work, loading, error, fallback, added, user, onClose 
     const awards = awardsText(work.awards);
     const editions = work.editions ?? [];
     const mark = userMark(editions, user);
-    const printings = added ? addedText(added) : printingsText(editions);
+    // the latest additions list leaves out the publisher: take the same printing from the work
+    const printings = added ? addedText(editions.find(e => e.id === added.id) ?? added) : printingsText(editions);
     return (
         <div className="wc" role="dialog" aria-label={title}>
             {close}

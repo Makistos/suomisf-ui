@@ -47,9 +47,9 @@ describe("printingsText", () => {
 
 describe("addedText", () => {
     it("names the added printing", () => {
-        expect(addedText(edition({ publisherName: "Otava", pubyear: 2000, editionnum: 2 }))).toBe("Lisätty: Otava 2000, 2. painos");
-        expect(addedText(edition({ publisherName: "Otava", pubyear: 2010, version: 2, editionnum: 4 }))).toBe("Lisätty: Otava 2010, 2. laitos, 4. painos");
-        expect(addedText(edition({ publisherName: "WSOY", pubyear: 1976 }))).toBe("Lisätty: WSOY 1976");
+        expect(addedText(edition({ publisherName: "Otava", pubyear: 2000, editionnum: 2 }))).toBe("Julkaistu: Otava 2000, 2. painos");
+        expect(addedText(edition({ publisherName: "Otava", pubyear: 2010, version: 2, editionnum: 4 }))).toBe("Julkaistu: Otava 2010, 2. laitos, 4. painos");
+        expect(addedText(edition({ publisherName: "WSOY", pubyear: 1976 }))).toBe("Julkaistu: WSOY 1976");
     });
 });
 

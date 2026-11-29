@@ -65,7 +65,7 @@ One shared **work card** that opens next to a cover. Three ways were considered 
    - **Description:** at most 5 lines, cut with an ellipsis; none, no gap.
    - **Foot:** the printings, "3 painosta, WSOY 1976–1992" (one: "1 painos, Varjo kustannus 2019"); for a signed-in user the star
      **★ Omistat** when they own a printing, else the bookmark **Muistilistalla** when one is wishlisted (as the person page's mark);
-     in the latest additions the added printing instead: "Lisätty: Otava 2000, 2. painos". And **Avaa teossivu →**.
+     in the latest additions the added printing instead: "Julkaistu: Otava 2000, 2. painos". And **Avaa teossivu →**.
    - Rows without data are left out (no series, no awards, no description).
 6. **While loading:** the card opens at once with what the list already has (title, author) and "Haetaan…" for the rest; if the
    request fails: "Tietoja ei saatu haettua." and the link to the work page.
@@ -90,7 +90,7 @@ pages become the default.
 2. Kirjaehdotukset (`src/features/suggestion/new/suggestion-page-new.tsx`): covers open the card; title link unchanged; the picked cover
    outlined while its card is open.
 3. Front page latest additions (`src/features/front/new/front-page-new.tsx`, `.fn-shelf`): covers open the card for the edition's
-   work, with "Lisätty: …" in the foot. Today the whole shelf item is one link to `/editions/:id`; it becomes a cover (hover target,
+   work, with "Julkaistu: …" in the foot. Today the whole shelf item is one link to `/editions/:id`; it becomes a cover (hover target,
    still a link to the edition) and a title link (to `/editions/:id`, which opens the work page with that printing).
 4. Docs: this plan's Implementation section, the README status and later list, the suggestions plan, wiki *Ylläpito* (the trial
    pages' sections), and the hover-details rule in principles.md.
@@ -104,7 +104,7 @@ pages become the default.
   moving onto the card keeps it open and its author link works; leaving closes it; Esc closes it; passing quickly over covers opens nothing;
   keyboard focus on the title opens it; the title click goes to the work page; touch (`hasTouch`) first tap opens, tap outside closes;
   near the right edge it opens to the left; a sparse work (no cover, no description) and a failed request (`page.route` 500);
-  latest additions show "Lisätty: …"; signed-in user with an owned printing sees ★ Omistat (user fixture).
+  latest additions show "Julkaistu: …"; signed-in user with an owned printing sees ★ Omistat (user fixture).
 - a11y spec: the open card has no violations, light and dark.
 - Full suites before done.
 
@@ -112,7 +112,7 @@ pages become the default.
 
 Built from [the implementation plan](../implementation/2026-11-29-work-card.md), UI only:
 
-- `src/components/work-card/work-card-text.ts`: authors, original title, awards, printings, *Lisätty*, the user's mark (Vitest).
+- `src/components/work-card/work-card-text.ts`: authors, original title, awards, printings, *Julkaistu* (the added printing), the user's mark (Vitest).
 - `work-card.tsx` + `work-card.css`: the card in the identity tokens, light and dark; loading and error states (Vitest).
 - `hover-card.tsx` + `place-card.ts`: 0.3 s open, 0.2 s grace, Esc, one card at a time, keyboard focus on the title, the first touch
   tap (on the tap's end, cancelling the click: Playwright's Firefox sends no click after a tap), placement and the pointer;
@@ -121,13 +121,16 @@ Built from [the implementation plan](../implementation/2026-11-29-work-card.md),
 - Kirjaehdotukset: each card's cover is wrapped in the hover card; the open card's cover is outlined.
 - Front page: each shelf book is now a cover link and a title link (both to the printing); the book lifts while its card is open.
 - `tests/admin/work-card.spec.ts`: hover, staying on the card, leaving, Esc, passing over covers, keyboard, title click, the left
-  flip, a failed request, a sparse reply, accessibility light and dark, a touch tap, *Lisätty* and *Omistat*; Chromium and Firefox.
+  flip, a failed request, a sparse reply, accessibility light and dark, a touch tap, *Julkaistu* and *Omistat*; Chromium and Firefox.
 
 ## Open questions
 
 - None at the time of writing.
 
 ## Decisions
+
+- 2026-11-30 (owner): the latest additions' foot says *Julkaistu: Sanoma Magazines Finland 2007*, not *Lisätty: …*: the year is the
+  printing's publication year, and *Lisätty* made it read as the date it was added to the database.
 
 - 2026-11-29 (owner): one shared popup for these places (issue #102); first Kirjaehdotukset and the front page's latest additions.
 - 2026-11-29 (owner): the hover card (C), not a dialog or a side panel; the title goes straight to the work page.

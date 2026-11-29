@@ -50,16 +50,16 @@ describe("WorkCard", () => {
 
     it("names the added printing instead of the printings in the latest additions", () => {
         const root = render(<WorkCard work={leGuin} loading={false} error={false} fallback={fallback} added={printing(2, 1986)} user={null} />);
-        expect(root.querySelector(".wc-foot")?.textContent).toContain("Lisätty: WSOY 1986");
+        expect(root.querySelector(".wc-foot")?.textContent).toContain("Julkaistu: WSOY 1986");
         expect(root.querySelector(".wc-foot")?.textContent).not.toContain("painosta");
     });
 
     it("takes the added printing's publisher from the work, since the latest additions list leaves it out", () => {
-        // /api/frontpage/latest gives id, year and numbers but no publisher: "Lisätty: 1986" read as the date it was added
+        // /api/frontpage/latest gives id, year and numbers but no publisher: "Julkaistu: 1986" read as the date it was added
         const fromShelf = { id: 2, pubyear: 1986, version: 1, editionnum: 2 } as unknown as Edition;
         const work = { ...leGuin, editions: [printing(1, 1976), { ...printing(2, 1986), editionnum: 2 }, printing(3, 1992)] } as unknown as Work;
         const root = render(<WorkCard work={work} loading={false} error={false} fallback={fallback} added={fromShelf} user={null} />);
-        expect(root.querySelector(".wc-foot")?.textContent).toContain("Lisätty: WSOY 1986, 2. painos");
+        expect(root.querySelector(".wc-foot")?.textContent).toContain("Julkaistu: WSOY 1986, 2. painos");
     });
 
     it("marks a printing the user owns", () => {

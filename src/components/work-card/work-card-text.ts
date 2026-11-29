@@ -39,12 +39,12 @@ export const printingsText = (editions: Edition[]): string | null => {
     return `${editions.length === 1 ? "1 painos" : `${editions.length} painosta`}${where ? `, ${where}` : ""}`;
 };
 
-/** "Lisätty: Otava 2000, 2. painos": the printing a latest-additions cover stands for. */
+/** "Julkaistu: Otava 2000, 2. painos": the printing a latest-additions cover stands for (its publication, not when it was added). */
 export const addedText = (edition: Edition): string => {
     const parts = [[edition.publisher?.name, edition.pubyear].filter(Boolean).join(" ")];
     if (Number(edition.version) > 1) parts.push(`${edition.version}. laitos`);
     if (Number(edition.editionnum) > 1) parts.push(`${edition.editionnum}. painos`);
-    return `Lisätty: ${parts.join(", ")}`;
+    return `Julkaistu: ${parts.join(", ")}`;
 };
 
 /** The signed-in user's mark: an owned printing wins over a wishlisted one. */

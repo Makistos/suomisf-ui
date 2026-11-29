@@ -165,12 +165,12 @@ test.describe('in the front page\'s latest additions', () => {
 
     test('a cover opens the card naming the added printing; the title opens the printing on the work page', async ({ adminPage: page }) => {
         const editions = await openFront(page);
-        // the latest list has no publisher; the card names it from the work's own reply ("Lisätty: 2007" read as the date added)
+        // the latest list has no publisher; the card names it from the work's own reply ("Julkaistu: 2007" read as the date added)
         const reply = page.waitForResponse(r => /^\/api\/works\/\d+$/.test(new URL(r.url()).pathname));
         await shelfCovers(page).first().hover();
         const work: { editions: { id: number; pubyear: number; publisher: { name: string } }[] } = await (await reply).json();
         const printing = work.editions.find(e => e.id === editions[0].id)!;
-        await expect(cardEl(page).locator('.wc-foot')).toContainText(`Lisätty: ${printing.publisher.name} ${printing.pubyear}`, { timeout: 5000 });
+        await expect(cardEl(page).locator('.wc-foot')).toContainText(`Julkaistu: ${printing.publisher.name} ${printing.pubyear}`, { timeout: 5000 });
         await page.keyboard.press('Escape');
         await page.locator('.fn-shelf .fn-t').first().click();
         await expect(page).toHaveURL(new RegExp(`/editions/${editions[0].id}$`));

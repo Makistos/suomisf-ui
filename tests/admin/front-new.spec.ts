@@ -94,6 +94,7 @@ test('latest additions show eight books with titles and authors, and every way i
     await expect(page.getByRole('link', { name: 'Kaikki lisäykset' })).toHaveAttribute('href', '/latest');
     const index = page.getByRole('navigation', { name: 'Selaa bibliografiaa' }).getByRole('link');
     await expect(index).toHaveCount(10);
+    await expect(index.filter({ has: page.locator('b', { hasText: /^Novellit ja artikkelit$/ }) })).toHaveAttribute('href', '/shortstoryindex');
     await expect(page.getByRole('link', { name: 'Aloita kirjaehdotukset' })).toHaveAttribute('href', '/suggestions');
     await expect(page.getByRole('link', { name: 'Aloita kirjaehdotukset' })).not.toHaveAttribute('target', '_blank');
 });

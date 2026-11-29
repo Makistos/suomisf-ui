@@ -34,7 +34,7 @@ The page is short (680 px for Poe), so length isn't the problem. The problems ar
 ## Proposed layout
 
 ```
-Novellit / Edgar Allan Poe / Kielivä sydän
+Novellit ja artikkelit / Edgar Allan Poe / Kielivä sydän
 Edgar Allan Poe
 Kielivä sydän
 The Tell-Tale Heart (1850, englanti)

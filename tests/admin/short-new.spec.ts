@@ -36,6 +36,8 @@ test('the switch button and Shift+U swap the short story page, apart from the ot
 
 test('Poe: the record, and one row per book with its printing years', async ({ adminPage: page }) => {
     await openNew(page, POE);
+    await expect(page.getByRole('navigation', { name: 'Murupolku' }).getByRole('link', { name: 'Novellit ja artikkelit', exact: true }))
+        .toHaveAttribute('href', '/shortstoryindex');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kielivä sydän');
     await expect(page.locator('.sn-byline').getByRole('link', { name: 'Edgar Allan Poe' })).toHaveAttribute('href', '/people/1531');
     await expect(page.locator('.sn-orig')).toHaveText('The Tell-Tale Heartenglanti, 1850');

@@ -54,7 +54,7 @@ export const ShortIndexNew = () => {
     });
     const { data: all } = useQuery<ShortPage>({ queryKey: ["shortindex", "all"], queryFn: () => fetchJson("shortindex?rows=25"), staleTime: 10 * 60 * 1000 });
     const { data: magazines = [] } = useQuery<Magazine[]>({ queryKey: ["magazines"], queryFn: () => fetchJson("magazines"), staleTime: Infinity });
-    useEffect(() => { document.title = "Novellit"; }, []);
+    useEffect(() => { document.title = "Novellit ja artikkelit"; }, []);
 
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();

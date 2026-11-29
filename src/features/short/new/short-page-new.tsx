@@ -113,7 +113,7 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
     return (
         <main className="sn" data-short-page="uusi">
             <nav className="sn-crumbs" aria-label="Murupolku">
-                <Link to="/shortstoryindex">Novellit</Link>
+                <Link to="/shortstoryindex">Novellit ja artikkelit</Link>
                 {byline.length === 1 && <> / <Link to={`/people/${byline[0].id}`}>{naming(byline[0])}</Link></>}
                 {" / "}{short.title}
             </nav>

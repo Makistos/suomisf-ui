@@ -20,7 +20,7 @@ const LATEST_COUNT = 8;
 const EXAMPLES = ["Maameren velho", "Johanna Sinisalo", "Tähtivaeltaja"];
 const WAYS_IN: [string, string, string][] = [
     ["/bookindex", "Kirjat", "Hae genren, vuoden, kustantajan ja kielen mukaan"],
-    ["/shortstoryindex", "Novellit", "Novellit ja artikkelit kokoelmista, antologioista ja lehdistä"],
+    ["/shortstoryindex", "Novellit ja artikkelit", "Novellit ja artikkelit kokoelmista, antologioista ja lehdistä"],
     ["/people", "Henkilöt", "Kirjailijat, suomentajat, toimittajat ja kansitaiteilijat"],
     ["/publishers", "Kustantajat", "Kustantajat ja niiden julkaisut"],
     ["/bookseries", "Kirjasarjat", "Tarinasarjat ja niiden lukujärjestys"],

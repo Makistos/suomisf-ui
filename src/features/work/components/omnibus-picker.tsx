@@ -15,6 +15,9 @@ import { Dropdown } from "primereact/dropdown";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { useQueryClient } from "@tanstack/react-query";
+import { DialogChanges, SaveButton, useFormDialog } from "@components/forms/form-dialog";
+import { saveErrorMessage } from "@components/forms/form-dialog-utils";
+import { FormField } from "@components/forms/form-field";
 
 import { getCurrenUser } from "@services/auth-service";
 import { Person } from "@features/person";
@@ -72,20 +75,16 @@ export const WorkOmnibusPicker = ({ id, onClose }: PickerProps) => {
     }, [id, user]);
 
     const saveWorksToOmnibus = async (works: OmnibusWork[]): Promise<number> => {
-        try {
-            const worksData: OmnibusWorkData[] = works.map((work) => ({
-                id: work.id,
-                explanation: work.explanation || undefined
-            }));
-            const data: OmnibusData = { omnibus: parseInt(id), works: worksData };
-            const response = await saveOmnibusWorks(data);
-            onClose();
-            queryClient.invalidateQueries({ queryKey: ["work", id] });
-            return response.status || 200;
-        } catch (error) {
-            console.error("Error saving omnibus works:", error);
-            return 500;
-        }
+        // a failure is thrown to OmnibusPicker, which shows it in the dialog (forms.md step 4b)
+        const worksData: OmnibusWorkData[] = works.map((work) => ({
+            id: work.id,
+            explanation: work.explanation || undefined
+        }));
+        const data: OmnibusData = { omnibus: parseInt(id), works: worksData };
+        const response = await saveOmnibusWorks(data);
+        onClose();
+        queryClient.invalidateQueries({ queryKey: ["work", id] });
+        return response.status || 200;
     };
 
     return (
@@ -121,6 +120,11 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
     const [filteredPeople, setFilteredPeople] = useState<any>([]);
 
     const [, setHasChanged] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const dialog = useFormDialog();
+    // the works, their order or an explanation differ from the saved ones: closing asks first (forms.md step 4b)
+    const key = (works: OmnibusWork[]) => works.map(w => `${w.id}:${w.explanation ?? ""}`).join("|");
+    const listChanged = () => key(source) !== key(selectedOmnibusWorks);
 
     useEffect(() => {
         const getWorks = async () => {
@@ -216,15 +220,17 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                             icon="pi pi-times"
                             severity="danger"
                             size="small"
-                            tooltip="Poista"
+                            aria-label={`Poista teos ${item.title}`}
+                            title={`Poista teos ${item.title}`}
                             onClick={() => removeFromSelected(item.id)}
                         />
                     </div>
                 </div>
                 <div className="flex">
                     <div className="flex-1">
-                        <small className="text-600">Selitys</small>
+                        <label className="text-600 text-sm block" htmlFor={`omnibus-explanation-${item.id}`}>Selitys</label>
                         <InputText
+                            id={`omnibus-explanation-${item.id}`}
                             value={item.explanation || ""}
                             placeholder="Lisää selitys..."
                             className="w-full"
@@ -280,17 +286,29 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
         );
     };
 
+    // one click one save; a failure stays in the dialog with the list as it was (forms.md step 4b)
     const onSave = async (works: OmnibusWork[]) => {
-        await saveCallback(works);
+        setSaving(true);
+        dialog?.clearError();
+        try {
+            await saveCallback(works);
+        } catch (error) {
+            if (dialog) dialog.fail(saveErrorMessage(error));
+            else console.error("Error saving omnibus works:", error);
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
         <div className="card mt-3">
+            <DialogChanges changes={() => (listChanged() ? ["omnibus"] : [])} />
             <div className="grid">
                 <div className="flex flex-stretch field col-12 align-items-center justify-content-center">
                     <div className="grid col-12 align-items-center justify-content-center">
-                        <span className="p-float-label mr-3">
+                        <FormField id="omnibus-person" label="Henkilö" className="mr-3">
                             <AutoComplete
+                                inputId="omnibus-person"
                                 field="name"
                                 delay={500}
                                 minLength={2}
@@ -302,12 +320,10 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 onClear={() => clearPerson()}
                                 itemTemplate={personTemplate}
                             />
-                            <label htmlFor="people">Henkilö</label>
-                        </span>
-                        <span className="p-float-label mr-3">
+                        </FormField>
+                        <FormField id="omnibus-work" label="Teos" className="mr-3">
                             <Dropdown
-                                aria-label="Teos"
-                                ariaLabel="Teos"
+                                inputId="omnibus-work"
                                 name="works"
                                 options={personWorks}
                                 value={selectedWork}
@@ -316,10 +332,10 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 itemTemplate={dropDownWorkTemplate}
                                 filter
                                 className="w-20rem"
+                                placeholder="Valitse henkilön teos"
                             />
-                            <label htmlFor="works">Teokset</label>
-                        </span>
-                        <span>
+                        </FormField>
+                        <span className="align-self-end">
                             <Button onClick={addToSelected} disabled={selectedWork === null}>
                                 Lisää
                             </Button>
@@ -342,12 +358,7 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                     )}
                 </div>
                 <div className="field col-12">
-                    <Button
-                        className="w-full justify-content-center"
-                        onClick={() => onSave(selectedOmnibusWorks)}
-                    >
-                        Tallenna
-                    </Button>
+                    <SaveButton saving={saving} onClick={() => onSave(selectedOmnibusWorks)} />
                 </div>
             </div>
         </div>

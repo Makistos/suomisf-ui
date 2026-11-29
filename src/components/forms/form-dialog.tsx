@@ -41,21 +41,45 @@ export const useFormChanges = (methods: UseFormReturn<any, any>) => {
     return dialog;
 };
 
-/** The save button of a form: disabled while its request is on its way, so one click is one save. */
-export const SaveButton = ({ saving, disabled, label = "Tallenna", className = "w-full justify-content-center" }: {
-    saving: boolean; disabled?: boolean; label?: string; className?: string;
+/**
+ * The save button of a form: disabled while its request is on its way, so one click is one save. A dialog that isn't a <form> (the
+ * pickers) gives `onClick`.
+ */
+export const SaveButton = ({ saving, disabled, label = "Tallenna", className = "w-full justify-content-center", onClick }: {
+    saving: boolean; disabled?: boolean; label?: string; className?: string; onClick?: () => void;
 }) => (
-    <Button type="submit" disabled={disabled || saving} aria-busy={saving} className={className}>
+    <Button type={onClick ? "button" : "submit"} onClick={onClick} disabled={disabled || saving} aria-busy={saving} className={className}>
         {saving ? "Tallennetaan…" : label}
     </Button>
 );
 
 /**
+ * Tells the surrounding FormDialog what is unsaved, for a dialog whose state isn't a react-hook-form form (the pickers, the prices
+ * dialog). `changes` is asked at the moment of closing, so it always sees the latest state.
+ */
+export const DialogChanges = ({ changes }: { changes: () => string[] }) => {
+    const dialog = useFormDialog();
+    const latest = useRef(changes);
+    useEffect(() => { latest.current = changes; });
+    useEffect(() => {
+        if (!dialog) return;
+        dialog.clearError();
+        return dialog.register(() => latest.current());
+    }, [dialog]);
+    return null;
+};
+
+/**
  * PrimeReact's Dialog for a form: closing it (Esc, ×) with unsaved changes asks first and names them; a failed save is shown at the
  * top of the dialog. A successful save closes it as before, through the host's own callback.
  */
-export const FormDialog = ({ onHide, children, visible, ...rest }: DialogProps & { children?: ReactNode }) => {
-    const [error, setError] = useState<string | null>(null);
+export const FormDialog = ({ onHide, children, visible, error: shownError, ...rest }: DialogProps & {
+    children?: ReactNode;
+    /** A failure to show, for a dialog that keeps its state above the dialog (the prices dialog); forms use the context's fail. */
+    error?: string | null;
+}) => {
+    const [ownError, setError] = useState<string | null>(null);
+    const error = shownError ?? ownError;
     // each form inside tells its changed fields when asked
     const sources = useRef(new Set<() => string[]>());
     const [asking, setAsking] = useState(false);

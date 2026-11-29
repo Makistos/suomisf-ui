@@ -12,8 +12,9 @@ import { useEffect, useMemo, useState } from "react";
 import { AutoComplete } from "primereact/autocomplete";
 import { OrderList } from "primereact/orderlist"
 import { Dropdown } from "primereact/dropdown";
-import { FormDialog } from "@components/forms/form-dialog";
-import { FormTitle } from "@components/forms/form-field";
+import { DialogChanges, FormDialog, SaveButton, useFormDialog } from "@components/forms/form-dialog";
+import { saveErrorMessage } from "@components/forms/form-dialog-utils";
+import { FormField, FormTitle } from "@components/forms/form-field";
 import { Button } from "primereact/button";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -46,15 +47,10 @@ export const EditionShortsPicker = ({ id, onClose }: PickerProps) => {
   }, [user, id])
 
   const saveShortsToEdition = async (shorts: Short[]): Promise<number> => {
-    const ids = shorts.map(short => short.id);
-    try {
-      const response = await putApiContent(`editions/${id}/shorts`, ids, user);
-      onClose();
-      return response.status || 200;
-    } catch (error) {
-      console.error('Failed to save shorts to edition:', error);
-      return 500;
-    }
+    // a failure is thrown to ShortsPicker, which shows it in the dialog
+    const response = await putApiContent(`editions/${id}/shorts`, shorts.map(short => short.id), user);
+    onClose();
+    return response.status || 200;
   }
 
   return (
@@ -83,17 +79,11 @@ export const WorkShortsPicker = ({ id, onClose }: PickerProps) => {
   }, [user, id])
 
   const saveShortsToWork = async (shorts: Short[]): Promise<number> => {
-    const ids = shorts.map(short => short.id)
-    const data = { work_id: id, shorts: ids }
-    try {
-      const response = await putApiContent('works/shorts', data, user);
-      queryClient.invalidateQueries({ queryKey: ['work', id] });
-      onClose();
-      return response.status || 200;
-    } catch (error) {
-      console.error('Failed to save shorts to work:', error);
-      return 500;
-    }
+    // a failure is thrown to ShortsPicker, which shows it in the dialog
+    const response = await putApiContent('works/shorts', { work_id: id, shorts: shorts.map(short => short.id) }, user);
+    queryClient.invalidateQueries({ queryKey: ['work', id] });
+    onClose();
+    return response.status || 200;
   }
 
   return (
@@ -120,16 +110,10 @@ export const IssueShortsPicker = ({ id, onClose }: PickerProps) => {
   }, [user, id])
 
   const saveShortsToIssue = async (shorts: Short[]): Promise<number> => {
-    const ids = shorts.map(short => short.id)
-    const data = { issue_id: id, shorts: ids }
-    try {
-      const response = await saveIssueShorts(data, user);
-      onClose();
-      return response.status;
-    } catch (error) {
-      console.error('Failed to save shorts to issue:', error);
-      return 500;
-    }
+    // a failure is thrown to ShortsPicker, which shows it in the dialog
+    const response = await saveIssueShorts({ issue_id: id, shorts: shorts.map(short => short.id) }, user);
+    onClose();
+    return response.status;
   }
 
   return (
@@ -171,6 +155,10 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
 
   const [, setHasChanged] = useState(false);
   const [isShortFormVisible, setIsShortFormVisible] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const dialog = useFormDialog();
+  // the list differs from the saved one: closing asks first (forms.md step 4b)
+  const listChanged = () => source.map(sh => sh.id).join() !== selectedItemShorts.map(sh => sh.id).join();
 
   useEffect(() => {
     const getShorts = async () => {
@@ -242,7 +230,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
           {item.pubyear}
         </div>
         <div className="flex-1 flex-column">
-          <Button type="button" icon="pi pi-times"
+          <Button type="button" icon="pi pi-times" aria-label={`Poista novelli ${item.title}`} title={`Poista novelli ${item.title}`}
             onClick={() => removeFromSelected(item.id)}>
           </Button>
         </div>
@@ -319,19 +307,29 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
   const onNewShort = async (id: string, visible: boolean) => {
     const response: Short = await getApiContent('shorts/' + id, user).then(response =>
       response.data)
-    const newShorts: Short[] = selectedItemShorts;
-    newShorts.push(response);
-    setSelectedItemShorts(newShorts);
+    // a new list, so the list shows it (adding to the same array didn't always re-render)
+    setSelectedItemShorts(current => [...current, response]);
     setHasChanged(true);
     setIsShortFormVisible(visible);
   }
 
+  // one click one save; a failure stays in the dialog with the list as it was (forms.md step 4b)
   const onSave = async (shorts: Short[]) => {
-    await saveCallback(shorts);
+    setSaving(true);
+    dialog?.clearError();
+    try {
+      await saveCallback(shorts);
+    } catch (error) {
+      if (dialog) dialog.fail(saveErrorMessage(error));
+      else console.error('Failed to save shorts:', error);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="card mt-3">
+      <DialogChanges changes={() => (listChanged() ? ['shorts'] : [])} />
       <FormDialog maximizable blockScroll
         header={<FormTitle action="Uusi novelli" />}
         onShow={() => onShortDialogShow()}
@@ -346,8 +344,9 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
       <div className="grid">
         <div className="flex flex-stretch field col-12 align-items-center justify-content-center">
           <div className="grid col-10 align-items-center justify-content-center">
-            <span className="p-float-label mr-3">
+            <FormField id="picker-person" label="Henkilö" className="mr-3">
               <AutoComplete
+                inputId="picker-person"
                 field="name"
                 delay={500}
                 minLength={2}
@@ -361,11 +360,10 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 onClear={() => clearPerson()}
                 itemTemplate={personTemplate}
               />
-              <label htmlFor="people">Henkilö</label>
-            </span>
-            <span className="p-float-label mr-3">
+            </FormField>
+            <FormField id="picker-shorts" label="Novelli" className="mr-3">
               <Dropdown
-                  inputId="shorts"
+                inputId="picker-shorts"
                 name="shorts"
                 options={personShorts}
                 value={selectedShort}
@@ -374,10 +372,10 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
                 itemTemplate={dropDownShortTemplate}
                 filter
                 className="w-20rem"
+                placeholder="Valitse henkilön novelli"
               />
-              <label htmlFor="shorts">Novellit</label>
-            </span>
-            <span>
+            </FormField>
+            <span className="align-self-end">
               <Button onClick={addToSelected} disabled={selectedShort === null}>
                 Lisää
               </Button>
@@ -399,10 +397,7 @@ const ShortsPicker = ({ source, saveCallback }: ShortsPickerProps) => {
           }
         </div>
         <div className="field col-12">
-          <Button
-            className="w-full justify-content-center"
-            onClick={() => onSave(selectedItemShorts)}
-          >Tallenna</Button>
+          <SaveButton saving={saving} onClick={() => onSave(selectedItemShorts)} />
         </div>
       </div>
     </div>

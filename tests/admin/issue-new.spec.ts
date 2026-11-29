@@ -76,7 +76,7 @@ test('admin tools open the issue form and the contents editor', async ({ adminPa
     await page.keyboard.press('Escape');
     await dial.locator('button.p-speeddial-button').click();
     await dial.getByRole('menuitem', { name: 'Artikkelit ja novellit' }).click();
-    await expect(page.getByRole('dialog', { name: 'Novellien muokkaus' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: /^Artikkelit ja novellit/ })).toBeVisible();
 });
 
 test('an unknown issue says so; on a phone it fits; no accessibility violations', async ({ adminPage: page }) => {

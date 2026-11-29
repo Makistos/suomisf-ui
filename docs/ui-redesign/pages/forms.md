@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–4 done 2026-11-29 · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1–4 and 4b done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -166,6 +166,9 @@ page switch** (decided). **UI only:** no backend or data changes (decided). The 
 3. **Work and printing forms** into sections (the two most used), with the hints and choices above; the work form clears *Järjestys*
    without a series; the printing's *Lähde* rendered with *Muokkaa lähdettä*.
 4. **Person and short story forms**, then the eight smaller ones.
+4b. **The pickers and the prices dialog** (added 2026-11-29, owner): the dialogs that attach records or save prices, which steps 1–4
+   missed because they aren't `*-form.tsx` files (see [Pickers and the prices dialog](#pickers-and-the-prices-dialog-added-2026-11-29)).
+   First the missing tests, then the fixes.
 5. **Identity look** for the dialog and the fields (`src/components/forms/forms.css`, tokens as in `src/features/work/new/`), both themes.
 6. **Wiki:** `Ylläpito.md`, the editing sections and their screenshots.
 
@@ -281,6 +284,78 @@ The shared fields rewritten on them with the same props, so every form changed a
   awards rows (columns, named delete), the tag form's *Tallenna* and type chips; the awards form joins the visible-label check. Specs
   that chose types from dropdowns or matched old titles were updated (`magazine`, `person`, `tag`, `pubseries`, `publisher`, `award`, `short`, `awards-new`,
   `award-admin`, `publisher-new`, `pubseries-new`).
+
+### Step 4b (2026-11-29): the pickers and the prices dialog
+
+Done in the plan's order: [the dialogs added to the plan](#pickers-and-the-prices-dialog-added-2026-11-29), the missing tests, then the
+fixes.
+
+- **Tests first** (`tests/admin/form-coverage.spec.ts`, nine tests, passing on the code before the fix): a story updated and deleted; an
+  issue updated, its contents given and relieved of a story, then deleted with its magazine; an award row's year changed; a new tag made
+  with *Lisää uusi* and deleted; the stories in a work reordered and one removed; a printing's stories added and removed; an omnibus
+  reordered with an explanation changed; a price edited and deleted; a person's image chosen and saved (the search and the save stubbed).
+  Each uses its own records or a work no other spec saves (works 12, 13, 14, 318, 319), and puts the data back.
+- **`FormDialog` around each** (the story pickers' and the omnibus picker's hosts on the new and current work pages, the printing rows,
+  the old printing page and both issue pages; the prices dialog's own dialog): closing with a changed list, a changed explanation or a
+  half-filled price asks first ("Muutit kenttää Novellit."). `DialogChanges` tells the dialog what is unsaved for state that isn't a
+  react-hook-form form, and `FormDialog` takes an `error` for a dialog that keeps its state above the dialog.
+- **Failures in the dialog:** the pickers' save functions used to catch a failure and write it to the console; they now let it through
+  to the picker, which shows it in the dialog with the list as it was. The prices dialog shows a failed save or delete in the dialog
+  instead of a toast.
+- **One click one save:** the pickers' *Tallenna* is `SaveButton` (*Tallennetaan…*, disabled while saving); the prices dialog's button
+  already was.
+- **Labels and names:** *Henkilö* and *Novelli* / *Teos* above the pickers' search fields, a label for each omnibus explanation, row
+  buttons named "Poista novelli Galaksin aivot", "Poista teos …", "Muokkaa hintaa", "Poista hinta".
+- **Titles name the record:** *Novellit* above the work, *Kokoomateos* above the work, *Novellit ja artikkelit* above the printing,
+  *Artikkelit ja novellit* above the issue (all were "Novellit", "Kokoomateos" or "Novellien muokkaus").
+- **Bugs found on the way:** deleting a price opened two confirmation popups (the page under the dialog has one too, and both answered
+  the call); the prices dialog's popup now has its own group. A story made with *Uusi* was added by changing the list in place; it is
+  added as a new list. The old work page's stories dialog had a mistyped width class (`xl:x-6`).
+- **Tests:** `forms.spec.ts`: a picker's labels and named buttons, closing at once without changes, asking with a removed story, a
+  failed save in the dialog; the omnibus picker's labels; the prices dialog asking about a half-filled price. `form-coverage.spec.ts`
+  checks the single popup and uses the named price buttons. `shorts-picker.spec.ts` (closing a changed list now asks) and
+  `issue-new.spec.ts` (the new title) were updated.
+
+## Pickers and the prices dialog (added 2026-11-29)
+
+The forms list in steps 1–4 left out the dialogs that attach records to a record, and the prices dialog. They save data like the forms
+and have the same problems.
+
+| Dialog | Opens from | What it saves |
+|---|---|---|
+| Stories in a work (`WorkShortsPicker`, `shorts-picker.tsx`) | work page, *Muokkaa novelleja* | the work's stories and their order; *Uusi* creates a story |
+| Stories in one printing (`EditionShortsPicker`) | printing row, *Novellit ja artikkelit* | a printing's own stories, when they differ from the work's |
+| Stories and articles in an issue (`IssueShortsPicker`) | issue page, *Artikkelit ja novellit* | the issue's contents and their order |
+| Works in an omnibus (`WorkOmnibusPicker`, `omnibus-picker.tsx`) | work page, *Muokkaa kokoomateosta* | the works, their order and an explanation for each |
+| Prices of a printing (`EditionPricesDialog`) | printing row, *Hinnat* | each price at once: add by hand, edit, delete |
+
+**What's wrong today** (read from the code 2026-11-29):
+
+- Their dialogs are plain `Dialog`: Esc or × throws away a changed list without asking.
+- A failed save in the pickers is only written to the console; the dialog stays open with no message. The prices dialog says it in a
+  toast.
+- *Tallenna* isn't disabled while saving, so two clicks send two saves.
+- The search fields (Henkilö, Novellit / Teokset) have floating labels; the rows' delete buttons have no name (an icon with a tooltip at
+  most).
+- The dialog titles don't name the record ("Novellit", "Kokoomateos").
+- A story made with *Uusi* is added to the list by changing the list in place, so the list isn't guaranteed to show it.
+
+**The fix (step 4b):** each dialog becomes a `FormDialog`: closing with unsaved changes asks and names them (the list, the explanations, a
+half-filled price), a failed save shows the reason in the dialog, and the save button is disabled and says *Tallennetaan…* while saving.
+The titles name the record ("Novellit" above *Dyynin messias*). The search fields get labels above them, and each row a named delete
+button ("Poista novelli Galaksin aivot"). The new story is added as a new list. The look follows in step 5 with the forms.
+
+**Tests to add before the fix** (the gaps found 2026-11-29; each creates its own `E2E_TEST_` records or puts the data back):
+
+1. A story: update and delete (only creation was tested).
+2. An issue: update and delete; its contents (`IssueShortsPicker`): add and remove a story.
+3. An award row: changing an existing row (adding and removing were tested).
+4. A new subject tag from the work form (*Lisää uusi*).
+5. The stories in a work: remove and reorder, saved (adding was tested only through *Uusi*).
+6. The stories in one printing (`EditionShortsPicker`): add and remove, saved.
+7. An omnibus: reorder and change an explanation, saved.
+8. Prices: edit and delete a price added by hand.
+9. A person's image (*Valitse kuva*): choose one and save (the image search and the save are stubbed, so no outside service is called).
 
 ## Tests
 

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "primereact/button";
 import { Menu } from "primereact/menu";
-import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
 import { FormTitle } from "@components/forms/form-field";
 import { OverlayPanel } from "primereact/overlaypanel";
@@ -312,10 +311,11 @@ export const EditionTable = ({ work, laitos, user, admin, ownership, prices, pic
                     }} />
                 )}
             </FormDialog>
-            <Dialog maximizable blockScroll className="w-full xl:w-9" header="Novellien muokkaus"
+            <FormDialog maximizable blockScroll className="w-full xl:w-9" header={dialog?.action === "stories" ? <FormTitle action="Novellit ja artikkelit"
+                name={`${work.title}, ${editionLabel(dialog.edition)}${dialog.edition.pubyear ? ` ${dialog.edition.pubyear}` : ""}`} /> : "Novellit ja artikkelit"}
                 visible={dialog?.action === "stories"} onHide={() => { setDialog(null); refresh(); }}>
                 {dialog?.action === "stories" && <EditionShortsPicker id={String(dialog.edition.id)} onClose={() => { setDialog(null); refresh(); }} />}
-            </Dialog>
+            </FormDialog>
             {dialog?.action === "prices" && (
                 <EditionPricesDialog edition={dialog.edition} workTitle={work.title} visible onHide={() => setDialog(null)} />
             )}

@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 
 import { SpeedDial } from "primereact/speeddial";
-import { Dialog } from "primereact/dialog";
 import { FormDialog } from "@components/forms/form-dialog";
 import { FormTitle } from "@components/forms/form-field";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
@@ -139,10 +138,10 @@ export const IssuePageNew = () => {
                         onHide={() => { setForm(null); reload(); }}>
                         <IssueForm issueid={issueId} magazineid={data.magazine.id} onSubmitCallback={() => { setForm(null); reload(); }} />
                     </FormDialog>
-                    <Dialog maximizable blockScroll className="w-full xl:w-9" header="Novellien muokkaus" visible={form === "contents"}
+                    <FormDialog maximizable blockScroll className="w-full xl:w-9" header={<FormTitle action="Artikkelit ja novellit" name={`${data.magazine.name} ${data.cover_number}`} />} visible={form === "contents"}
                         onHide={() => { setForm(null); reload(); }}>
                         <IssueShortsPicker id={String(data.id)} onClose={() => { setForm(null); reload(); }} />
-                    </Dialog>
+                    </FormDialog>
                 </>
             )}
 

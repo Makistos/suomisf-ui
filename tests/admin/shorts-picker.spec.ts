@@ -29,7 +29,9 @@ test('admin shorts picker loads stories and can add one to the list', async ({ a
     await dialog.getByRole('button', { name: 'Lisää' }).click();
     await expect(items).toHaveCount(6);
 
-    // Close without saving
+    // Close without saving: the list changed, so the dialog asks first (forms.md step 4b)
     await adminPage.keyboard.press('Escape');
-    await expect(dialog).not.toBeVisible();
+    await adminPage.getByRole('button', { name: 'Hylkää muutokset' }).click();
+    // both dialogs gone (the confirm's text names the field "Novellit" too)
+    await expect(dialog).toHaveCount(0);
 });

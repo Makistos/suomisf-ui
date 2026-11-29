@@ -706,24 +706,24 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                         >
                             <EditionForm editionid={null} work={workData} onSubmitCallback={editionFormCallback} />
                         </FormDialog>
-                        <Dialog maximizable blockScroll
-                            className="w-full xl:x-6"
-                            header="Novellit" visible={isShortsFormVisible}
+                        <FormDialog maximizable blockScroll
+                            className="w-full xl:w-6"
+                            header={<FormTitle action="Novellit" name={workData?.title} />} visible={isShortsFormVisible}
                             onShow={() => onShortsFormShow()}
                             onHide={() => onShortsFormHide()}
                             closeOnEscape
                         >
                             <WorkShortsPicker id={workId ?? ""} onClose={() => onShortsFormHide()} />
-                        </Dialog>
-                        <Dialog maximizable blockScroll
+                        </FormDialog>
+                        <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
-                            header="Kokoomateos" visible={isOmnibusFormVisible}
+                            header={<FormTitle action="Kokoomateos" name={workData?.title} />} visible={isOmnibusFormVisible}
                             onShow={() => onOmnibusFormShow()}
                             onHide={() => onOmnibusFormHide()}
                             closeOnEscape
                         >
                             <WorkOmnibusPicker id={workId ?? ""} onClose={() => onOmnibusFormHide()} />
-                        </Dialog>
+                        </FormDialog>
                         <FormDialog maximizable blockScroll
                             className="w-full xl:w-6"
                             header={<FormTitle action="Palkinnot" name={workData?.title} />} visible={isAwardsFormVisible}

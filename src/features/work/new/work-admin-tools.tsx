@@ -88,12 +88,12 @@ export const WorkAdminTools = ({ work, workId, onFormOpen }: {
             <FormDialog maximizable blockScroll className="w-full xl:w-6" header={<FormTitle action="Uusi painos" name={work.title} />} visible={open === "edition"} onHide={close}>
                 {open === "edition" && <EditionForm editionid={null} work={work} onSubmitCallback={saved} />}
             </FormDialog>
-            <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Novellit" visible={open === "stories"} onHide={close}>
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header={<FormTitle action="Novellit" name={work.title} />} visible={open === "stories"} onHide={close}>
                 {open === "stories" && <WorkShortsPicker id={workId} onClose={close} />}
-            </Dialog>
-            <Dialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header="Kokoomateos" visible={open === "omnibus"} onHide={close}>
+            </FormDialog>
+            <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header={<FormTitle action="Kokoomateos" name={work.title} />} visible={open === "omnibus"} onHide={close}>
                 {open === "omnibus" && <WorkOmnibusPicker id={workId} onClose={close} />}
-            </Dialog>
+            </FormDialog>
             <FormDialog maximizable blockScroll closeOnEscape className="w-full xl:w-6" header={<FormTitle action="Palkinnot" name={work.title} />} visible={open === "awards"} onHide={close}>
                 {open === "awards" && <AwardedForm workId={String(work.id)} onClose={close} />}
             </FormDialog>

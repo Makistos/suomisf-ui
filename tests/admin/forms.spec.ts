@@ -275,3 +275,62 @@ test('the tag form saves with Tallenna like every form; its type is chips', asyn
     await expect(d.getByRole('group', { name: 'Tyyppi', exact: true }).locator('[aria-pressed="true"]')).toHaveCount(1);
 });
 
+// Step 4b: the pickers and the prices dialog.
+test('a picker: labelled search fields and named row buttons; closing with a changed list asks; a failed save stays in the dialog', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/50');
+    await dial(page, 'Muokkaa novelleja');
+    const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Novellit' }) });
+    await expect(d.locator('.p-dialog-title')).toHaveText(/^Novellit Ihmisen paluu$/, { timeout: 20000 });
+    await expect(d.locator('label[for="picker-person"]')).toHaveText('Henkilö');
+    await expect(d.locator('label[for="picker-shorts"]')).toHaveText('Novelli');
+    const items = d.locator('.p-orderlist-item');
+    await expect(items).toHaveCount(5, { timeout: 20000 });
+    await expect(items.first().getByRole('button', { name: /^Poista novelli / })).toBeVisible();
+    // without a change it closes at once
+    await page.keyboard.press('Escape');
+    await expect(d).toHaveCount(0);
+
+    await dial(page, 'Muokkaa novelleja');
+    await expect(items).toHaveCount(5, { timeout: 20000 });
+    await items.first().getByRole('button', { name: /^Poista novelli / }).click();
+    await page.keyboard.press('Escape');
+    await expect(confirm(page)).toContainText('Muutit kenttää Novellit.');
+    await confirm(page).getByRole('button', { name: 'Jatka muokkausta' }).click();
+    await expect(items).toHaveCount(4);
+    // a failed save: the reason in the dialog, the list as it was; nothing is saved here
+    await page.route('**/api/works/shorts', route => route.request().method() === 'PUT'
+        ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ msg: 'novellivirhe' }) }) : route.continue());
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d.getByRole('alert')).toContainText('Tallennus epäonnistui: novellivirhe.', { timeout: 10000 });
+    await expect(items).toHaveCount(4);
+    await d.locator('.p-dialog-header-close').click();
+    await confirm(page).getByRole('button', { name: 'Hylkää muutokset' }).click();
+    await expect(d).toHaveCount(0);
+});
+
+test('the omnibus picker: named fields; a changed explanation counts as unsaved', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/11');
+    await dial(page, 'Muokkaa kokoomateosta');
+    const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Kokoomateos' }) });
+    await expect(d.locator('label[for="omnibus-person"]')).toHaveText('Henkilö', { timeout: 20000 });
+    await expect(d.locator('label[for="omnibus-work"]')).toHaveText('Teos');
+    await page.keyboard.press('Escape');
+    await expect(d).toHaveCount(0);
+});
+
+test('the prices dialog: a half-filled price counts as unsaved', async ({ adminPage: page }) => {
+    // the work pricing.spec uses, on the page that has the price buttons
+    await page.goto('/works/10');
+    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
+    await page.locator('button:has(.pi-euro)').first().click();
+    const prices = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: /^Hinnat/ }) });
+    await prices.getByRole('button', { name: 'Lisää hinta' }).click({ timeout: 20000 });
+    await prices.getByPlaceholder('esim. 640332182').fill('e2e-unsaved');
+    await page.keyboard.press('Escape');
+    await expect(confirm(page)).toContainText('Muutit kenttää Hinta.');
+    await confirm(page).getByRole('button', { name: 'Hylkää muutokset' }).click();
+    await expect(prices).toHaveCount(0);
+});
+

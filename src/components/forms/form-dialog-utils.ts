@@ -5,6 +5,7 @@ export const FIELD_LABELS: Record<string, string> = {
     contributions: "Tekijät", contributors: "Tekijät", links: "Linkit", tags: "Asiasanat", genres: "Genret", description: "Kuvaus",
     aliases: "Aliakset", work_type: "Tyyppi", type: "Tyyppi", binding: "Sidonta", awards: "Palkinnot", bio: "Kuvaus", notes: "Muistiinpanot",
     nationality: "Kansallisuus", language: "Kieli", bookseries: "Kirjasarja", pubseries: "Kustantajan sarja", publisher: "Kustantaja",
+    shorts: "Novellit", omnibus: "Teokset", price: "Hinta",
 };
 
 const anyTrue = (v: unknown): boolean =>

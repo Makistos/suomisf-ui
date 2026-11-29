@@ -5,8 +5,9 @@ import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
 import { Column } from 'primereact/column';
 import { ConfirmPopup, confirmPopup } from 'primereact/confirmpopup';
+import { DialogChanges, FormDialog } from '@components/forms/form-dialog';
+import { saveErrorMessage } from '@components/forms/form-dialog-utils';
 import { DataTable } from 'primereact/datatable';
-import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputNumber } from 'primereact/inputnumber';
 import { InputText } from 'primereact/inputtext';
@@ -92,6 +93,10 @@ const Legend = () => (
     </div>
 );
 
+// PrimeReact 10.6 matches a confirmPopup() call to the ConfirmPopup of the same group (confirmpopup.esm.js), but its types leave
+// the option out.
+const PRICES_POPUP = { group: 'prices' } as object;
+
 const emptyForm = { url: '', source_id: null as number | null, book_id: '', seller: '', seller_url: '', condition: '', price: null as number | null, last_updated: null as Date | null, is_library_discard: false, has_markings: false, missing_dust_cover: false };
 
 export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Props) => {
@@ -102,6 +107,10 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form, setForm] = useState(emptyForm);
+    // what the price form held when it opened: a different form is unsaved (forms.md step 4b)
+    const [formStart, setFormStart] = useState(emptyForm);
+    // a failed save or delete, shown in the dialog
+    const [error, setError] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
     const [fetching, setFetching] = useState(false);
 
@@ -174,8 +183,8 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
             // so invalidation must match that, not the numeric edition.work.id.
             await queryClient.invalidateQueries({ queryKey: ['work', edition.work?.id?.toString(), 'edition-prices'] });
             toastRef.current?.show({ severity: 'success', summary: 'Hinta poistettu' });
-        } catch {
-            toastRef.current?.show({ severity: 'error', summary: 'Poisto epäonnistui' });
+        } catch (e) {
+            setError(`poisto epäonnistui: ${saveErrorMessage(e)}`);
         } finally {
             setDeletingId(null);
         }
@@ -186,6 +195,8 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
 
     const confirmDelete = (event: React.MouseEvent<HTMLButtonElement>, priceId: number) => {
         confirmPopup({
+            // its own popup: the page under the dialog has one too, and both answered the same call
+            ...PRICES_POPUP,
             target: event.currentTarget,
             message: 'Poistetaanko hinta?',
             icon: 'pi pi-exclamation-triangle',
@@ -220,7 +231,7 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
     };
 
     const startEdit = (row: PriceRow) => {
-        setForm({
+        const values = {
             url: row.url || '',
             source_id: row.source_id,
             book_id: row.book_id || '',
@@ -232,7 +243,9 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
             is_library_discard: row.is_library_discard,
             has_markings: row.has_markings,
             missing_dust_cover: row.missing_dust_cover,
-        });
+        };
+        setForm(values);
+        setFormStart(values);
         setEditingId(row.id);
         setShowForm(true);
     };
@@ -241,11 +254,13 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
         setShowForm(false);
         setEditingId(null);
         setForm(emptyForm);
+        setFormStart(emptyForm);
     };
 
     const handleSaveManual = async () => {
         if (!form.source_id || !form.condition || form.price == null) return;
         setSaving(true);
+        setError(null);
         try {
             const payload = {
                 source_id: form.source_id,
@@ -272,8 +287,9 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
             await queryClient.invalidateQueries({ queryKey: ['work', edition.work?.id?.toString(), 'edition-prices'] });
             toastRef.current?.show({ severity: 'success', summary: editingId != null ? 'Hinta päivitetty' : 'Hinta tallennettu' });
             cancelForm();
-        } catch {
-            toastRef.current?.show({ severity: 'error', summary: editingId != null ? 'Päivitys epäonnistui' : 'Tallennus epäonnistui' });
+        } catch (e) {
+            // in the dialog, with the price form as it was (forms.md step 4b)
+            setError(saveErrorMessage(e));
         } finally {
             setSaving(false);
         }
@@ -354,15 +370,17 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
     const formValid = form.source_id != null && form.condition !== '' && form.price != null;
 
     return (
-        <Dialog
+        <FormDialog
             header={`Hinnat${title ? ` — ${title}` : ''}`}
             visible={visible}
-            onHide={onHide}
+            onHide={() => { setError(null); cancelForm(); onHide(); }}
             className="w-11 xl:w-9"
             maximizable
+            error={error}
         >
+            <DialogChanges changes={() => (showForm && JSON.stringify(form) !== JSON.stringify(formStart) ? ['price'] : [])} />
             <Toast ref={toastRef} />
-            <ConfirmPopup />
+            <ConfirmPopup {...PRICES_POPUP} />
             {isLoading ? (
                 <div className="flex justify-content-center p-4">
                     <ProgressSpinner style={{ width: '40px', height: '40px' }} strokeWidth="4" />
@@ -452,10 +470,14 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
                                                     icon="pi pi-pencil"
                                                     size="small"
                                                     text
+                                                    aria-label="Muokkaa hintaa"
+                                                    title="Muokkaa hintaa"
                                                     onClick={() => startEdit(row)}
                                                 />
                                                 <Button
                                                     icon="pi pi-trash"
+                                                    aria-label="Poista hinta"
+                                                    title="Poista hinta"
                                                     size="small"
                                                     severity="danger"
                                                     text
@@ -612,6 +634,6 @@ export const EditionPricesDialog = ({ edition, workTitle, visible, onHide }: Pro
                     )}
                 </div>
             )}
-        </Dialog>
+        </FormDialog>
     );
 };

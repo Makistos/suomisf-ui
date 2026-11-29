@@ -2,7 +2,6 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Link } from "react-router-dom";
 
 import { Button } from 'primereact/button';
-import { Dialog } from 'primereact/dialog';
 import { FormDialog } from "@components/forms/form-dialog";
 import { FormTitle } from "@components/forms/form-field";
 import { confirmPopup, ConfirmPopup } from 'primereact/confirmpopup';
@@ -292,14 +291,14 @@ export const EditionDetails = ({ edition, work, card, onSubmitCallback, editionP
             >
                 {work && <EditionForm editionid={edition.id} work={work} onSubmitCallback={onFormSubmit} />}
             </FormDialog>
-            <Dialog maximizable blockScroll className='w-full xl:w-9'
-                header="Novellien muokkaus"
+            <FormDialog maximizable blockScroll className='w-full xl:w-9'
+                header={<FormTitle action="Novellit ja artikkelit" name={`${edition.title}${edition.editionnum ? `, ${edition.editionnum}. painos` : ""}${edition.pubyear ? ` ${edition.pubyear}` : ""}`} />}
                 visible={shortsFormVisible}
                 onShow={() => onShortsShow()}
                 onHide={() => onShortsHide()}
             >
                 <EditionShortsPicker id={edition.id.toString()} onClose={() => setShortsFormVisible(false)} />
-            </Dialog>
+            </FormDialog>
             <EditionPricesDialog
                 edition={edition}
                 workTitle={work?.title ?? undefined}

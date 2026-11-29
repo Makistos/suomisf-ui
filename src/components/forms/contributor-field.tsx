@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useEffectEvent, useMemo } from "react";
-import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
+import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { AutoComplete } from "primereact/autocomplete";
-import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 import { classNames } from "primereact/utils";
 import { Dropdown } from "primereact/dropdown";
@@ -11,6 +10,7 @@ import { Contributor } from "../../types/contributor";
 import { getApiContent } from "../../services/user-service";
 import { getCurrenUser } from "../../services/auth-service";
 import { Contribution } from "../../types/contribution";
+import { FormCell, FormRow, FormRows } from "./form-field";
 
 interface ContributorFieldProps {
     id: string,
@@ -52,8 +52,6 @@ interface ContributorRowProps {
     index: number,
     contributionTarget: string,
     disabled: boolean,
-    isLast: boolean,
-    onAdd: () => void,
     onRemove: (index: number) => void,
 }
 
@@ -61,9 +59,8 @@ interface ContributorRowProps {
 // every re-render of the form created a new component type, so React
 // remounted all rows (losing input state) and re-ran their mount effects,
 // refetching roles and real names over and over.
-const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd, onRemove }: ContributorRowProps) => {
+const ContributorRow = ({ id, index, contributionTarget, disabled, onRemove }: ContributorRowProps) => {
     const user = useMemo(() => { return getCurrenUser() }, []);
-    const keyValue = `{contributors.${index}}`;
     const [filteredPeople, setFilteredPeople] = useState<any>([]);
     const [roleList, setRoleList]: [ContributorFieldPair[],
         (roleList: ContributorFieldPair[]) => void]
@@ -71,6 +68,8 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
     const [realNameOptions, setRealNameOptions] = useState<PersonBrief[]>([]);
 
     const { control, setValue, getValues, resetField } = useFormContext();
+    // the delete button names the row's person
+    const person = useWatch({ control, name: `${id}.${index}.person` });
 
     async function fetchRealNames(personId: number, overwrite: boolean = false) {
         const response = await getApiContent(`people/${personId}/real-names`, user);
@@ -121,10 +120,9 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
     }
 
     return (
-        <div key={keyValue}
-            className="grid">
-
-            <div className="field col-12 lg:col min-w-0 p-2">
+        <FormRow removeLabel={person?.name ? `Poista tekijä ${person.name}` : `Poista tekijä ${index + 1}`} onRemove={() => onRemove(index)}
+            disabled={disabled}>
+            <FormCell label="Henkilö">
                 <Controller
                     name={`${id}.${index}.person` as const}
                     control={control}
@@ -136,7 +134,7 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
                             suggestions={filteredPeople}
                             minLength={3}
                             placeholder="Henkilö"
-                            tooltip="Henkilö"
+                            aria-label="Henkilö"
                             forceSelection={false}
                             delay={300}
                             className={classNames(
@@ -158,8 +156,33 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
                         />
                     )}
                 />
-            </div>
-            <div className="field col-12 lg:col min-w-0 p-2">
+                {realNameOptions.length > 0 && (
+                    <div className="mt-2">
+                        <label className="form-rows-sublabel" htmlFor={`${id}-${index}-real`}>Oikea henkilö</label>
+                        <Controller
+                            name={`${id}.${index}.real_person` as const}
+                            control={control}
+                            render={({ field, fieldState }) => (
+                                <Dropdown
+                                    {...field}
+                                    inputId={`${id}-${index}-real`}
+                                    optionLabel="name"
+                                    dataKey="id"
+                                    value={field.value?.id ? field.value : null}
+                                    options={realNameOptions}
+                                    className={classNames(
+                                        { "p-invalid": fieldState.error }, "w-full"
+                                    )}
+                                    placeholder="Oikea henkilö"
+                                    disabled={disabled}
+                                    focusInputRef={field.ref}
+                                />
+                            )}
+                        />
+                    </div>
+                )}
+            </FormCell>
+            <FormCell label="Rooli">
                 <Controller
                     name={`${id}.${index}.role` as const}
                     control={control}
@@ -174,15 +197,14 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
                                 { "p-invalid": fieldState.error }, "w-full"
                             )}
                             placeholder="Rooli"
-                            tooltip="Rooli"
                             aria-label="Rooli"
                             disabled={disabled}
                             focusInputRef={field.ref}
                         />
                     )}
                 />
-            </div>
-            <div className="field col-12 lg:col min-w-0 p-2">
+            </FormCell>
+            <FormCell label="Lisätieto">
                 <Controller
                     name={`${id}.${index}.description` as const}
                     control={control}
@@ -190,8 +212,7 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
                         <InputText
                             {...field}
                             value={field.value ? field.value : ""}
-                            tooltip="Kuvaus"
-                            placeholder="Kuvaus"
+                            aria-label="Lisätieto"
                             className={classNames(
                                 { "p-invalid": fieldState.error },
                                 "w-full"
@@ -200,76 +221,8 @@ const ContributorRow = ({ id, index, contributionTarget, disabled, isLast, onAdd
                         />
                     )}
                 />
-            </div>
-            {realNameOptions.length > 0 && (
-                <div className="field col-12 lg:col min-w-0 p-2">
-                    <Controller
-                        name={`${id}.${index}.real_person` as const}
-                        control={control}
-                        render={({ field, fieldState }) => (
-                            <Dropdown
-                                {...field}
-                                optionLabel="name"
-                                dataKey="id"
-                                value={field.value?.id ? field.value : null}
-                                options={realNameOptions}
-                                className={classNames(
-                                    { "p-invalid": fieldState.error }, "w-full"
-                                )}
-                                placeholder="Oikea henkilö"
-                                tooltip="Oikea henkilö"
-                                aria-label="Oikea henkilö"
-                                disabled={disabled}
-                                focusInputRef={field.ref}
-                            />
-                        )}
-                    />
-                </div>
-            )}
-            {/*
-            <div className="field sm:col-12 lg:col-3">
-                <Controller
-                    name={`${id}.${index}.person.aliases` as const}
-                    control={control}
-                    render={({ field, fieldState }) => (
-                        <AutoComplete
-                            {...field}
-                            field="name"
-                            completeMethod={filterAliases}
-                            suggestions={filteredAliases}
-                            minLength={3}
-                            placeholder="Oikea nimi"
-                            tooltip="Oikea nimi"
-                            delay={800}
-                            className={classNames(
-                                { "p-invalid": fieldState.error },
-                                "w-full"
-                            )}
-                            inputClassName="w-full"
-                            disabled={true}
-                        />
-                    )}
-                />
-            </div>
-                            */}
-            <div className="field flex flex-nowrap align-items-center col-12 lg:col-fixed lg:w-7rem p-2">
-                <Button type="button"
-                    className="p-button-rounded p-button-text"
-                    onClick={() => onRemove(index)}
-                    icon="pi pi-minus"
-                    aria-label="Poista tekijä"
-                    disabled={disabled}
-                />
-                {isLast && (
-                    <Button type="button" className="p-button-rounded p-button-text"
-                        icon="pi pi-plus"
-                        aria-label="Lisää tekijä"
-                        onClick={onAdd}
-                        disabled={disabled}
-                    />
-                )}
-            </div>
-        </div>
+            </FormCell>
+        </FormRow>
     )
 }
 
@@ -290,21 +243,15 @@ export const ContributorField = (
     //     return -1;
     // }
     return (
-        <>
-            <span >
-                <label htmlFor="contributors" className="form-field-header">Tekijät</label>
-                <div id={id} className="py-0" key={id}>
-                    {fields && fields.map((field, index) =>
-                        <ContributorRow key={field.id} id={id} index={index}
-                            contributionTarget={contributionTarget}
-                            disabled={disabled}
-                            isLast={index === fields.length - 1}
-                            onAdd={() => append(emptyContributor)}
-                            onRemove={remove} />
-                    )}
-                </div>
-            </span>
-        </>
+        <FormRows id={id} label="Tekijät" columns={["Henkilö", "Rooli", "Lisätieto"]} template="minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.5fr)"
+            addLabel="Lisää tekijä" onAdd={() => append(emptyContributor)} disabled={disabled} empty={fields.length === 0}>
+            {fields.map((field, index) =>
+                <ContributorRow key={field.id} id={id} index={index}
+                    contributionTarget={contributionTarget}
+                    disabled={disabled}
+                    onRemove={remove} />
+            )}
+        </FormRows>
     )
 }
 

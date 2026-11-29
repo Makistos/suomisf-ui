@@ -186,8 +186,8 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                                 />
                             </div>
                             <div className="field col-12">
-                                <b>Muistiinpanot</b>
                                 <FormEditor
+                                  label="Muistiinpanot"
                                     name="notes"
                                     methods={methods}
                                     style={{ height: '150px' }}

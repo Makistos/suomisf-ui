@@ -1,0 +1,51 @@
+/* The admin forms' shared parts (docs/ui-redesign/pages/forms.md, step 2), in the site's current theme; step 5 gives them the identity look. */
+
+.form-field { display: flex; flex-direction: column; min-width: 0; }
+.form-field-label { display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.3rem; color: var(--text-color); }
+.form-field-required { color: var(--red-600, #c62828); }
+.form-field-hint, .form-field-error { display: block; margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.35; }
+.form-field-hint { color: var(--text-color-secondary); }
+.form-field-error { color: var(--red-600, #c62828); }
+.form-required-star { color: var(--red-600, #c62828); }
+.form-required-legend { display: none; margin: 0 0 1rem; font-size: 0.8125rem; color: var(--text-color-secondary); }
+.form-dialog-body:has(.form-field-required) > .form-required-legend { display: block; }
+
+.form-section { padding-top: 0.5rem; }
+.form-section + .form-section { margin-top: 1rem; border-top: 1px solid var(--surface-border); padding-top: 1rem; }
+.form-section-title { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600; }
+
+/* repeated rows */
+.form-rows-head, .form-rows-row { display: grid; grid-template-columns: var(--form-rows-template, 1fr) 2.5rem; gap: 0.5rem; align-items: center; }
+.form-rows-head { font-size: 0.8125rem; font-weight: 600; color: var(--text-color-secondary); margin-bottom: 0.25rem; }
+.form-rows-row { margin-bottom: 0.5rem; }
+.form-rows-cell { min-width: 0; }
+.form-rows-cell-label { display: none; }
+.form-rows-sublabel { display: block; font-size: 0.8125rem; color: var(--text-color-secondary); margin-bottom: 0.2rem; }
+.form-rows-cell > .p-inputtext, .form-rows-cell > .p-dropdown, .form-rows-cell > .p-autocomplete { width: 100%; }
+.form-rows .form-rows-add { align-self: flex-start; padding-left: 0; }
+
+/* choices in view: PrimeReact SelectButton drawn as chips */
+.form-chips.p-selectbutton { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.form-chips.p-selectbutton .p-button { border-radius: 999px !important; border: 1px solid var(--surface-border) !important; padding: 0.3rem 0.8rem;
+    font-size: 0.875rem; background: transparent; color: var(--text-color); margin: 0 !important; }
+.form-chips.p-selectbutton .p-button.p-highlight { background: var(--primary-color); border-color: var(--primary-color) !important; color: var(--primary-color-text); }
+
+/* the editor's link box in Finnish (Quill writes its texts in CSS) */
+.form-editor .ql-snow .ql-tooltip::before { content: "Linkki:"; }
+.form-editor .ql-snow .ql-tooltip[data-mode="link"]::before { content: "Linkin osoite:"; }
+.form-editor .ql-snow .ql-tooltip a.ql-action::after { content: "Muokkaa"; }
+.form-editor .ql-snow .ql-tooltip a.ql-remove::before { content: "Poista"; }
+.form-editor .ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: "Tallenna"; }
+
+/* the description editor grows with its text */
+.form-editor .ql-container { height: auto; }
+.form-editor .ql-editor { min-height: 8rem; }
+
+@media (max-width: 640px) {
+    .form-rows-head { display: none; }
+    .form-rows-row { grid-template-columns: minmax(0, 1fr) 2.5rem; align-items: start; border: 1px solid var(--surface-border);
+        border-radius: 6px; padding: 0.5rem; }
+    .form-rows-row > .form-rows-cell { grid-column: 1; }
+    .form-rows-row > .form-rows-remove { grid-column: 2; grid-row: 1; }
+    .form-rows-cell-label { display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.2rem; }
+}

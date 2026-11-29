@@ -228,8 +228,8 @@ const FormObject = ({ onSubmit, saving, data, sizes }: FormObjectProps) => {
                             />
                         </div>
                         <div className="field col-12">
-                            <b>Kommentit</b>
                             <FormEditor
+                              label="Kommentit"
                                 name="notes"
                                 methods={methods}
                                 style={editor_style}

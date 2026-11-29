@@ -5,7 +5,7 @@ current and the new pages · **Code:** the twelve forms `src/features/*/componen
 awarded, award, bookseries, pubseries, publisher, magazine, issue, tag), the shared fields in `src/components/forms/` (`field/form-*.tsx`,
 `contributor-field.tsx`, `links-field.tsx`, `aliases-field.tsx`, `form-error-message.tsx`), and the `<Dialog>`s that hold them
 (e.g. `src/features/work/new/work-admin-tools.tsx`, `src/features/work/new/edition-table.tsx`)
-**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Step 1 done 2026-11-29 · **Updated:** 2026-11-29
+**Status:** Agreed (2026-11-29): each step goes out for everyone as it is implemented; UI only, no backend or data changes. Steps 1 and 2 done 2026-11-29 · **Updated:** 2026-11-29
 **Samples:** *Dyynin messias* (`/works/2952`: series, 12 subject tags, 4 links, a description) and its 1987 printing; Johanna Sinisalo
 (`/people/368`: alias, 8 links); a short story; *Vihreä matka* (`/works/10`) for the behaviour checks.
 **Mockup:** [`../mockups/forms.html`](../mockups/forms.html): `?v=work` (default), `?v=confirm`, `?v=error`, `?v=edition`; the yellow bar
@@ -197,6 +197,37 @@ For all twelve forms, on the current and the new pages, in the current look.
   at once without changes; with a change Esc and × ask, name the fields, keep them on *Jatka muokkausta* and close on *Hylkää*; the
   browser's question on reload; a failed save keeps the dialog, the text and the reason, two clicks send one save, and saving again
   closes it; the awards form's failed save; no *Poista* in the story form). The existing create, edit and delete specs pass unchanged.
+
+### Step 2 (2026-11-29): shared field blocks
+
+The shared fields rewritten on them with the same props, so every form changed at once, in the current look.
+
+- **`src/components/forms/form-field.tsx`:** `FormField` (the label above its control, `*` for a required field, a hint under it that an
+  error replaces, no line kept empty for errors; a group of controls named by its label), `FormSection` (titled part, for steps 3–4),
+  `FormRows` / `FormRow` / `FormCell` (column names above the rows, above each field on a phone; a named delete button per row, e.g.
+  "Poista tekijä Herbert, Frank"; one add button under the rows). `forms.css` holds their look in the current theme.
+- **The fields** (`field/form-*.tsx`): text, number, dropdown, autocomplete, multiselect, tags and editor all on `FormField`; a field is
+  required by its `rules` (or the old `labelClass="required-field"`), and every one takes a `hint`. The work type dropdown has its label
+  (it had none). Autocompletes fill their column (*Kieli* and *Kirjasarja* stopped short). Tooltips that repeated the label are gone.
+- **Subject tags:** one box of tokens with the field for more; a new tag is chosen from the suggestions as *Lisää uusi: …*, which was
+  already there. The tall + button and its *Lisää tietue* dialog, which did the same, are gone.
+- **The description editor** stays PrimeReact's `Editor`, with the toolbar cut to bold, italic, link, the two lists and *Poista muotoilu*
+  (`EditorToolbar`), a label above it that names the editable area, room that grows with the text instead of a fixed height, and its link
+  box named and in Finnish. Stored formatting outside the toolbar (4 headings, 14 alignments) is kept.
+- **Rows:** authors (Henkilö, Rooli, Lisätieto, and *Oikea henkilö* under the person when the person is a pen name), links (Osoite,
+  Sivusto; the last row stays) and aliases on `FormRows`; the link and alias rows became module-level components (defined inside
+  their field they remounted, losing focus, whenever the form re-rendered). Removing the last author used to leave no way to add one;
+  *Lisää tekijä* is always there.
+- **`FormChoiceChips`** (PrimeReact `SelectButton` as chips; a required single choice can't be emptied) is ready for steps 3–4.
+- **`FormDialog`** shows "* pakollinen kenttä" at the top when the form has a required field (CSS `:has`). The editors' separate bold
+  headings became their labels (the magazine form's editor had none); the printing form's spacing overrides, which offset the old error
+  lines, are gone.
+- **Heights now** (at 1400 px): work 1,729 px (was 1,829), on a phone 2,659 (2,935); person 1,368 (1,561); printing 1,168 and short story
+  1,002 (their layouts get sections in steps 3–4).
+- **Tests:** Vitest `form-field.test.tsx` (label tied and above, required mark, hint and error by `aria-describedby`, no empty error line,
+  group naming, section heading, the dropdown's label, rows with column names and named buttons, the kept last row, chips single and
+  multiple, the toolbar's buttons); Playwright `tests/admin/forms.spec.ts`: every input in seven dialogs has a visible label, and five
+  dialogs have no accessibility violations.
 
 ## Tests
 

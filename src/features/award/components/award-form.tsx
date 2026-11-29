@@ -79,8 +79,8 @@ export const AwardForm = ({ award, onClose }: AwardFormProps) => {
                             />
                         </div>
                         <div className="field col-12">
-                            <b>Kuvaus</b>
                             <FormEditor
+                              label="Kuvaus"
                                 name="description"
                                 methods={methods}
                                 style={{ height: '150px' }}

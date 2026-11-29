@@ -1,15 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
-import { Controller, useFieldArray } from "react-hook-form"
-import { Button } from "primereact/button";
+import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form"
 import { AutoComplete, AutoCompleteCompleteEvent } from "primereact/autocomplete";
 import { InputText } from "primereact/inputtext"
 import { classNames } from "primereact/utils"
 
 import { getCurrenUser } from "../../services/auth-service"
-import { useFormContext } from "react-hook-form"
 import { LinkType } from "../../types/link"
 import { getApiContent } from "../../services/user-service";
+import { FormCell, FormRow, FormRows } from "./form-field";
 
 // The kind of entity the links belong to. Determines which existing link
 // descriptions are offered as autocomplete options.
@@ -27,6 +26,67 @@ interface LinksFieldProps {
   linkType: LinkOwnerType
 }
 
+const emptyLink: LinkType = { link: "", description: "" };
+
+// Module-level: defined inside LinksField it was a new component type on every render, so a row remounted (and lost focus) whenever
+// the form re-rendered.
+const LinkRow = ({ index, descriptions, disabled, canRemove, onRemove }: {
+  index: number, descriptions: string[], disabled: boolean, canRemove: boolean, onRemove: (index: number) => void
+}) => {
+  const { control } = useFormContext();
+  const [filteredDescriptions, setFilteredDescriptions] = useState<string[]>([]);
+  const row = useWatch({ control, name: `links.${index}` }) as LinkType | undefined;
+
+  const searchDescriptions = (event: AutoCompleteCompleteEvent) => {
+    const query = event.query.toLowerCase();
+    setFilteredDescriptions(query ? descriptions.filter((d) => d.toLowerCase().includes(query)) : [...descriptions]);
+  };
+  const name = row?.description || row?.link || `${index + 1}`;
+
+  return (
+    <FormRow removeLabel={`Poista linkki ${name}`} onRemove={() => onRemove(index)} disabled={disabled} canRemove={canRemove}>
+      <FormCell label="Osoite">
+        <Controller
+          name={`links.${index}.link` as const}
+          control={control}
+          render={({ field, fieldState }) => (
+            <InputText
+              {...field}
+              value={field.value ?? ""}
+              aria-label="Osoite"
+              placeholder="https://…"
+              disabled={disabled}
+              className={classNames({ 'p-invalid': fieldState.error }, "w-full")}
+            />
+          )}
+        />
+      </FormCell>
+      <FormCell label="Sivusto">
+        <Controller
+          name={`links.${index}.description` as const}
+          control={control}
+          render={({ field, fieldState }) => (
+            <AutoComplete
+              {...field}
+              completeMethod={searchDescriptions}
+              suggestions={filteredDescriptions}
+              aria-label="Sivusto"
+              forceSelection={false}
+              dropdown
+              delay={300}
+              className={classNames({ "p-invalid": fieldState.error }, "w-full")}
+              inputClassName="w-full"
+              disabled={disabled}
+              inputRef={field.ref}
+            />
+          )}
+        />
+      </FormCell>
+    </FormRow>
+  )
+}
+
+/** A record's links as rows: Osoite, Sivusto (forms.md 4). The last row can't be removed; empty it instead. */
 export const LinksField = ({ id, disabled, linkType }: LinksFieldProps) => {
   const user = useMemo(() => { return getCurrenUser() }, [])
   const [descriptions, setDescriptions] = useState<string[]>([]);
@@ -48,107 +108,12 @@ export const LinksField = ({ id, disabled, linkType }: LinksFieldProps) => {
     return () => { active = false; };
   }, [user, linkType]);
 
-  const LinksRow = ({ index }: { index: number }) => {
-    const [filteredDescriptions, setFilteredDescriptions] = useState<string[]>([]);
-
-    const searchDescriptions = (event: AutoCompleteCompleteEvent) => {
-      const query = event.query.toLowerCase();
-      setFilteredDescriptions(
-        query
-          ? descriptions.filter((d) => d.toLowerCase().includes(query))
-          : [...descriptions]
-      );
-    };
-
-    const keyName = `{links-field.${index}}`;
-    const emptyLink: LinkType = {
-      link: "",
-      description: ""
-    }
-
-    const addEmptyLink = () => {
-      append(emptyLink)
-    }
-
-    const removeLink = (index: number) => {
-      remove(index)
-    }
-
-
-    return (
-      <div key={keyName} className="grid">
-        <div className="field col-12 lg:col min-w-0 p-2" key={`${keyName}.link`}>
-          <Controller
-            name={`links.${index}.link` as const}
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputText
-                {...field}
-                tooltip="Osoite"
-                placeholder="Osoite"
-                disabled={disabled}
-                className={classNames({ 'p-invalid': fieldState.error }, "w-full")}
-              />
-            )}
-          />
-        </div>
-        <div className="field col-12 lg:col min-w-0 p-2" key={`${keyName}.description`}>
-          <Controller
-            name={`links.${index}.description` as const}
-            control={control}
-            render={({ field, fieldState }) => (
-              <AutoComplete
-                {...field}
-                completeMethod={searchDescriptions}
-                suggestions={filteredDescriptions}
-                placeholder="Kuvaus"
-                tooltip="Kuvaus"
-                forceSelection={false}
-                dropdown
-                delay={300}
-                className={classNames(
-                  { "p-invalid": fieldState.error },
-                  "w-full"
-                )}
-                inputClassName="w-full"
-                disabled={disabled}
-                inputRef={field.ref}
-              />
-            )}
-          />
-        </div>
-        <div className="field flex flex-nowrap align-items-center col-12 lg:col-fixed lg:w-7rem p-2">
-          <Button type="button"
-            className="p-button-rounded p-button-text"
-            onClick={() => removeLink(index)}
-            icon="pi pi-minus"
-            aria-label="Poista linkki"
-            disabled={fields.length < 2 || disabled}
-          />
-          {index === fields.length - 1 && (
-            <Button type="button" className="p-button-rounded p-button-text"
-              icon="pi pi-plus"
-              aria-label="Lisää linkki"
-              onClick={() => addEmptyLink()}
-              disabled={disabled}
-            />
-          )}
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <>
-      <span>
-        <label htmlFor={id} className="form-field-header font-bold">Linkit</label>
-        <div id={id} className="py-0" key={`$(id)-form`}>
-          {fields && fields.map((_, index) =>
-            <LinksRow index={index} key={`$(id)-form-${index}`} />
-          )}
-        </div>
-      </span>
-    </>
-
+    <FormRows id={id} label="Linkit" columns={["Osoite", "Sivusto"]} template="minmax(0, 3fr) minmax(0, 1.4fr)"
+      addLabel="Lisää linkki" onAdd={() => append(emptyLink)} disabled={disabled} empty={fields.length === 0}>
+      {fields.map((field, index) =>
+        <LinkRow key={field.id} index={index} descriptions={descriptions} disabled={disabled} canRemove={fields.length > 1} onRemove={remove} />
+      )}
+    </FormRows>
   )
 }

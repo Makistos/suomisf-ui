@@ -1,75 +1,27 @@
-import { Controller, UseFormReturn, useFieldArray, useFormContext } from "react-hook-form"
+import { Controller, UseFormReturn } from "react-hook-form"
 import { AutoComplete, AutoCompleteProps } from "primereact/autocomplete"
 import { classNames } from 'primereact/utils'
-import { Button } from 'primereact/button'
-import { formErrorMessage } from "../form-error-message"
-import { Dialog } from "primereact/dialog"
 import { FormEventHandler, useState } from "react"
-import { InputText } from "primereact/inputtext"
-import { FloatLabel } from "primereact/floatlabel"
+
+import { describedBy, FormField, isRequired } from "../form-field"
 
 interface FormAutoCompleteProps extends AutoCompleteProps {
   name: string,
   methods: UseFormReturn<any, any>,
   label: string,
   labelClass?: string,
+  hint?: string,
+  /** When given, a typed name that doesn't exist is offered as "Lisää uusi: …" and added as a new tag (id 0). */
   tagFunction?: FormEventHandler
 }
 
-// Module-level: defined inside the field it was a new component type on
-// every render, so the typed tag was lost whenever the form re-rendered.
-const NewItem = ({ onDone }: { onDone: (tag: string) => void }) => {
-  const [tag, setTag] = useState("");
-  return (
-    <div className="card grid mt-3 mb-0">
-      <div className="col-12 mb-0">
-        <FloatLabel>
-          <InputText
-            autoFocus
-            value={tag} id="item"
-            className="min-w-full"
-            onChange={(e) => setTag(e.target.value)}></InputText>
-          <label htmlFor="item">Uusi asiasana</label>
-        </FloatLabel>
-      </div>
-      <div className="col-12 mt-0 mb-0">
-        <Button type="button"
-          icon="pi pi-save"
-          size="large"
-          className="min-w-full"
-          onClick={() => onDone(tag)} label="Tallenna"></Button>
-      </div>
-      <div className="col-12 mt-0 pt-0" >
-        <Button type="button"
-          icon="pi pi-times"
-          size="large"
-          className="min-w-full"
-          onClick={() => onDone("")} label="Peruuta"></Button>
-      </div>
-    </div>
-  )
-}
-
-export const FormTagAutoComplete = ({ name, methods, label, labelClass, tagFunction, ...rest }: FormAutoCompleteProps) => {
-  const [addNewItemVisible, setAddNewItemVisible] = useState(false);
-  const [, setTagName] = useState("");
+/**
+ * Subject tags as tokens in one box with the field to add more (forms.md 4). A new tag is added from the suggestions ("Lisää uusi: …");
+ * the separate block button and its dialog, which did the same, are gone.
+ */
+export const FormTagAutoComplete = ({ name, methods, label, labelClass, hint, tagFunction, ...rest }: FormAutoCompleteProps) => {
   const [currentQuery, setCurrentQuery] = useState("");
-
-  const { control } = useFormContext();
-
-  const { append } = useFieldArray({
-    control,
-    name: name
-  })
-
-  const onNewItemHide = (tag: string) => {
-    if (tag != "") {
-      append({ id: 0, name: tag });
-      setAddNewItemVisible(false);
-      setTagName("");
-    }
-    setAddNewItemVisible(false);
-  }
+  const shownHint = hint ?? (tagFunction ? "Kirjoita ja valitse ehdotuksista; uusi asiasana lisätään valinnalla Lisää uusi." : undefined);
 
   const wrappedCompleteMethod = (e: any) => {
     if (tagFunction) setCurrentQuery(e.query);
@@ -97,58 +49,37 @@ export const FormTagAutoComplete = ({ name, methods, label, labelClass, tagFunct
   };
 
   return (
-    <div className="flex">
-      <div className="p-float-label">
-        {tagFunction &&
-          <Dialog header="Lisää tietue"
-            visible={addNewItemVisible}
-            modal
-            closable={false}
-            // onShow={() => onNewItemShow}
-            onHide={() => onNewItemHide}>
-            <NewItem onDone={onNewItemHide} />
-          </Dialog>
-        }
-        <Controller
-          name={name}
-          control={methods.control}
-          render={({ field, fieldState }) => (
-            <>
-              <AutoComplete
-                {...field}
-                inputId={name}
-                field={rest.field ? rest.field : "name"}
-                delay={rest.delay ? rest.delay : 300}
-                minLength={rest.minLength ? rest.minLength : 2}
-                className={classNames({ 'p-invalid': fieldState.error },)}
-                {...rest}
-                onChange={(e) => {
-                  if (Array.isArray(e.value)) {
-                    field.onChange({ ...e, value: e.value.map(({ _isCreate, ...item }: any) => item) });
-                  } else {
-                    field.onChange(e);
-                  }
-                }}
-                completeMethod={wrappedCompleteMethod}
-                suggestions={enrichedSuggestions}
-                itemTemplate={itemTemplate}
-              />
-              {formErrorMessage(field.name, methods.formState.errors)}
-            </>
-          )}
-        />
-        <label htmlFor={name} className={labelClass ? labelClass : ""}>{label}</label>
-      </div>
-      <div>
-        {tagFunction &&
-          <Button type="button"
-            onClick={() => setAddNewItemVisible(true)}
-            className="inline-block p-1 h-full"
-          >
-            +
-          </Button>
-        }
-      </div>
-    </div>
+    <Controller
+      name={name}
+      control={methods.control}
+      render={({ field, fieldState }) => {
+        const error = fieldState.error?.message?.toString();
+        return (
+          <FormField id={name} label={label} required={isRequired(undefined, labelClass)} hint={shownHint} error={error}>
+            <AutoComplete
+              {...field}
+              inputId={name}
+              field={rest.field ? rest.field : "name"}
+              delay={rest.delay ? rest.delay : 300}
+              minLength={rest.minLength ? rest.minLength : 2}
+              className={classNames({ 'p-invalid': !!error }, "w-full")}
+              inputClassName="w-full"
+              aria-describedby={describedBy(name, error, shownHint)}
+              {...rest}
+              onChange={(e) => {
+                if (Array.isArray(e.value)) {
+                  field.onChange({ ...e, value: e.value.map(({ _isCreate, ...item }: any) => item) });
+                } else {
+                  field.onChange(e);
+                }
+              }}
+              completeMethod={wrappedCompleteMethod}
+              suggestions={enrichedSuggestions}
+              itemTemplate={itemTemplate}
+            />
+          </FormField>
+        );
+      }}
+    />
   )
 }

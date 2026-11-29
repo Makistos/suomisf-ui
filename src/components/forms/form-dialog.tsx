@@ -4,6 +4,7 @@ import { Button } from "primereact/button";
 import { UseFormReturn } from "react-hook-form";
 
 import { changesMessage, dirtyFieldNames, failSentence, FIELD_LABELS } from "./form-dialog-utils";
+import "./forms.css";
 
 /**
  * What a form inside a FormDialog tells it (docs/ui-redesign/pages/forms.md, step 1): its unsaved fields, so closing asks first,
@@ -119,7 +120,7 @@ export const FormDialog = ({ onHide, children, visible, ...rest }: DialogProps &
         <>
             <Dialog {...rest} visible={visible} onHide={requestClose}>
                 <FormDialogContext.Provider value={api}>
-                    <div ref={body}>
+                    <div ref={body} className="form-dialog-body">
                         {error && (
                             <div ref={alert} tabIndex={-1} role="alert" className="p-message p-component p-message-error mt-0 mb-3 form-dialog-error">
                                 <div className="p-message-wrapper">
@@ -128,6 +129,8 @@ export const FormDialog = ({ onHide, children, visible, ...rest }: DialogProps &
                                 </div>
                             </div>
                         )}
+                        {/* shown only when the form has a required field (forms.css) */}
+                        <p className="form-required-legend"><span className="form-required-star" aria-hidden="true">*</span> pakollinen kenttä</p>
                         {children}
                     </div>
                 </FormDialogContext.Provider>

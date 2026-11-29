@@ -205,6 +205,7 @@ const FormObject = ({ onSubmit, saving, data, types }: FormObjectProps) => {
                         </div>
                         <div className="field col-12">
                             <FormEditor
+                                label="Kuvaus"
                                 name="description"
                                 methods={methods}
                                 disabled={false}

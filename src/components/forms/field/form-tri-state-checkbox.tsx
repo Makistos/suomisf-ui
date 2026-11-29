@@ -27,7 +27,6 @@ export const FormTriStateCheckbox = ({ name, methods, label, labelClass, disable
               // component's types lack inputId, which it does support).
               pt={{ input: { id: field.name } }}
               value={field.value}
-              tooltip={label}
               aria-label={label}
               onChange={field.onChange}
               className={classNames({ 'p-invalid': fieldState.error })}

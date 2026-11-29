@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
+import { expectAccessible } from '../fixtures/axe';
 
 // The admin edit dialogs, step 1 of docs/ui-redesign/pages/forms.md: nothing unsaved is lost without asking, a failed save keeps the
 // dialog and what was typed, one click is one save, and the story form has no Poista (the story page's menu has it).
@@ -54,6 +55,41 @@ for (const [name, header, open] of openers) {
         await page.keyboard.press('Escape');
         await expect(d).toHaveCount(0);
         await expect(confirm(page)).toBeHidden();
+    });
+}
+
+// Every input has a visible label (forms.md step 2): its own <label for>, its column name in a row, or the label its aria-labelledby points
+// at (the description editor). The awards form is built differently (TanStack Form) and gets its labels in step 4.
+for (const [name, header, open] of openers.filter(([n]) => n !== 'awards of a work')) {
+    test(`${name}: every input has a visible label`, async ({ adminPage: page }) => {
+        await open(page);
+        const d = await ready(page, header);
+        const unlabelled = await d.evaluate(dialog => {
+            const shown = (el: Element | null) => !!el && el.getClientRects().length > 0 && (el.textContent ?? '').trim() !== '';
+            return [...dialog.querySelectorAll('input:not([type="hidden"]), textarea, [contenteditable="true"]')]
+                .filter(el => !el.closest('.p-dialog-header'))
+                // the editor's link box, hidden until used, is named for screen readers
+                .filter(el => !(el.closest('.ql-tooltip') && el.getAttribute('aria-label')))
+                .filter(el => {
+                    const id = el.getAttribute('id');
+                    if (id && shown(dialog.querySelector(`label[for="${CSS.escape(id)}"]`))) return false;
+                    const by = el.getAttribute('aria-labelledby');
+                    if (by && shown(document.getElementById(by))) return false;
+                    const rows = el.closest('.form-rows');
+                    if (rows && el.closest('.form-rows-cell') && shown(rows.querySelector('.form-rows-head'))) return false;
+                    return true;
+                })
+                .map(el => `${el.tagName.toLowerCase()}#${el.id || '?'} ${el.getAttribute('placeholder') ?? el.getAttribute('aria-label') ?? ''}`);
+        });
+        expect(unlabelled).toEqual([]);
+    });
+}
+
+for (const [name, header, open] of openers.filter(([n]) => ['work, new page', 'printing', 'person', 'short story', 'tag'].includes(n))) {
+    test(`${name}: no accessibility violations in the dialog`, async ({ adminPage: page }) => {
+        await open(page);
+        await ready(page, header);
+        await expectAccessible(page, { include: '.p-dialog' });
     });
 }
 

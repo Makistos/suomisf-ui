@@ -220,7 +220,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(onSubmit)}>
           <div className="formgrid grid">
-            <div className="field col-12 mb-0 pb-0">
+            <div className="field col-12">
               <FormInputText
                 name="title"
                 methods={methods}
@@ -231,7 +231,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
                 labelClass='required-field'
               />
             </div>
-            <div className="field col-12 mt-0 pt-0">
+            <div className="field col-12">
               <FormInputText
                 name="subtitle"
                 methods={methods}
@@ -240,7 +240,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
               />
             </div>
             <div className="grid col-12">
-              <div className="field col-12 lg:col-4 md:col-6 mb-0 pb-0">
+              <div className="field col-12 lg:col-4 md:col-6">
                 <FormAutoComplete
                   name="publisher"
                   methods={methods}
@@ -261,7 +261,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
                   disabled={disabled}
                 />
               </div>
-              <div className="field col-12 lg:col-4 mb-0 pb-0">
+              <div className="field col-12 lg:col-4">
                 <FormInputText
                   name="printedin"
                   methods={methods}
@@ -269,7 +269,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
                   disabled={disabled}
                 />
               </div>
-              <div className="field col-6 mt-0 pt-0">
+              <div className="field col-6">
                 <FormInputNumber
                   name="editionnum"
                   label="Painos"
@@ -277,7 +277,7 @@ const FormObject = ({ onSubmit, saving, data, work, disabled, bindings }: FormOb
                   disabled={disabled}
                 />
               </div>
-              <div className="field col-6 mt-0 pt-0">
+              <div className="field col-6">
                 <FormInputNumber
                   name="version"
                   label="Laitos"

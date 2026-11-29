@@ -319,8 +319,8 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
             </div>
 
             <div className="field col-12">
-              <b>Kuvaus</b>
               <FormEditor
+                label="Kuvaus"
                 name="description"
                 methods={methods}
                 style={editor_style}

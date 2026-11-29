@@ -33,7 +33,6 @@ export const FormCheckbox = ({ name, methods, label, labelClass, ...rest }: Form
               inputId={field.name}
               inputRef={field.ref}
               onChange={(e) => field.onChange(e.checked)}
-              tooltip={label}
               className={classNames({ 'p-invalid': fieldState.error })}
               {...rest}
               checked={field.value}

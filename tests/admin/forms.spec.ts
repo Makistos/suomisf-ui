@@ -331,6 +331,21 @@ test('a picker: labelled search fields and named row buttons; closing with a cha
     await expect(d).toHaveCount(0);
 });
 
+// Same as #104, in the Kokoomateos dialog.
+test('the omnibus picker keeps the typed person name while it searches, then shows the chosen one', async ({ adminPage: page }) => {
+    await trial(page, 'suomisf.workPageVersion');
+    await page.goto('/works/11');
+    await dial(page, 'Muokkaa kokoomateosta');
+    const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Kokoomateos' }) });
+    const person = d.locator('#omnibus-person');
+    await person.pressSequentially('Sinis');
+    const options = page.locator('.p-autocomplete-panel .p-autocomplete-item');
+    await expect(options.first()).toBeVisible({ timeout: 20000 });
+    await expect(person).toHaveValue('Sinis');
+    await options.first().click();
+    await expect(person).toHaveValue(/^Sinis.+/);
+});
+
 test('the omnibus picker: named fields; a changed explanation counts as unsaved', async ({ adminPage: page }) => {
     await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/11');

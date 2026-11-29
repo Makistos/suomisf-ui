@@ -103,6 +103,8 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
     const user = getCurrenUser();
     // Person selected in the dropdown
     const [selectedPerson, setSelectedPerson] = useState<Person | null>(null);
+    // What the person field shows: the typed text, then the chosen person (#104)
+    const [personInput, setPersonInput] = useState<Person | string | null>(null);
     // Works written by selected person
     const [personWorks, setPersonWorks] = useState<Work[]>([]);
     // Works that have been selected for this omnibus
@@ -267,6 +269,7 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
 
     const clearPerson = () => {
         setSelectedPerson(null);
+        setPersonInput(null);
         setPersonWorks([]);
     };
 
@@ -312,9 +315,10 @@ const OmnibusPicker = ({ source, saveCallback }: OmnibusPickerProps) => {
                                 delay={500}
                                 minLength={2}
                                 name="people"
-                                value={selectedPerson?.name}
+                                value={personInput}
                                 suggestions={filteredPeople}
                                 completeMethod={filterPeople}
+                                onChange={(e) => setPersonInput(e.value)}
                                 onSelect={(e) => setSelectedPerson(e.value)}
                                 onClear={() => clearPerson()}
                                 itemTemplate={personTemplate}

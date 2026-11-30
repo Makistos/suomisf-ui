@@ -168,9 +168,11 @@ test.describe('in the front page\'s latest additions', () => {
         // the latest list has no publisher; the card names it from the work's own reply ("Julkaistu: 2007" read as the date added)
         const reply = page.waitForResponse(r => /^\/api\/works\/\d+$/.test(new URL(r.url()).pathname));
         await shelfCovers(page).first().hover();
-        const work: { editions: { id: number; pubyear: number; publisher: { name: string } }[] } = await (await reply).json();
+        const work: { editions: { id: number; pubyear: number; publisher: { name: string } | null }[] } = await (await reply).json();
         const printing = work.editions.find(e => e.id === editions[0].id)!;
-        await expect(cardEl(page).locator('.wc-foot')).toContainText(`Julkaistu: ${printing.publisher.name} ${printing.pubyear}`, { timeout: 5000 });
+        // other specs may add the newest printing without a publisher: the card then names only the year
+        const where = [printing.publisher?.name, printing.pubyear].filter(Boolean).join(' ');
+        await expect(cardEl(page).locator('.wc-foot')).toContainText(`Julkaistu: ${where}`, { timeout: 5000 });
         await page.keyboard.press('Escape');
         await page.locator('.fn-shelf .fn-t').first().click();
         await expect(page).toHaveURL(new RegExp(`/editions/${editions[0].id}$`));

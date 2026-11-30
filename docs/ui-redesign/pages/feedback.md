@@ -85,7 +85,7 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
   title in a small shared context; pages that don't register get no page box).
 - **After sending:** the dialog closes; the app toast says "Kiitos! Viesti on lähetetty ylläpidolle." (signed-in: "… Vastaus tulee
   Omiin viesteihin."). A failure keeps the dialog and what was typed (the forms' rule), with the reason.
-- **Limits:** per sender (hashed IP address) 5 messages an hour and 20 a day; over the limit: "Olet lähettänyt monta viestiä
+- **Limits:** per sender (hashed IP address from nginx's `X-Real-IP`) 5 messages an hour and 20 a day; over the limit: "Olet lähettänyt monta viestiä
   lyhyessä ajassa. Yritä myöhemmin uudelleen." (HTTP 429).
 
 ### 2. Omat viestit (signed-in users)
@@ -137,7 +137,7 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 - Checked by content, not by name (decoded with OpenCV, which the thumbnails already use); anything that doesn't decode is refused.
   Re-saved (re-encoded) so metadata such as GPS location is dropped; scaled down to at most 2,000 px on the longer side. A thumbnail
   as for covers (`make_thumbnail`).
-- Sent one at a time after the message is saved (see Open questions: nginx's upload size), each in its own request:
+- Sent one at a time after the message is saved (nginx's upload limit is 1 MB per request, see Production server), each in its own request:
   `POST /api/feedback/:id/images`. A visitor's message returns a one-time upload token valid for 10 minutes and 3 pictures; a
   signed-in sender and admins use their login. The dialog shows each picture's progress; a failed picture is reported, the message
   stays sent. Server cap per request 6 MB (`MAX_CONTENT_LENGTH`).
@@ -211,12 +211,18 @@ Every change is in the change log only as far as the log covers admin actions to
 - Pictures are shrunk in the browser before sending (at most 2,000 px on the longer side, JPEG/WebP), as cover uploads already do,
   and checked and re-saved again on the server.
 
+## Production server (checked 2026-11-30, `nginx -T`)
+
+- No `client_max_body_size`: nginx's default **1 MB per request** applies. Hence pictures are shrunk in the browser and sent one per
+  request (each well under 1 MB); no server change is needed. Raising the limit later changes nothing here.
+- nginx sets **`X-Real-IP $remote_addr`** (and appends to `X-Forwarded-For`). The send limit uses `X-Real-IP`, falling back to
+  `request.remote_addr`; the first `X-Forwarded-For` entry can be forged by the client and is not used. Assumes nginx is the only
+  proxy in front of the API.
+- Noted, not part of this work: `api_pageview.py` reads the first `X-Forwarded-For` entry (forgeable) for its statistics.
+
 ## Open questions
 
-- **Production nginx** (asked from the owner 2026-11-30): `client_max_body_size` for `/api/` (default 1 MB) decides whether the
-  pictures can go in one request or must be sent one at a time; how `X-Forwarded-For` is set (appended or overwritten) decides which
-  address the send limit uses. Until answered: pictures are sent one at a time after the message (each well under 1 MB after shrinking),
-  and the limit uses the last `X-Forwarded-For` address added by nginx.
+- None.
 
 ## Decisions log
 

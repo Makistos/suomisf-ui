@@ -144,6 +144,9 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 
 ### 6. Personal data
 
+(Security risks and their mitigations, S1–S13: [the implementation plan's Security section](../implementation/2026-11-30-feedback.md#security-risks-and-mitigations).)
+
+
 - Stored: the email (if given), the user id (signed in), a hash of the IP address (SHA-256 with the app's secret key, for the limits
   only), the pictures. The IP itself is not stored.
 - The dialog's hint says what the email is used for. *Poista henkilötiedot* and *Poista viesti* above. No automatic deletion now.

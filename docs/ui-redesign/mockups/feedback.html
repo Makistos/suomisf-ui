@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palaute mockup</title>
+<style>
+@font-face { font-family: 'PN Literata'; font-weight: 400 700; src: url('../../../src/components/identity-fonts/literata-latin.woff2') format('woff2'); }
+@font-face { font-family: 'PN Literata'; font-style: italic; font-weight: 400 600; src: url('../../../src/components/identity-fonts/literata-italic-latin.woff2') format('woff2'); }
+@font-face { font-family: 'PN Schibsted'; font-weight: 400 700; src: url('../../../src/components/identity-fonts/schibsted-grotesk-latin.woff2') format('woff2'); }
+:root { --paper: #F4F4F1; --sheet: #FFFFFF; --ink: #1D1F2B; --ink2: #4F5262; --ink3: #66697A; --rule: #DADBD4; --blue: #2B44B8; --chip: #EEF0F8;
+  --warn: #8A5A00; --serif: 'PN Literata', Georgia, serif; --sans: 'PN Schibsted', system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #121318; --sheet: #1B1C23; --ink: #E9E8E3; --ink2: #B4B4BE; --ink3: #8B8C97; --rule: #2E3039; --blue: #A3B3FF; --chip: #252838; --warn: #E2C04A; }
+}
+body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+a { color: var(--blue); text-decoration: none; }
+h1.doc { font: 650 26px var(--serif); margin: 0 0 4px; } .lede { color: var(--ink2); margin: 0 0 28px; max-width: 80ch; }
+.case { margin: 0 0 40px; } .case > h2 { font: 650 19px var(--serif); margin: 0 0 4px; } .case > p { color: var(--ink2); margin: 0 0 12px; max-width: 90ch; font-size: 14px; }
+.screen { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; position: relative; }
+.menu { display: flex; gap: 22px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.menu b { color: var(--blue); } .menu .sp { flex: 1; } .menu .search { border: 1px solid var(--rule); border-radius: 4px; padding: 5px 10px; color: var(--ink3); width: 220px; }
+.menu .on { color: var(--blue); font-weight: 600; } .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--blue); color: var(--sheet);
+  font: 600 12px/18px var(--sans); text-align: center; margin-left: 4px; }
+.page { padding: 22px 26px; min-height: 120px; color: var(--ink3); }
+.page .t { font: 650 30px var(--serif); color: var(--ink); }
+.dim { position: absolute; inset: 49px 0 0 0; background: rgba(20, 22, 35, .38); }
+.dialog { position: relative; margin: -90px auto 26px; width: 620px; background: var(--sheet); border-radius: 6px; box-shadow: 0 18px 50px -12px rgba(20,22,35,.55); }
+.dialog header { display: flex; justify-content: space-between; padding: 16px 22px 8px; font: 650 20px var(--serif); }
+.dialog header span { color: var(--ink3); font: 22px var(--sans); }
+.dialog .body { padding: 4px 22px 8px; }
+.field { margin: 0 0 14px; } .field label.l { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+.hint { color: var(--ink3); font-size: 13px; margin-top: 4px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; } .chips span { border: 1px solid var(--rule); border-radius: 15px; padding: 4px 12px; font-size: 14px; }
+.chips span.on { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.input { border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; color: var(--ink3); font-size: 14px; }
+.input.area { min-height: 92px; color: var(--ink); }
+.check { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; } .box { width: 15px; height: 15px; border: 1.5px solid var(--ink2); border-radius: 3px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; transform: translateY(2px); }
+.box.on { background: var(--blue); border-color: var(--blue); color: var(--sheet); }
+.thumbs { display: flex; gap: 8px; align-items: center; } .thumbs i { width: 54px; height: 72px; background: var(--rule); border-radius: 2px; display: block; }
+.btn { border: 1px solid var(--rule); border-radius: 4px; padding: 6px 14px; font-weight: 600; font-size: 14px; display: inline-block; }
+.btn.primary { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.foot { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--rule); padding: 12px 22px; }
+.wrap { padding: 22px 26px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 18px; } .tools span { border: 1px solid var(--rule); border-radius: 4px; padding: 5px 12px; font-size: 14px; }
+.tools span.on { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.split { display: grid; grid-template-columns: 360px 1fr; gap: 0; border-top: 2px solid var(--ink); }
+.list { border-right: 1px solid var(--rule); }
+.row { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; } .row.on { background: var(--chip); padding-left: 10px; margin-left: -10px; }
+.row .top { display: flex; justify-content: space-between; color: var(--ink3); font-size: 12.5px; }
+.row b { display: block; font-weight: 600; } .row .ex { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st { font: 600 12px var(--sans); border-radius: 3px; padding: 1px 6px; } .st.u { background: var(--blue); color: var(--sheet); } .st.r { background: var(--chip); color: var(--ink2); }
+.st.v { background: #DDEBDD; color: #1F5A1F; } .st.d { border: 1px solid var(--rule); color: var(--ink3); }
+@media (prefers-color-scheme: dark) { .st.v { background: #1E3A22; color: #A8E0A8; } }
+.detail { padding: 0 0 0 22px; }
+.detail h3 { font: 650 20px var(--serif); margin: 12px 0 2px; } .meta { color: var(--ink2); font-size: 14px; margin: 0 0 12px; }
+.msg { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 0 0 12px; } .msg.adm { border-color: var(--blue); }
+.msg .who { font-size: 12.5px; color: var(--ink3); } .msg p { margin: 2px 0 0; font: 15px/1.5 var(--serif); }
+.sec { font: 650 15px var(--serif); margin: 18px 0 6px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.editor { border: 1px solid var(--rule); border-radius: 4px; } .editor .tb { border-bottom: 1px solid var(--rule); padding: 5px 8px; color: var(--ink3); font-size: 13px; letter-spacing: 3px; }
+.editor .tx { padding: 8px 10px; font: 14.5px/1.5 var(--serif); min-height: 56px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 0; }
+.danger { color: #B3261E; } @media (prefers-color-scheme: dark) { .danger { color: #FF8A80; } }
+.note { font-size: 13px; color: var(--ink3); }
+.mine { max-width: 760px; }
+</style></head><body>
+<h1 class="doc">Palaute: viestit ylläpidolle</h1>
+<p class="lede">Mockup for <code>docs/ui-redesign/pages/feedback.md</code>. Real data where it matters (a work page, a real cover error report). Light and dark follow the system setting.</p>
+
+<div class="case">
+ <h2>1. A visitor on a work page sends a data error</h2>
+ <p>Visitor menu (Kirjat, Lehdet, Novellit, Hakemistot, <b>Palaute</b>, account icon). On a data page the page box is ticked. Email and pictures are optional.</p>
+ <div class="screen">
+  <div class="menu"><b>SuomiSF</b><span>Kirjat</span><span>Lehdet</span><span>Novellit</span><span>Hakemistot ▾</span><span class="on">Palaute</span><span class="sp"></span><span class="search">Etsi…</span><span>👤</span></div>
+  <div class="page"><span class="t">Pimeyden vasen käsi</span><br>Ursula K. Le Guin · The Left Hand of Darkness, 1969</div>
+  <div class="dim"></div>
+  <div class="dialog">
+   <header>Palaute ylläpidolle <span>×</span></header>
+   <div class="body">
+    <div class="field"><label class="l">Aihe *</label>
+     <div class="chips"><span class="on">Virhe tai puute tiedoissa</span><span>Bugi sivustossa</span><span>Muu palaute</span></div></div>
+    <div class="field"><div class="check"><span class="box on">✓</span><span>Koskee tätä sivua: <b>Pimeyden vasen käsi</b> (teos)</span></div></div>
+    <div class="field"><label class="l">Viesti *</label>
+     <div class="input area">WSOY:n 1976 painoksen kansikuva on väärä: kuvassa on 1986 painoksen kansi. Liitteenä kuva omasta kirjastani.</div></div>
+    <div class="field"><label class="l">Sähköposti</label><div class="input">nimi@esimerkki.fi</div>
+     <div class="hint">Voi olla tyhjä. Jos haluat vastauksen, kirjoita osoitteesi; sitä käytetään vain vastaamiseen.</div></div>
+    <div class="field"><label class="l">Kuvat</label><div class="thumbs"><i></i><span class="btn">Lisää kuva</span></div>
+     <div class="hint">Voi olla tyhjä. Enintään 3 kuvaa, jpg, png tai webp, enintään 5 Mt kukin.</div></div>
+   </div>
+   <div class="foot"><span class="btn">Peruuta</span><span class="btn primary">Lähetä</span></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h2>2. A signed-in user: Omat viestit</h2>
+ <p>The user menu shows the count of unread replies. Their own messages, newest first; the conversation stays in the site. The admins' discussion is never shown here.</p>
+ <div class="screen">
+  <div class="menu"><b>SuomiSF</b><span>Kirjat</span><span>Lehdet</span><span>Novellit</span><span>Muut ▾</span><span>Palaute</span><span class="sp"></span><span class="search">Etsi…</span><span class="on">Testikäyttäjä <span class="badge">1</span> ▾</span></div>
+  <div class="wrap mine">
+   <h3 style="font:650 26px var(--serif);margin:0 0 14px">Omat viestit</h3>
+   <div class="row on"><div class="top"><span>Virhe tai puute tiedoissa · Pimeyden vasen käsi</span><span>28.11.2026 · <span class="st v">Vastattu</span></span></div>
+    <b>WSOY:n 1976 painoksen kansikuva on väärä…</b></div>
+   <div style="padding:12px 0 0">
+    <div class="msg"><div class="who">Sinä, 28.11.2026 klo 14.02</div><p>WSOY:n 1976 painoksen kansikuva on väärä: kuvassa on 1986 painoksen kansi. Liitteenä kuva omasta kirjastani.</p>
+     <div class="thumbs" style="margin-top:6px"><i></i></div></div>
+    <div class="msg adm"><div class="who">Ylläpito (Ylläpitäjä A), 29.11.2026 klo 9.40 · uusi</div><p>Kiitos! Kansi on vaihdettu ja kuvasi lisätty 1976 painokselle.</p></div>
+    <div class="field"><label class="l">Vastaa</label><div class="input area" style="min-height:56px;color:var(--ink3)">Kirjoita vastaus…</div></div>
+    <div class="actions"><span class="btn">Lisää kuva</span><span class="btn primary">Lähetä vastaus</span></div>
+   </div>
+   <div class="row"><div class="top"><span>Bugi sivustossa</span><span>2.11.2026 · <span class="st d">Käsitelty</span></span></div><b>Haku ei löydä nimeä, jossa on lainausmerkit</b></div>
+  </div>
+ </div>
+</div>
+
+<div class="case">
+ <h2>3. Admin: the Palaute tool on the admin page</h2>
+ <p>Ylläpito menu and the admin page's tool row show the unread count. List on the left, filters by status and kind; the message on the right. Opening it sets Luettu.
+   A signed-in sender gets the reply in the site; a visitor's address opens your own email program. The admins' discussion is rich text, admins only.</p>
+ <div class="screen">
+  <div class="menu"><b>SuomiSF</b><span>Kirjat</span><span>Lehdet</span><span>Novellit</span><span>Muut ▾</span><span>Palaute</span><span class="on">Ylläpito <span class="badge">2</span> ▾</span><span class="sp"></span><span class="search">Etsi…</span><span>Ylläpitäjä A ▾</span></div>
+  <div class="wrap">
+   <h3 style="font:650 26px var(--serif);margin:0">Ylläpito</h3>
+   <div class="tools"><span class="on">Palaute <span class="badge">2</span></span><span>Satunnainen keskeneräinen teos</span><span>Kirjasampo-asiasanat tuomatta</span><span>Samankaltaiset asiasanat</span><span>Teosten linkkien lähteet</span></div>
+   <div class="chips" style="margin-bottom:10px"><span class="on">Avoimet 7</span><span>Lukematta 2</span><span>Luettu 3</span><span>Vastattu 2</span><span>Valmis 41</span><span>Kaikki 48</span>
+    <span style="border:0">·</span><span>Kaikki aiheet</span><span>Tiedot</span><span>Bugit</span><span>Muut</span></div>
+   <div class="split">
+    <div class="list">
+     <div class="row"><div class="top"><span><span class="st u">Lukematta</span> · Bugi</span><span>30.11. 9.12</span></div><b>Kirjaehdotukset: sivu jumittaa puhelimella</b><div class="ex">vieras · ei sähköpostia</div></div>
+     <div class="row on"><div class="top"><span><span class="st r">Luettu</span> · Tiedot</span><span>29.11. 21.47</span></div><b>Pimeyden vasen käsi</b><div class="ex">WSOY:n 1976 painoksen kansikuva on väärä…</div></div>
+     <div class="row"><div class="top"><span><span class="st u">Lukematta</span> · Muu</span><span>29.11. 18.03</span></div><b>Kiitos hienosta sivustosta!</b><div class="ex">Käyttäjä K.</div></div>
+     <div class="row"><div class="top"><span><span class="st r">Luettu</span> · Tiedot</span><span>27.11.</span></div><b>Johanna Sinisalo</b><div class="ex">Syntymävuosi puuttuu…</div></div>
+     <div class="row"><div class="top"><span><span class="st v">Vastattu</span> · Tiedot</span><span>25.11.</span></div><b>Sci-fi -sarja</b><div class="ex">Numero 23 puuttuu sarjasta</div></div>
+    </div>
+    <div class="detail">
+     <div class="actions" style="justify-content:space-between;margin-top:10px"><span><span class="st r">Luettu</span> · Virhe tai puute tiedoissa · 29.11.2026 klo 21.47</span>
+      <span><span class="btn">Merkitse vastatuksi</span> <span class="btn">Valmis</span></span></div>
+     <h3><a href="#">Pimeyden vasen käsi</a> <span style="font:400 14px var(--sans);color:var(--ink3)">teos · /works/3984</span></h3>
+     <p class="meta">Lähettäjä: vieras · <a href="#">nimi@esimerkki.fi</a> (avaa oman sähköpostiohjelmasi) </p>
+     <div class="msg"><div class="who">Vieras, 29.11.2026 klo 21.47</div><p>WSOY:n 1976 painoksen kansikuva on väärä: kuvassa on 1986 painoksen kansi. Liitteenä kuva omasta kirjastani.</p>
+      <div class="thumbs" style="margin-top:6px"><i></i></div></div>
+     <p class="note">Vierailijalle vastataan omasta sähköpostista; merkitse sitten vastatuksi. Kirjautuneelle käyttäjälle tässä on vastauskenttä.</p>
+     <div class="sec">Ylläpidon keskustelu <span class="note" style="font-family:var(--sans)">(vain ylläpitäjät) · viimeksi Ylläpitäjä A 30.11.2026 klo 8.15</span></div>
+     <div class="editor"><div class="tb">B I U ≔ 🔗</div><div class="tx">Tarkistin: 1976 painoksella on kaksi kantta. <b>Lisään kuvan</b> kun toinen ylläpitäjä vahvistaa.</div></div>
+     <div class="actions" style="margin-top:8px"><span class="btn primary">Tallenna keskustelu</span><span class="sp" style="flex:1"></span>
+      <span class="btn danger">Poista henkilötiedot</span><span class="btn danger">Poista viesti</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</body></html>

@@ -30,6 +30,7 @@ export default function MainMenu() {
     // Palaute for everyone: a message to the admins (docs/ui-redesign/pages/feedback.md)
     const feedbackItem = { label: 'Palaute', command: () => feedback.open() };
     const unseen = feedback.counts?.unseen_replies ?? 0;
+    const unreadFeedback = feedback.counts?.unread ?? 0;
     //const [currentUser, setCurrentUser] = useState<User | null>(user);
     const [workFormVisible, setWorkFormVisible] = useState(false);
     const [personFormVisible, setPersonFormVisible] = useState(false);
@@ -200,7 +201,7 @@ export default function MainMenu() {
         },
         feedbackItem,
         ...(user?.role === 'admin' ? [{
-            label: 'Ylläpito',
+            label: unreadFeedback ? `Ylläpito (${unreadFeedback})` : 'Ylläpito',
             icon: 'fa-solid fa-screwdriver-wrench',
             items: [
                 {

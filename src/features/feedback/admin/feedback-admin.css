@@ -1,0 +1,53 @@
+/* The admin Palaute tool (feedback.md 3); it sits in the new admin page's identity frame (usr-*). */
+.fba { --fba-ink: #1D1F2B; --fba-ink-2: #4F5262; --fba-ink-3: #66697A; --fba-rule: #DADBD4; --fba-blue: #2B44B8; --fba-chip: #EEF0F8;
+    --fba-serif: 'PN Literata', Georgia, serif; color: var(--fba-ink); }
+@media (prefers-color-scheme: dark) {
+    .fba { --fba-ink: #E9E8E3; --fba-ink-2: #B4B4BE; --fba-ink-3: #8B8C97; --fba-rule: #2E3039; --fba-blue: #A3B3FF; --fba-chip: #252838; }
+}
+.fba a:where(:not(.p-speeddial-action)) { color: var(--fba-blue); }
+.fba-filters { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; }
+.fba-filters [role="group"] { display: flex; flex-wrap: wrap; gap: 6px; }
+.fba-filters button { border: 1px solid var(--fba-rule); border-radius: 15px; background: none; color: var(--fba-ink); padding: 3px 11px; font: inherit;
+    font-size: 14px; cursor: pointer; }
+.fba-filters button[aria-pressed="true"] { background: var(--fba-ink); color: var(--fba-chip); border-color: var(--fba-ink); }
+.fba-split { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); border-top: 2px solid var(--fba-ink); }
+@media (max-width: 860px) { .fba-split { grid-template-columns: minmax(0, 1fr); } .fba-list { border-right: 0 !important; } }
+.fba-list { border-right: 1px solid var(--fba-rule); }
+.fba-list ul { list-style: none; margin: 0; padding: 0; }
+.fba-list li { border-bottom: 1px solid var(--fba-rule); }
+.fba-list li button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--fba-ink); font: inherit; font-size: 14px;
+    padding: 9px 12px 9px 0; cursor: pointer; }
+.fba-list li.fba-on button { background: var(--fba-chip); padding-left: 8px; }
+.fba-row-top { display: flex; justify-content: space-between; color: var(--fba-ink-3); font-size: 12.5px; }
+.fba-list b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.fba-ex { display: block; color: var(--fba-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fba-status { font-weight: 600; font-size: 12px; border-radius: 3px; padding: 0 5px; background: var(--fba-chip); color: var(--fba-ink-2); }
+.fba-st-unread { background: var(--fba-blue); color: var(--fba-chip); }
+.fba-detail { padding: 10px 0 0 20px; min-width: 0; }
+@media (max-width: 860px) { .fba-detail { padding-left: 0; } }
+.fba-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fba-meta { margin: 0; font-size: 14px; color: var(--fba-ink-2); }
+.fba-buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.fba-spacer { flex: 1; }
+.fba-page { font: 650 19px/1.25 var(--fba-serif); margin: 12px 0 2px; overflow-wrap: anywhere; }
+.fba-page small { font: 400 13px var(--fba-ink-3); color: var(--fba-ink-3); }
+.fba-sender { font-size: 14px; color: var(--fba-ink-2); margin: 0 0 10px; overflow-wrap: anywhere; }
+.fba-entries { list-style: none; margin: 0; padding: 0; }
+.fba-entry { border-left: 3px solid var(--fba-rule); padding: 3px 0 3px 12px; margin: 0 0 12px; }
+.fba-entry.fba-admin { border-color: var(--fba-blue); }
+.fba-who { margin: 0; font-size: 12.5px; color: var(--fba-ink-3); }
+.fba-text { margin: 2px 0 0; font: 15px/1.5 var(--fba-serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fba-pics { display: flex; gap: 8px; margin: 6px 0 0; }
+.fba-pics img { width: 56px; height: 74px; object-fit: cover; border-radius: 2px; display: block; }
+.fba-reply label { display: block; font-weight: 600; font-size: 14px; margin: 4px 0; }
+.fba-reply .fba-buttons { margin-top: 8px; }
+.fba-notes { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--fba-rule); }
+.fba-notes-by { font-size: 13px; color: var(--fba-ink-3); margin: 4px 0 8px; }
+.fba-muted { color: var(--fba-ink-3); font-size: 14px; }
+.fba-err { color: #B3261E; }
+@media (prefers-color-scheme: dark) { .fba-err { color: #FF8A80; } }
+.fba-paging { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+/* the admin page's `.usr button { color: inherit }` would turn PrimeReact's filled buttons dark-on-indigo: give them the theme's text colour */
+.fba .p-button:not(.p-button-outlined):not(.p-button-text) { color: var(--primary-color-text); }
+/* on the selected row's tint the faint grey falls under 4.5:1 in dark: use the secondary ink there */
+.fba-list li.fba-on .fba-row-top { color: var(--fba-ink-2); }

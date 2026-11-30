@@ -11,12 +11,15 @@ import { RandomIncompleteWorks } from "../components/random-incomplete-works";
 import { KirjasampoUnimportedWorks } from "../components/kirjasampo-unimported-works";
 import { SimilarTags } from "../components/similar-tags";
 import { WorkLinkSources } from "../components/work-link-sources";
+import { FeedbackAdmin } from "@features/feedback/admin/feedback-admin";
+import { useFeedback } from "@features/feedback/feedback-provider";
 
 const WorkForm = lazy(() => import("@features/work/components/work-form").then(m => ({ default: m.WorkForm })));
 const PersonForm = lazy(() => import("@features/person/components/person-form").then(m => ({ default: m.PersonForm })));
 
 /** The tools, one visible at a time (decided); a new tool goes in this list. */
 const TOOLS = [
+    { slug: "palaute", title: "Palaute", about: "Käyttäjien ja vierailijoiden viestit ylläpidolle.", Tool: FeedbackAdmin },
     { slug: "keskeneraiset", title: "Satunnainen keskeneräinen teos", about: "Teoksia, joilta puuttuu tietoja, satunnaisessa järjestyksessä.", Tool: RandomIncompleteWorks },
     { slug: "kirjasampo", title: "Kirjasampo-asiasanat tuomatta", about: "Kirjasampoon linkitetyt teokset, joiden asiasanoja ei ole tuotu.", Tool: KirjasampoUnimportedWorks },
     { slug: "asiasanaparit", title: "Samankaltaiset asiasanat", about: "Ehdotetut asiasanaparit: yhdistä, hylkää tai merkitse liittyviksi.", Tool: SimilarTags },
@@ -27,6 +30,7 @@ const TOOLS = [
 export const AdminPageNew = () => {
     const user = useMemo(() => getCurrenUser(), []);
     const [params, setParams] = useSearchParams();
+    const unread = useFeedback().counts?.unread ?? 0;
     const [form, setForm] = useState<"work" | "person" | null>(null);
     useEffect(() => { document.title = "Ylläpito"; }, []);
     if (!isAdmin(user)) return <LoadError notFoundTitle="Ei käyttöoikeutta" notFoundText="Sivu on vain ylläpitäjille." />;
@@ -51,7 +55,7 @@ export const AdminPageNew = () => {
                         {TOOLS.map(t => (
                             <li key={t.slug}>
                                 <button type="button" aria-current={t.slug === chosen.slug} onClick={() => setParams({ tyokalu: t.slug })}>
-                                    <b>{t.title}</b><span>{t.about}</span>
+                                    <b>{t.title}{t.slug === "palaute" && unread > 0 && <span className="usr-count"> {unread}</span>}</b><span>{t.about}</span>
                                 </button>
                             </li>
                         ))}

@@ -99,8 +99,9 @@ test('the user list: sorted by collection size, search and chips in the URL, "�
 test('the admin page: the tool buttons on top, one tool at a time in the URL, quick actions', async ({ adminPage: page }) => {
     await open(page, 'admin', '/admin');
     const tools = page.getByRole('navigation', { name: 'Työkalut' }).getByRole('button');
-    await expect(tools).toHaveCount(4, { timeout: 20000 });
-    await expect(page.getByRole('region', { name: 'Satunnainen keskeneräinen teos' })).toBeVisible();
+    await expect(tools).toHaveCount(5, { timeout: 20000 });
+    // Palaute first, and the tool the page opens with (feedback.md 3)
+    await expect(page.getByRole('region', { name: 'Palaute' })).toBeVisible();
     // the buttons come before the tool, and the tool has no heading of its own
     await expect(page.locator('.usr-tool h2')).toHaveCount(0);
     await tools.filter({ hasText: 'Samankaltaiset asiasanat' }).click();

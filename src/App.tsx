@@ -32,6 +32,7 @@ import "@fortawesome/fontawesome-free/css/all.css";
 
 import './App.css';
 
+import { FeedbackProvider } from './features/feedback/feedback-provider';
 import MainMenu from './components/mainmenu';
 //import { useDocumentTitle } from './components/document-title';
 
@@ -201,16 +202,18 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="App container grid">
-        <div className="grid col-12 justify-content-start">
-          <MainMenu />
-        </div>
-        <div className="grid col-12 justify-content-center">
-          <StrictMode>
-            <Outlet />
-          </StrictMode>
-        </div>
-      </div >
+      <FeedbackProvider>
+        <div className="App container grid">
+          <div className="grid col-12 justify-content-start">
+            <MainMenu />
+          </div>
+          <div className="grid col-12 justify-content-center">
+            <StrictMode>
+              <Outlet />
+            </StrictMode>
+          </div>
+        </div >
+      </FeedbackProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

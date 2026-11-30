@@ -65,16 +65,18 @@ const n = (count: number, one: string, many: string) => `${count} ${count === 1 
  * pickers) gives `onClick`. Inside a FormDialog it goes to the dialog's footer with Peruuta and the unsaved fields, so it stays in view
  * (step 5); a visually hidden submit button stays in the form, so Enter in a field still saves.
  */
-export const SaveButton = ({ saving, disabled, adds, label, className = "w-full justify-content-center", onClick }: {
+export const SaveButton = ({ saving, disabled, adds, label, done: doneText, className = "w-full justify-content-center", onClick }: {
     saving: boolean; disabled?: boolean;
     /** A new record, by its noun: "teos" makes the button "Lisää teos" and the note after the save "Teos lisätty". */
     adds?: string;
+    /** The note after the save instead of "Tallennettu"; "" for none (a host that shows its own, e.g. Palaute). */
+    done?: string;
     label?: string; className?: string; onClick?: () => void;
 }) => {
     const dialog = useFormDialog();
     const anchor = useRef<HTMLSpanElement>(null);
     const text = saving ? "Tallennetaan…" : label ?? (adds ? `Lisää ${adds}` : "Tallenna");
-    const done = adds ? `${adds[0].toUpperCase()}${adds.slice(1)} lisätty` : "Tallennettu";
+    const done = doneText ?? (adds ? `${adds[0].toUpperCase()}${adds.slice(1)} lisätty` : "Tallennettu");
     useEffect(() => { if (saving) dialog?.saveStarted(done); }, [saving, done, dialog]);
     if (!dialog?.footer) {
         return (

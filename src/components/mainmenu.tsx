@@ -9,6 +9,7 @@ import { logout } from '../services/auth-service';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { SearchBox } from '@features/search/components/search-box';
 import { accountPath } from '@features/user/utils/return-path';
+import { useFeedback } from '@features/feedback/feedback-provider';
 
 // The menu is on every page, but these only open in its dialogs. Loading
 // them on demand keeps the forms (and their editors, tables and pickers)
@@ -25,6 +26,9 @@ const dialogFallback = (
 export default function MainMenu() {
     const user = useMemo(() => { return getCurrenUser() }, []);
     const navigate = useNavigate();
+    const feedback = useFeedback();
+    // Palaute for everyone: a message to the admins (docs/ui-redesign/pages/feedback.md)
+    const feedbackItem = { label: 'Palaute', command: () => feedback.open() };
     //const [currentUser, setCurrentUser] = useState<User | null>(user);
     const [workFormVisible, setWorkFormVisible] = useState(false);
     const [personFormVisible, setPersonFormVisible] = useState(false);
@@ -118,6 +122,7 @@ export default function MainMenu() {
                 }
             ]
         },
+        feedbackItem,
         {
             // Icon-only for visitors: the label is visually hidden but names the
             // item for screen readers (PrimeReact uses it as aria-label).
@@ -192,6 +197,7 @@ export default function MainMenu() {
                 }
             ]
         },
+        feedbackItem,
         ...(user?.role === 'admin' ? [{
             label: 'Ylläpito',
             icon: 'fa-solid fa-screwdriver-wrench',

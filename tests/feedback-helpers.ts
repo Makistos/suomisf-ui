@@ -28,3 +28,23 @@ export const openFeedback = async (page: Page) => {
     await dialog.waitFor({ timeout: 20000 });
     return dialog;
 };
+
+export const API = 'http://localhost:5001/api/';
+
+// Tokens last a minute: every call logs in afresh rather than borrowing the page's token.
+const tokenFor = async (username: string, password: string) => {
+    const res = await fetch(`${API}login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }),
+    });
+    return (await res.json()).access_token as string;
+};
+export const adminToken = () => tokenFor('Test Admin', 'testadminpass123');
+
+/** An API call as the E2E Test User (the userPage fixture's user), from its own address. */
+export const apiAs = async (page: Page, method: string, path: string, data?: unknown, ip = freshIp()) =>
+    page.request.fetch(API + path, {
+        method, data, headers: { Authorization: `Bearer ${await tokenFor('Test User', 'testpassword123')}`, 'X-Real-IP': ip },
+    });
+
+export const asAdmin = async (page: Page, method: string, path: string, data?: unknown) =>
+    page.request.fetch(API + path, { method, data, headers: { Authorization: `Bearer ${await adminToken()}` } });

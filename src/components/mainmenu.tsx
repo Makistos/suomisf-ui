@@ -29,6 +29,7 @@ export default function MainMenu() {
     const feedback = useFeedback();
     // Palaute for everyone: a message to the admins (docs/ui-redesign/pages/feedback.md)
     const feedbackItem = { label: 'Palaute', command: () => feedback.open() };
+    const unseen = feedback.counts?.unseen_replies ?? 0;
     //const [currentUser, setCurrentUser] = useState<User | null>(user);
     const [workFormVisible, setWorkFormVisible] = useState(false);
     const [personFormVisible, setPersonFormVisible] = useState(false);
@@ -224,12 +225,16 @@ export default function MainMenu() {
             ]
         }] : []),
         {
-            label: userName(),
+            label: unseen ? `${userName()} (${unseen})` : userName(),
             icon: 'fa-solid fa-circle-user',
             items: [
                 {
                     label: 'Käyttäjät',
                     url: '/users'
+                },
+                {
+                    label: unseen ? `Omat viestit (${unseen})` : 'Omat viestit',
+                    url: '/omat-viestit'
                 },
                 {
                     label: 'Omat tiedot',

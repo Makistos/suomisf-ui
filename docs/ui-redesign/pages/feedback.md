@@ -1,6 +1,6 @@
 # Palaute (messages to the admins)
 
-**Route:** a dialog on every page (main menu *Palaute*); `/omat-viestit` for signed-in users; the admin page's *Palaute* tool (`/admin?tyokalu=palaute`)
+**Route:** a dialog on every page (main menu *Palaute*); `/omat-viestit` for signed-in users; the *Palaute* tool on the new admin page only (`/admin?tyokalu=palaute`)
 **Code:** new; backend `suomisf` (migration 054, `app/impl_feedback.py`, `app/api_feedback.py`), frontend `src/features/feedback/`
 **Status:** Design (2026-11-30), not built · **Updated:** 2026-11-30
 **Mockup:** [feedback.html](../mockups/feedback.html)
@@ -44,6 +44,10 @@ From the owner (2026-11-30):
 9. Signed-in users learn about a reply from **a count in the user menu**, no email.
 10. **Pictures are saved to disk next to the book and magazine covers** (a `feedback` folder beside `books` and `magazines`).
 11. Built as its own feature in SuomiSF (not GitHub issues, not an outside form service, not Discord as the inbox; see Approaches).
+12. The pictures' folder (`app/static/images/feedback/`) is **added to the backend's `.gitignore` by the owner**, so the regular
+    "Update images" commits never put visitors' pictures in the public repo's history.
+13. The admin *Palaute* tool is **only on the new admin page** (it will soon replace the old one). Admins still on the old page reach
+    it after switching (Shift+U); the menu count and the Discord link point to `/admin?tyokalu=palaute`.
 
 Proposed by the agent and accepted by the owner (2026-11-30): *Palaute* in the main menu for everyone; the page box ticked by default
 on a data page; the signed-in user's email prefilled from the account; the limits and the bot trap; pictures re-saved; the admin
@@ -98,7 +102,7 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 
 ### 3. The admin tool (*Palaute* on the admin page)
 
-- First in the admin page's tool row, with the unread count; the same count next to *Ylläpito* in the menu bar.
+- First in the **new** admin page's tool row (owner: not on the old admin page), with the unread count; the same count next to *Ylläpito* in the menu bar.
 - **List:** newest first; status chips with counts (*Avoimet* = Unread+Read+Replied, *Lukematta*, *Luettu*, *Vastattu*, *Valmis*,
   *Kaikki*; default *Avoimet*), kind chips (*Kaikki aiheet*, *Tiedot*, *Bugit*, *Muut*); 50 a page; filters and the open message in
   the URL (`?tyokalu=palaute&tila=avoimet&aihe=tiedot&viesti=123`). Each row: status, kind, date, page title or first line, sender
@@ -133,7 +137,10 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 - Checked by content, not by name (decoded with OpenCV, which the thumbnails already use); anything that doesn't decode is refused.
   Re-saved (re-encoded) so metadata such as GPS location is dropped; scaled down to at most 2,000 px on the longer side. A thumbnail
   as for covers (`make_thumbnail`).
-- Request size capped (`MAX_CONTENT_LENGTH` 20 MB for this endpoint's three pictures plus the text).
+- Sent one at a time after the message is saved (see Open questions: nginx's upload size), each in its own request:
+  `POST /api/feedback/:id/images`. A visitor's message returns a one-time upload token valid for 10 minutes and 3 pictures; a
+  signed-in sender and admins use their login. The dialog shows each picture's progress; a failed picture is reported, the message
+  stays sent. Server cap per request 6 MB (`MAX_CONTENT_LENGTH`).
 
 ### 6. Personal data
 
@@ -155,10 +162,11 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 
 | Method and path | Who | What |
 |---|---|---|
-| `POST /api/feedback` | anyone | multipart: kind, text, email?, page_kind/id/title/url?, trap, files[] (≤3). 201 `{id}`; 400 with a Finnish reason; 429 over the limit |
+| `POST /api/feedback` | anyone | JSON: kind, text, email?, page_kind/id/title/url?, trap. 201 `{id, upload_token}` (token only for a visitor); 400 with a Finnish reason; 429 over the limit |
+| `POST /api/feedback/:id/images` | the sender (token or login) or an admin | multipart: one picture, optional `entry_id` (default the newest entry by that author); ≤3 per entry |
 | `GET /api/feedback/mine` | signed in | the user's messages with status and `unseen_replies` |
 | `GET /api/feedback/mine/:id` | the sender | the conversation (no admin notes); sets `user_seen_at` |
-| `POST /api/feedback/:id/entries` | the sender or an admin | multipart: text, files[]; status: sender → unread, admin → replied |
+| `POST /api/feedback/:id/entries` | the sender or an admin | JSON: text; pictures then by `/images` with the new `entry_id`; status: sender → unread, admin → replied |
 | `GET /api/feedback/counts` | signed in | `{unseen_replies}`; for admins also `{unread, by_status}` |
 | `GET /api/feedback?status=&kind=&page=` | admin | the list |
 | `GET /api/feedback/:id` | admin | everything; Unread → Read |
@@ -190,10 +198,27 @@ Every change is in the change log only as far as the log covers admin actions to
   user answers (Unread); *Merkitse vastatuksi* for a visitor; discussion saved and sanitised; *Poista henkilötiedot*; filters in the
   URL; every control opened; a11y in light and dark; phone fit.
 
+## Calls left to the builder, settled (agent, 2026-11-30)
+
+- *Poista henkilötiedot* on a signed-in user's message removes the email, pictures and IP hash but **keeps the account link**, so the
+  conversation stays in their *Omat viestit* and admins can still reply.
+- A signed-in user's email for the prefill comes from `/api/me` (extended if it doesn't return it).
+- The counts refresh on navigation and every 2 minutes (react-query `refetchInterval`), not live.
+- A new `bleach` allow-list for the discussion HTML: the `FormEditor` short toolbar's tags (`p`, `br`, `strong`, `b`, `em`, `i`, `u`,
+  `ul`, `ol`, `li`, `a[href]`), `href` limited to http(s) and mailto.
+- `page_url` must be a site path starting with `/` (no scheme or host), at most 500 characters; anything else is dropped, not refused.
+- Two admins saving the discussion at once: the last save wins; "viimeksi <admin> <time>" shows whose it is.
+- Pictures are shrunk in the browser before sending (at most 2,000 px on the longer side, JPEG/WebP), as cover uploads already do,
+  and checked and re-saved again on the server.
+
 ## Open questions
 
-- (filled after the builder check)
+- **Production nginx** (asked from the owner 2026-11-30): `client_max_body_size` for `/api/` (default 1 MB) decides whether the
+  pictures can go in one request or must be sent one at a time; how `X-Forwarded-For` is set (appended or overwritten) decides which
+  address the send limit uses. Until answered: pictures are sent one at a time after the message (each well under 1 MB after shrinking),
+  and the limit uses the last `X-Forwarded-For` address added by nginx.
 
 ## Decisions log
 
 - 2026-11-30: owner decisions 1–11 above.
+- 2026-11-30: owner decisions 12–13 after the builder check (gitignore by the owner; the tool on the new admin page only).

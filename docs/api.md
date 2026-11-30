@@ -137,6 +137,23 @@ Each domain entity has its own folder with typed fetch/mutation functions. These
 | GET | `/stats/worksbyyear` | Works published per year |
 | GET | `/stats/misc` | Miscellaneous aggregate counts |
 
+### Palaute (messages to the admins)
+Design: `docs/ui-redesign/pages/feedback.md`; client: `src/features/feedback/feedback-api.ts`.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/feedback` | Send a message (anyone; limits per `X-Real-IP`, bot trap); a visitor gets a one-time upload token |
+| POST | `/feedback/:id/images` | Add a picture (sender's token or login, or an admin); one per request, 3 per entry |
+| GET | `/feedback/mine` | The signed-in user's messages |
+| GET | `/feedback/mine/:id` | One own message with the conversation; marks replies seen |
+| POST | `/feedback/:id/entries` | A reply in the site (sender → unread, admin → replied) |
+| GET | `/feedback/counts` | Unseen replies; for admins also unread and per-status counts |
+| GET | `/feedback` | Admin list (`status`, `kind`, `page`) |
+| GET | `/feedback/:id` | Admin view (unread → read) |
+| PUT | `/feedback/:id` | Admin: `{status}` or `{admin_notes}` (sanitised) |
+| POST | `/feedback/:id/remove-personal-data` | Admin: remove email, IP hash and pictures |
+| DELETE | `/feedback/:id` | Admin: delete the message and its picture files |
+
 ## Data Fetching Pattern
 
 All components use **TanStack React Query** (`useQuery` / `useMutation`) to manage server state:

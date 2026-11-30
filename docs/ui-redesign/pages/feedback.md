@@ -2,7 +2,7 @@
 
 **Route:** a dialog on every page (main menu *Palaute*); `/omat-viestit` for signed-in users; the *Palaute* tool on the new admin page only (`/admin?tyokalu=palaute`)
 **Code:** new; backend `suomisf` (migration 054, `app/impl_feedback.py`, `app/api_feedback.py`), frontend `src/features/feedback/`
-**Status:** Design (2026-11-30), not built · **Updated:** 2026-11-30
+**Status:** Built on branch `feature/palaute` (2026-11-30), not released · **Updated:** 2026-11-30
 **Mockup:** [feedback.html](../mockups/feedback.html)
 
 | Sending (light) | Omat viestit (light) | Admin tool (light) |
@@ -81,8 +81,9 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 - **Data pages and what is saved:** work `/works/:id`, printing `/editions/:id`, person `/people/:id`, story `/shorts/:id`,
   magazine `/magazines/:id`, issue `/issues/:id`, publisher `/publishers/:id`, book series `/bookseries/:id`, publisher series
   `/pubseries/:id`, award `/awards/:id`, keyword `/tags/:id`. Saved: kind (e.g. `work`), id, the title shown, and the address with
-  its query (so a filtered view is reproducible). The page's title comes from the page (each data page registers its kind, id and
-  title in a small shared context; pages that don't register get no page box).
+  its query (so a filtered view is reproducible). The dialog derives the page from the address and its title from the browser tab
+  (every page sets its own title); other addresses get no page box. (Implementation ruling: same result as each page registering
+  itself, without touching ~22 page files.)
 - **After sending:** the dialog closes; the app toast says "Kiitos! Viesti on lähetetty ylläpidolle." (signed-in: "… Vastaus tulee
   Omiin viesteihin."). A failure keeps the dialog and what was typed (the forms' rule), with the reason.
 - **Limits:** per sender (hashed IP address from nginx's `X-Real-IP`) 5 messages an hour and 20 a day; over the limit: "Olet lähettänyt monta viestiä
@@ -173,7 +174,7 @@ discussion field shows who saved it last and when; *Poista viesti* and *Poista h
 | `GET /api/feedback/counts` | signed in | `{unseen_replies}`; for admins also `{unread, by_status}` |
 | `GET /api/feedback?status=&kind=&page=` | admin | the list |
 | `GET /api/feedback/:id` | admin | everything; Unread → Read |
-| `PATCH /api/feedback/:id` | admin | `{status}` or `{admin_notes}` |
+| `PUT /api/feedback/:id` | admin | `{status}` or `{admin_notes}` (PUT as the rest of the API; no PATCH routes exist) |
 | `POST /api/feedback/:id/remove-personal-data` | admin | as above |
 | `DELETE /api/feedback/:id` | admin | everything, files too |
 
@@ -200,6 +201,27 @@ Every change is in the change log only as far as the log covers admin actions to
   picture upload; *Omat viestit* conversation and count; admin opens (Read), replies (Replied), the user sees it and the count, the
   user answers (Unread); *Merkitse vastatuksi* for a visitor; discussion saved and sanitised; *Poista henkilötiedot*; filters in the
   URL; every control opened; a11y in light and dark; phone fit.
+
+## Implementation (2026-11-30, branch `feature/palaute`)
+
+Built from [the implementation plan](../implementation/2026-11-30-feedback.md), whose Security section lists the risks S1–S13 with the
+tests that prove each mitigation.
+
+- **Backend (suomisf):** migration 054 (`feedback`, `feedback_entry`, `feedback_image`); `app/impl_feedback.py` (send with limits by
+  `X-Real-IP` and a bot trap; pictures; the sender's side; the admin side; personal-data removal), `app/api_feedback.py`,
+  `app/feedback_images.py` (OpenCV decode with a 40 MP cap set at start-up, re-encode, random names, thumbnails), `app/discord.py`;
+  `/api/me` returns the caller's email; `DISCORD_FEEDBACK_WEBHOOK` in `.env` (empty = off). Tests: `tests/api/test_feedback.py`.
+- **Frontend (suomisf-ui):** `src/features/feedback/` (dialog via `FeedbackProvider` and the *Palaute* menu item; `/omat-viestit`;
+  `admin/` the tool, first on the new admin page); `SaveButton` takes an optional `done` text. Tests: Vitest in the feature folder,
+  Playwright `tests/anon|user/feedback.spec.ts`, `tests/anon|user/my-feedback.spec.ts`, `tests/admin/feedback-admin.spec.ts`.
+- **Differences from this plan, decided while building:** the admin update is `PUT`; the Discord note has no picture count (pictures
+  are sent after the message); a WebP picture is stored as JPEG (PNG stays PNG); an admin adds pictures to their own reply by entry id.
+- **Found while testing:** in Chromium the chosen pictures vanished before sending (the file list was read after the input was cleared);
+  fixed. The admin page's `.usr button { color: inherit }` made filled PrimeReact buttons fail contrast; the tool restores the theme
+  colour.
+- **Before release:** apply migration 054 to production; `app/static/images/feedback/` in the backend's `.gitignore`; the webhook in
+  `.env` if wanted; owner checks S2 (gunicorn listens only on localhost) and S4 (nginx `autoindex` off for `/static/`);
+  `/security-pipeline ship .`.
 
 ## Calls left to the builder, settled (agent, 2026-11-30)
 

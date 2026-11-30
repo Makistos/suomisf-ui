@@ -69,6 +69,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Admin trial, 2026-11-28 |
 | Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Account pages live; FAQ admin trial, 2026-11-28 |
 | Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Admin trial, 2026-11-28 |
+| Palaute (messages to the admins) | dialog on every page, `/omat-viestit`, admin tool | [feedback.md](pages/feedback.md) | Built on branch `feature/palaute` 2026-11-30, not released | New feature (identity look), for everyone on release |
 | Work card (hover popup) | on `/suggestions`, front page latest additions | [work-popup.md](pages/work-popup.md) | Agreed and built 2026-11-29 (#102) | Admin trial, 2026-11-29 (on the trial pages) |
 | Admin edit dialogs (forms) | dialogs on work, edition, person, story and other pages | [forms.md](pages/forms.md) | Done 2026-11-29 (steps 1–6: no lost edits; labels, rows, editor; every form regrouped; pickers and prices; identity look and footer; wiki) | Default, 2026-11-29 (no trial, decided) |
 

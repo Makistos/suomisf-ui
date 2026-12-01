@@ -65,7 +65,7 @@ export default async function globalSetup() {
         ['wsgi:app', '--bind', '127.0.0.1:5001', '--workers', '16', '--pid', BACKEND_PID_FILE],
         {
             cwd: BACKEND_DIR,
-            env: { ...process.env, SUOMISF_DOTENV: '.env.e2e' },
+            env: { ...process.env, SUOMISF_DOTENV: '.env.e2e', FEEDBACK_LIMIT_HOUR: '1000', FEEDBACK_LIMIT_DAY: '1000' }, // a run sends many Palaute messages as Test User
             detached: true,
             stdio: ['ignore', backendLogFd, backendLogFd],
         }

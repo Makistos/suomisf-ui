@@ -71,6 +71,20 @@ test('a visitor: the email opens your own mail program, Merkitse vastatuksi; no 
     await expect(view(page).getByRole('button', { name: 'Merkitse vastatuksi' })).toHaveCount(0);
 });
 
+test('a reply whose picture fails is still shown as sent, and the picture is named', async ({ adminPage: page }) => {
+    const sent = await apiAs(page, 'POST', 'feedback', { kind: 'bug', text: `Kuvavirhe-testi ${stamp()}`, website: '' });
+    const { id } = await sent.json();
+    await openTool(page, `&tila=kaikki&viesti=${id}`);
+    await page.route(/\/api\/feedback\/\d+\/images$/, route => route.fulfill({ status: 413, contentType: 'application/json', body: '{"msg":"Kuva on liian suuri."}' }));
+    await view(page).getByLabel('Vastaa käyttäjälle').fill('Vastaus, jonka kuva ei mene.');
+    await view(page).locator('input[type="file"]').setInputFiles([{ name: 'iso.png', mimeType: 'image/png', buffer: tinyPng() }]);
+    await view(page).getByRole('button', { name: 'Lähetä vastaus' }).click();
+    await expect(view(page).getByRole('alert')).toContainText('Vastaus lähetettiin, mutta kuvaa iso.png ei saatu lähetettyä.');
+    await expect(view(page).locator('.fba-text').last()).toHaveText('Vastaus, jonka kuva ei mene.');
+    await expect(view(page).getByLabel('Vastaa käyttäjälle')).toHaveValue('');
+    await expect(view(page).locator('.fba-status')).toHaveText('Vastattu');
+});
+
 test("a message's HTML shows as text", async ({ adminPage: page }) => {
     const text = `<img src=x onerror="window.__pwned=1"> kuvateksti ${stamp()}`;
     const { id } = await visitorSends(page, text);
@@ -107,6 +121,8 @@ test('Poista henkilötiedot removes the email and pictures; Poista viesti remove
     expect(up.status()).toBe(201);
     await openTool(page, `&tila=kaikki&viesti=${sent.id}`);
     await expect(view(page).locator('.fba-pics img')).toHaveCount(1);
+    // the picture really loads from the image server (I-6), not just an <img> element
+    await expect.poll(() => view(page).locator('.fba-pics img').evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await view(page).getByRole('button', { name: 'Poista henkilötiedot' }).click();
     await page.getByRole('dialog', { name: 'Varmistus' }).getByRole('button', { name: 'Poista' }).click();
     await expect(view(page)).toContainText('ei sähköpostia');

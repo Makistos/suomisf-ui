@@ -46,5 +46,7 @@ test('a reply shows as a count in the user menu, opening it clears the count, an
     await page.getByRole('button', { name: 'Lähetä vastaus' }).click();
     await expect(page.getByText('Hienoa, kiitos paljon!')).toBeVisible();
     await expect(page.locator('.fbm-entry').last().locator('img')).toHaveCount(1);
+    // the picture really loads from the image server (I-6)
+    await expect.poll(() => page.locator('.fbm-entry').last().locator('img').evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await expect(page.locator(`[data-feedback="${id}"]`)).toContainText('Odottaa');
 });

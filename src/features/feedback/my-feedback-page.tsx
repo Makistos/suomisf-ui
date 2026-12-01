@@ -7,6 +7,7 @@ import { InputTextarea } from "primereact/inputtextarea";
 import { Button } from "primereact/button";
 
 import { getCurrenUser } from "@services/auth-service";
+import { coverUrl, thumbUrl } from "@utils/cover-url";
 import { accountPath } from "@features/user/utils/return-path";
 import { addEntry, FeedbackError, myFeedback, myFeedbackOne, uploadFeedbackImage } from "./feedback-api";
 import { prepareFeedbackImage } from "./prepare-feedback-image";
@@ -22,7 +23,7 @@ const Entry = ({ entry }: { entry: FeedbackEntry }) => (
         <p className="fbm-text">{entry.text}</p>
         {entry.images.length > 0 && (
             <p className="fbm-pics">{entry.images.map(i => (
-                <a key={i.id} href={i.image_src} target="_blank" rel="noopener noreferrer"><img src={i.thumb_src ?? i.image_src} alt="Liitekuva" /></a>
+                <a key={i.id} href={coverUrl({ image_src: i.image_src, thumb_src: i.thumb_src ?? undefined })} target="_blank" rel="noopener noreferrer"><img src={thumbUrl({ image_src: i.image_src, thumb_src: i.thumb_src ?? undefined })} alt="Liitekuva" /></a>
             ))}</p>
         )}
     </li>

@@ -7,6 +7,7 @@ import { InputTextarea } from "primereact/inputtextarea";
 import { confirmDialog } from "primereact/confirmdialog";
 
 import { FormEditor } from "@components/forms/field/form-editor";
+import { coverUrl, thumbUrl } from "@utils/cover-url";
 import { addEntry, adminFeedback, deleteFeedback, FeedbackError, removePersonalData, updateFeedback, uploadFeedbackImage } from "../feedback-api";
 import { prepareFeedbackImage } from "../prepare-feedback-image";
 import { COUNTS_KEY } from "../feedback-provider";
@@ -71,9 +72,21 @@ export const FeedbackAdminMessage = ({ id, onDeleted }: { id: number; onDeleted:
     const sendReply = () => run(async () => {
         if (reply.trim().length < 10) throw new FeedbackError("Kirjoita vähintään 10 merkkiä.");
         const entry = await addEntry(id, reply.trim());
-        for (const f of files) await uploadFeedbackImage(id, await prepareFeedbackImage(f), { entryId: entry.id });
+        // the reply is sent once addEntry succeeds: a failed picture is named, never makes it look unsent (no double replies)
+        const failed: string[] = [];
+        for (const f of files) {
+            try {
+                await uploadFeedbackImage(id, await prepareFeedbackImage(f), { entryId: entry.id });
+            } catch {
+                failed.push(f.name);
+            }
+        }
         setReply("");
         setFiles([]);
+        if (failed.length) {
+            await refresh();
+            throw new FeedbackError(`Vastaus lähetettiin, mutta ${failed.length === 1 ? "kuvaa" : "kuvia"} ${failed.join(", ")} ei saatu lähetettyä.`);
+        }
     });
     const ask = (message: string, accept: () => void) => confirmDialog({
         message, header: "Varmistus", icon: "pi pi-exclamation-triangle", acceptLabel: "Poista", rejectLabel: "Peruuta",
@@ -118,7 +131,7 @@ export const FeedbackAdminMessage = ({ id, onDeleted }: { id: number; onDeleted:
                         <p className="fba-text">{e.text}</p>
                         {e.images.length > 0 && (
                             <p className="fba-pics">{e.images.map(i => (
-                                <a key={i.id} href={i.image_src} target="_blank" rel="noopener noreferrer"><img src={i.thumb_src ?? i.image_src} alt="Liitekuva" /></a>
+                                <a key={i.id} href={coverUrl({ image_src: i.image_src, thumb_src: i.thumb_src ?? undefined })} target="_blank" rel="noopener noreferrer"><img src={thumbUrl({ image_src: i.image_src, thumb_src: i.thumb_src ?? undefined })} alt="Liitekuva" /></a>
                             ))}</p>
                         )}
                     </li>

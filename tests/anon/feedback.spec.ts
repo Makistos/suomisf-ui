@@ -71,7 +71,8 @@ test('a picture goes with the message; a failed picture keeps the message sent a
         }
     });
     await page.getByRole('button', { name: 'Lähetä' }).click();
-    await expect(page.getByText(/Viesti on lähetetty, mutta kuvaa rikki\.png ei saatu lähetettyä/)).toBeVisible({ timeout: 10000 });
+    // the server's reason is named too
+    await expect(page.getByText(/Viesti on lähetetty, mutta kuvaa rikki\.png ei saatu lähetettyä: Kuvan tallennus epäonnistui\./)).toBeVisible({ timeout: 10000 });
     await expect(dialog).toBeHidden();
     expect(uploads).toBe(2);
 });
@@ -100,8 +101,32 @@ test('a too short message and no kind are caught before sending', async ({ page 
     await expect(dialog.getByText('Valitse aihe.')).toBeVisible();
     await expect(dialog.getByText('Kirjoita vähintään 10 merkkiä.')).toBeVisible();
     expect(posted).toBe(false);
-    // the bot trap is not reachable
-    await expect(dialog.locator('input[name="website"]')).toHaveAttribute('tabindex', '-1');
+    // the bot trap is not reachable, and nothing names it like a field autofill fills (Chrome filled one named "website")
+    const trap = dialog.locator('.fb-trap input');
+    await expect(trap).toHaveAttribute('tabindex', '-1');
+    for (const attr of ['name', 'id', 'autocomplete']) {
+        expect(await trap.getAttribute(attr) ?? '').not.toMatch(/web|url|site|home|sivu|mail|name|tel/i);
+    }
+    await expect(trap).toHaveAttribute('data-bwignore', 'true');
+    await expect(trap).toHaveAttribute('data-lpignore', 'true');
+    await expect(trap).toHaveAttribute('data-1p-ignore', 'true');
+    expect(await dialog.locator('.fb-trap label').innerText()).not.toMatch(/web|url|site|home|sivu/i);
+});
+
+test('a message the server didn\'t save gets no picture uploads', async ({ page }) => {
+    await page.route(/\/api\/feedback$/, route => route.request().method() === 'POST'
+        ? route.fulfill({ status: 201, contentType: 'application/json', body: '{"id": 0, "upload_token": null}' })
+        : route.continue());
+    let uploads = 0;
+    await page.route(/\/api\/feedback\/\d+\/images$/, route => { uploads += 1; return route.continue(); });
+    await page.goto('/bookindex');
+    const dialog = await openFeedback(page);
+    await dialog.getByRole('button', { name: 'Muu palaute' }).click();
+    await dialog.getByLabel('Viesti').fill('Viesti, jota ei tallennettu.');
+    await dialog.locator('input[type="file"]').setInputFiles([{ name: 'k.png', mimeType: 'image/png', buffer: tinyPng() }]);
+    await page.getByRole('button', { name: 'Lähetä' }).click();
+    await expect(dialog).toBeHidden();
+    expect(uploads).toBe(0);
 });
 
 test('the dialog has no accessibility violations, light and dark, and fits a phone', async ({ page }) => {

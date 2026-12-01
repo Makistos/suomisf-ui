@@ -90,18 +90,22 @@ const FeedbackForm = ({ onSent }: { onSent: (message: { severity: "success" | "w
                 ...(page && about ? { page_kind: page.kind, page_id: page.id, page_title: page.title, page_url: page.url } : {}),
             });
             const failed: string[] = [];
-            for (const p of pictures) {
+            const reasons = new Set<string>();
+            // id 0: the server didn't save it (the bot trap): nothing to attach pictures to
+            for (const p of sent.id ? pictures : []) {
                 try {
                     const ready = await prepareFeedbackImage(p.file);
                     await uploadFeedbackImage(sent.id, ready, { token: sent.upload_token });
-                } catch {
+                } catch (err) {
                     failed.push(p.file.name);
+                    if (err instanceof Error && err.message) reasons.add(err.message);
                 }
             }
             const thanks = "Kiitos! Viesti on lähetetty ylläpidolle." + (user ? " Vastaus tulee Omiin viesteihin." : "");
             onSent(failed.length === 0
                 ? { severity: "success", summary: thanks }
-                : { severity: "warn", summary: `Viesti on lähetetty, mutta ${failed.length === 1 ? "kuvaa" : "kuvia"} ${failed.join(", ")} ei saatu lähetettyä.` });
+                : { severity: "warn", summary: `Viesti on lähetetty, mutta ${failed.length === 1 ? "kuvaa" : "kuvia"} ${failed.join(", ")} ei saatu lähetettyä`
+                    + (reasons.size ? `: ${[...reasons].join(" ")}` : ".") });
         } catch (err) {
             setSaving(false);
             dialog?.fail(err instanceof FeedbackError ? err.message : "Viestin lähetys epäonnistui.");
@@ -153,9 +157,12 @@ const FeedbackForm = ({ onSent }: { onSent: (message: { severity: "success" | "w
                 </div>
             </FormField>
             {/* the bot trap: people never see or reach it (S1) */}
+            {/* a name autofill doesn't recognise, and the password managers' ignore marks: Chrome autofilled one named "website",
+                which threw the visitor's message away */}
             <div className="fb-trap" aria-hidden="true">
-                <label htmlFor="fb-website">Älä täytä tätä</label>
-                <input id="fb-website" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={e => setTrap(e.target.value)} />
+                <label htmlFor="fb-extra">Jätä tyhjäksi</label>
+                <input id="fb-extra" name="fb_extra" tabIndex={-1} autoComplete="off" data-bwignore="true" data-lpignore="true"
+                    data-1p-ignore="true" data-form-type="other" value={trap} onChange={e => setTrap(e.target.value)} />
             </div>
             <SaveButton saving={saving} label="Lähetä" done="" onClick={() => void send()} />
         </form>

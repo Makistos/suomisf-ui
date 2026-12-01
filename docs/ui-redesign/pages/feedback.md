@@ -216,6 +216,9 @@ tests that prove each mitigation.
   Playwright `tests/anon|user/feedback.spec.ts`, `tests/anon|user/my-feedback.spec.ts`, `tests/admin/feedback-admin.spec.ts`.
 - **Differences from this plan, decided while building:** the admin update is `PUT`; the Discord note has no picture count (pictures
   are sent after the message); a WebP picture is stored as JPEG (PNG stays PNG); an admin adds pictures to their own reply by entry id.
+- **Found by the owner (2026-12-01):** Chrome autofilled the hidden bot-trap field (then named `website`), so a visitor's message was
+  silently thrown away and its picture refused. The trap is now `fb_extra` with the password managers' ignore marks; pictures aren't
+  sent for a message the server didn't save; a failed picture's message names the server's reason.
 - **Found while testing:** in Chromium the chosen pictures vanished before sending (the file list was read after the input was cleared);
   fixed. The admin page's `.usr button { color: inherit }` made filled PrimeReact buttons fail contrast; the tool restores the theme
   colour.

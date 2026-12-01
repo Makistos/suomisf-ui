@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { safeHtml } from './safe-html';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { htmlToText, safeHtml } from './safe-html';
 
 describe('safeHtml', () => {
     it('keeps formatting and ordinary links', () => {
@@ -19,5 +19,27 @@ describe('safeHtml', () => {
     it('treats missing values as empty', () => {
         expect(safeHtml(null).__html).toBe('');
         expect(safeHtml(undefined).__html).toBe('');
+    });
+});
+
+describe('htmlToText', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('returns the text content of HTML', () => {
+        expect(htmlToText('<p>Lyhyt <b>kuvaus</b></p>')).toBe('Lyhyt kuvaus');
+        expect(htmlToText('Ei merkintöjä')).toBe('Ei merkintöjä');
+    });
+
+    it('parses outside the live page, so handlers like img onerror never run', () => {
+        // An element made with document.createElement fetches <img> sources
+        // even while detached, which fires onerror in the real browser.
+        const create = vi.spyOn(document, 'createElement');
+        expect(htmlToText('<img src="x" onerror="alert(1)">teksti')).toBe('teksti');
+        expect(create).not.toHaveBeenCalled();
+    });
+
+    it('treats missing values as empty', () => {
+        expect(htmlToText(null)).toBe('');
+        expect(htmlToText(undefined)).toBe('');
     });
 });

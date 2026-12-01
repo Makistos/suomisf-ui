@@ -1,3 +1,4 @@
+import { htmlToText } from "@utils/safe-html";
 /** One hit from GET /api/search/<term>. */
 export interface SearchItem {
     id: number;
@@ -40,9 +41,7 @@ export const searchItemPath = (item: SearchItem) => {
 
 /** Plain text of an HTML description, cut to max characters. */
 export const searchItemText = (html: string, max = 200) => {
-    const div = document.createElement("div");
-    div.innerHTML = html;
-    const text = (div.textContent ?? "").trim();
+    const text = htmlToText(html).trim();
     return text.length > max ? text.slice(0, max) + "..." : text;
 };
 

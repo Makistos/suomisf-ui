@@ -12,3 +12,11 @@ import DOMPurify from 'dompurify';
 export const safeHtml = (html: string | null | undefined) => ({
     __html: html ? DOMPurify.sanitize(html) : '',
 });
+
+/**
+ * Plain text of an HTML string. Parsed with DOMParser, whose document is
+ * inert: an element from document.createElement would load <img> sources
+ * and run their onerror handlers even when never attached to the page.
+ */
+export const htmlToText = (html: string | null | undefined) =>
+    html ? new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '' : '';

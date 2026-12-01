@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { groupSearchItems, searchItemIcon, searchItemPath, searchItemText, searchResultsPath } from './search-items';
 
@@ -18,6 +18,13 @@ describe('search item helpers', () => {
     it('strips HTML from descriptions and shortens them', () => {
         expect(searchItemText('<p>Lyhyt <b>kuvaus</b></p>')).toBe('Lyhyt kuvaus');
         expect(searchItemText('<p>' + 'a'.repeat(250) + '</p>')).toBe('a'.repeat(200) + '...');
+    });
+
+    it('does not parse descriptions in the live page', () => {
+        const create = vi.spyOn(document, 'createElement');
+        expect(searchItemText('<img src="x" onerror="alert(1)">kuvaus')).toBe('kuvaus');
+        expect(create).not.toHaveBeenCalled();
+        create.mockRestore();
     });
 
     it('builds the results page path with the term encoded', () => {

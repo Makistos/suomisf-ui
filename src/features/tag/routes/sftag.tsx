@@ -36,7 +36,7 @@ import { TabPanel, TabView } from 'primereact/tabview';
 import { Card } from 'primereact/card';
 import { isAdmin, User } from '@features/user';
 import { LoadError } from "@components/load-error";
-import { safeHtml } from "@utils/safe-html";
+import { htmlToText, safeHtml } from "@utils/safe-html";
 
 
 // Short story types that are articles rather than fiction (Artikkeli,
@@ -84,9 +84,7 @@ export const MergeTagsDialog = ({ tagId, user, onDone }:
             str = str.slice(0, 298);
             str = str + "...";
         }
-        let tmp = document.createElement("DIV");
-        tmp.innerHTML = str;
-        return tmp.textContent || tmp.innerText || "";
+        return htmlToText(str);
     }
 
     const tagTemplate = (item: any) => {

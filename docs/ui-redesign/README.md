@@ -101,8 +101,17 @@ Owner's notes on the person and work page trials, not done yet. The work page it
 
 Things agreed for after the redesign is implemented:
 
-- **Colour scheme in user settings:** a logged-in user can choose follow the browser / always light / always dark for this site,
-  saved with their account, overriding the browser setting (see the dark theme rule in [principles.md](principles.md)).
+- **User settings page** (asked 2026-12-02, parked before planning): a logged-in user can change their user name and password,
+  choose a colour scheme, and choose whether ownership marks show in lists. Open question: why hide ownership marks, and should it be
+  one switch for the site or one per list? Findings from the first look:
+  - **Colour scheme:** follow the browser / always light / always dark, saved with the account, overriding the browser setting
+    (see the dark theme rule in [principles.md](principles.md)). Today dark mode is OS-only: 36 `prefers-color-scheme` queries in 27 CSS files,
+    the two PrimeReact theme `<link media>` tags in `index.html` and `use-chart-theme.ts`. An override has to reach all of them: the largest part.
+  - **User name:** login is by name and the JWT claims carry it, so a rename needs a new token and a uniqueness check;
+    the `demo_admin` role is keyed on the name in `impl_users.py`.
+  - **Password:** `password_error` and the forgot/reset e-mail flow exist; no change-while-logged-in endpoint. Ask for the current password.
+  - **Storage:** the `user` table has no settings columns (migration needed).
+  - **Ownership marks today:** book index rows (star), person page ("Omistat: …"), work card, work page "Omat" column, publisher and series pages.
 - ~~**Work popup on the suggestions page**~~ planned 2026-11-29 as the shared work card ([work-popup.md](pages/work-popup.md), #102).
 - **Change history for short stories,** like works and people have (see [short.md](pages/short.md)).
 - **Original-year differences between translations:** find out why translations of the same story have different original years

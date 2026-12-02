@@ -194,7 +194,15 @@ test('the story form has no Poista; the story page deletes from its admin menu',
 test('the work form: sections, the record in the title, type and genres as chips, Järjestys empty without a series', async ({ adminPage: page }) => {
     const d = await openWork(page);
     await expect(d.locator('.p-dialog-title')).toHaveText('Muokkaa teosta Vihreä matka');
-    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Kirjasarja', 'Tekijät', 'Luokittelu', 'Kuvaus', 'Linkit']);
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Tekijät', 'Kirjasarja', 'Luokittelu', 'Linkit', 'Kuvaus']);
+    // Tyyppi is the first field of Perustiedot, before Nimeke
+    await expect(d.getByRole('region', { name: 'Perustiedot' }).locator('.field').first().getByRole('group', { name: 'Tyyppi', exact: true })).toBeVisible();
+    // Muuta sits under the description and its source, not in Perustiedot
+    const descr = d.getByRole('region', { name: 'Kuvaus', exact: true });
+    await expect(descr.getByLabel('Kuvauksen lähde')).toBeVisible();
+    await expect(descr.getByLabel('Muuta')).toBeVisible();
+    await expect(d.getByRole('region', { name: 'Perustiedot' }).getByLabel('Muuta')).toHaveCount(0);
+    expect(await descr.locator('#descr_attr, #misc').evaluateAll(els => els.map(e => e.id))).toEqual(['descr_attr', 'misc']);
     const type = d.getByRole('group', { name: 'Tyyppi', exact: true });
     await expect(type.getByRole('button', { name: 'Romaani' })).toHaveAttribute('aria-pressed', 'true');
     const genres = d.getByRole('group', { name: 'Genret', exact: true });

@@ -195,6 +195,9 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
           {/* sections in the order an admin fills them in (forms.md 2, step 3) */}
           <FormSection id="work-basic" title="Perustiedot">
             <div className="formgrid grid">
+              <div className="field col-12">
+                <FormChoiceChips name="work_type" methods={methods} label="Tyyppi" options={types} rules={required_rule} disabled={disabled} />
+              </div>
               <div className="field col-12 md:col-8">
                 <FormInputText name="title" methods={methods} label="Nimeke" rules={required_rule} autoFocus disabled={disabled} />
               </div>
@@ -213,13 +216,10 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
                 <FormAutoComplete name="language" methods={methods} label="Kieli" completeMethod={filterLanguages}
                   suggestions={filteredLanguages} hint="Alkuteoksen kieli" />
               </div>
-              <div className="field col-12">
-                <FormChoiceChips name="work_type" methods={methods} label="Tyyppi" options={types} rules={required_rule} disabled={disabled} />
-              </div>
-              <div className="field col-12">
-                <FormInputText name="misc" methods={methods} label="Muuta" disabled={disabled} hint="Huomautus, joka näkyy teoksen sivulla" />
-              </div>
             </div>
+          </FormSection>
+          <FormSection id="work-people" title="Tekijät">
+            <ContributorField id={"contributions"} disabled={disabled} contributionTarget='work' hideLabel />
           </FormSection>
           <FormSection id="work-series" title="Kirjasarja">
             <div className="formgrid grid">
@@ -236,9 +236,6 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
             </div>
             <p className="form-section-hint">Numero kuten kirjassa (esim. 8 tai 1A). Järjestys vain, jos lukujärjestys poikkeaa numerosta; muuten tyhjä.</p>
           </FormSection>
-          <FormSection id="work-people" title="Tekijät">
-            <ContributorField id={"contributions"} disabled={disabled} contributionTarget='work' hideLabel />
-          </FormSection>
           <FormSection id="work-class" title="Luokittelu">
             <div className="formgrid grid">
               <div className="field col-12">
@@ -250,16 +247,19 @@ const FormObject = ({ onSubmit, data, types, saving }: FormObjectProps) => {
               </div>
             </div>
           </FormSection>
+          <FormSection id="work-links" title="Linkit">
+            <LinksField id={"links"} disabled={disabled} linkType="work" hideLabel />
+          </FormSection>
           <FormSection id="work-description" title="Kuvaus">
             <FormEditor name="description" label="Kuvaus" hideLabel methods={methods} style={editor_style} disabled={disabled} />
             <div className="formgrid grid mt-3">
               <div className="field col-12">
                 <FormInputText name="descr_attr" methods={methods} label="Kuvauksen lähde" disabled={disabled} />
               </div>
+              <div className="field col-12">
+                <FormInputText name="misc" methods={methods} label="Muuta" disabled={disabled} hint="Huomautus, joka näkyy teoksen sivulla" />
+              </div>
             </div>
-          </FormSection>
-          <FormSection id="work-links" title="Linkit">
-            <LinksField id={"links"} disabled={disabled} linkType="work" hideLabel />
           </FormSection>
           <SaveButton saving={saving} disabled={disabled} adds={!data.id ? "teos" : undefined} />
         </form>

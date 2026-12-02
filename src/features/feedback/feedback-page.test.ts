@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedbackPage, PAGE_KIND_LABEL } from "./feedback-page";
+import { feedbackPage } from "./feedback-page";
 
 describe("feedbackPage", () => {
     it("knows every data page by its address", () => {
@@ -21,10 +21,5 @@ describe("feedbackPage", () => {
         for (const path of ["/", "/bookindex", "/works/abc", "/works/1/extra", "/omat-viestit"]) {
             expect(feedbackPage(path, "", "x")).toBeNull();
         }
-    });
-
-    it("has a Finnish label for each kind", () => {
-        expect(PAGE_KIND_LABEL.work).toBe("teos");
-        expect(PAGE_KIND_LABEL.pubseries).toBe("kustantajan sarja");
     });
 });

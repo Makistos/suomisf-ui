@@ -14,7 +14,7 @@ import { describedBy, FormField } from "@components/forms/form-field";
 import { useGlobalToast } from "@components/global-toast";
 import { getCurrenUser } from "@services/auth-service";
 import { getApiContent } from "@services/user-service";
-import { feedbackPage, PAGE_KIND_LABEL } from "./feedback-page";
+import { feedbackPage } from "./feedback-page";
 import { FeedbackError, sendFeedback, uploadFeedbackImage } from "./feedback-api";
 import { prepareFeedbackImage } from "./prepare-feedback-image";
 import { FeedbackKind, KIND_LABEL } from "./types";
@@ -128,7 +128,7 @@ const FeedbackForm = ({ onSent }: { onSent: (message: { severity: "success" | "w
             {page && (
                 <div className="field fb-about">
                     <Checkbox inputId="fb-about" checked={about} onChange={e => setAbout(!!e.checked)} />
-                    <label htmlFor="fb-about">Koskee tätä sivua: <b>{page.title || page.url}</b> ({PAGE_KIND_LABEL[page.kind]})</label>
+                    <label htmlFor="fb-about">Koskee tätä sivua: <b>{page.title || page.url}</b></label>
                 </div>
             )}
             <FormField id="fb-text" label="Viesti" required error={errors.text}>

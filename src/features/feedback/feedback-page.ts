@@ -8,11 +8,6 @@ const ROUTES: [RegExp, PageKind][] = [
     [/^\/tags\/(\d+)$/, "tag"],
 ];
 
-export const PAGE_KIND_LABEL: Record<PageKind, string> = {
-    work: "teos", edition: "painos", person: "henkilö", short: "novelli", magazine: "lehti", issue: "lehden numero",
-    publisher: "kustantaja", bookseries: "kirjasarja", pubseries: "kustantajan sarja", award: "palkinto", tag: "asiasana",
-};
-
 export interface FeedbackPage { kind: PageKind; id: number; title: string; url: string }
 
 /** The data page the browser is on, with the tab's title (every page sets it), or null elsewhere. */

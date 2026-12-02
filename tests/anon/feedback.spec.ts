@@ -13,6 +13,8 @@ test('on a work page the message is about that page; it is sent with the page', 
     const about = dialog.getByRole('checkbox', { name: /Koskee tätä sivua/ });
     await expect(about).toBeChecked();
     await expect(dialog.getByText(/Pimeyden vasen käsi/)).toBeVisible();
+    // page title only, no "(teos)" kind after it
+    await expect(about).toHaveAccessibleName('Koskee tätä sivua: Pimeyden vasen käsi');
     // the data kind is preselected on a data page
     await expect(dialog.getByRole('button', { name: 'Virhe tai puute tiedoissa' })).toHaveAttribute('aria-pressed', 'true');
     await dialog.getByLabel('Viesti').fill('WSOY:n 1976 painoksen kansikuva on väärä.');

@@ -12,6 +12,7 @@ const KING = 2286;
 const HUNTER = 2053;
 const TAN = 8151;
 const LEINONEN = 2370; // seven tabs
+const STOWELL = 6824; // three books with covers: under the toolbar's 10
 
 const newPage = (page: Page) => page.locator('[data-person-page="uusi"]');
 const fact = (page: Page, label: string) => page.locator('.pn-facts dt', { hasText: label }).locator('xpath=following-sibling::dd[1]');
@@ -325,6 +326,10 @@ test('the cover gallery closes on a click outside the image and its controls, no
     await gallery(page).locator('img.wn-gallery-img').click();
     await gallery(page).locator('img.wn-gallery-thumb').first().click();
     await expect(gallery(page)).toBeVisible();
+    // the printing's caption is under the image, not over it
+    const img = await gallery(page).locator('img.wn-gallery-img').boundingBox();
+    const cap = await gallery(page).locator('.p-galleria-caption').boundingBox();
+    expect(cap!.y).toBeGreaterThanOrEqual(img!.y + img!.height - 1);
     // the dark backdrop, top-left corner, away from the image and the close button
     await page.locator('.p-galleria-mask').click({ position: { x: 10, y: 200 } });
     await expect(gallery(page)).toHaveCount(0);
@@ -350,6 +355,19 @@ test('Kannet: the gallery goes through every cover of the books shown, from the 
     await expect(page).toHaveURL(/nakyma=kannet/);
     await tile.getByRole('link', { name: 'Pimeyden vasen käsi' }).click();
     await expect(page).toHaveURL(/\/works\/\d+$/);
+});
+
+test('under 10 books: no filters, but Lista / Kannet when the books have covers', async ({ adminPage: page }) => {
+    await openNew(page, STOWELL);
+    await expect(newPage(page).getByRole('button', { name: /Suodata ja järjestä/ })).toHaveCount(0);
+    await expect(newPage(page).getByRole('group', { name: 'Tyyppi' })).toHaveCount(0);
+    const view = newPage(page).locator('.p-selectbutton[aria-label="Näkymä"]');
+    await expect(view).toBeVisible();
+    await view.getByText('Kannet', { exact: true }).click();
+    await expect(page).toHaveURL(/nakyma=kannet/);
+    await expect(newPage(page).locator('.pn-covers .pn-cover-btn')).toHaveCount(3);
+    await view.getByText('Lista', { exact: true }).click();
+    await expect(newPage(page).locator('.pn-covers')).toHaveCount(0);
 });
 
 test('a person with one cover: a sentence, and a heading instead of tabs', async ({ adminPage: page }) => {

@@ -2,3 +2,8 @@
 .wn-gallery-img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; object-fit: contain; }
 .wn-gallery-thumb { display: block; width: 48px; height: 72px; object-fit: cover; }
 .wn-gallery-cap { font: 15px/1.4 'PN Schibsted Grotesk', system-ui, sans-serif; }
+/* PrimeReact lays the caption over the bottom of the image; in the flow, in a column (the full-screen arrows are fixed,
+   so only the image and the caption are in it), it sits under the image and hides none of it. */
+.wn-gallery .p-galleria-item-container { flex-direction: column; }
+/* Solid like the thumbnail strip: off the image, a see-through background let the page show behind the text. */
+.wn-gallery .p-galleria-caption { position: static; text-align: center; background: #000; }

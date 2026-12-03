@@ -81,6 +81,12 @@ const RoleRow = ({ roles, active, onPick }: { roles: [string, string, number][];
 
 type ToolbarProps = { rows: ListRow[]; state: ListState; update: Update; showView: boolean };
 
+/** Lista / Kannet. In the toolbar, or alone under it when the list is too short for filters but has covers. */
+const ViewSwitch = ({ state, update }: { state: ListState; update: Update }) => (
+    <SelectButton value={state.nakyma} options={VIEW_OPTIONS} allowEmpty={false} aria-label="Näkymä"
+        onChange={e => e.value && update({ nakyma: e.value })} />
+);
+
 const Toolbar = ({ rows, state, update, showView }: ToolbarProps) => {
     const [sheet, setSheet] = useState(false);
     const facets = typeFacets(rows, state);
@@ -117,10 +123,7 @@ const Toolbar = ({ rows, state, update, showView }: ToolbarProps) => {
             <div className="pn-tool-r">
                 {name}
                 {sort}
-                {showView && (
-                    <SelectButton value={state.nakyma} options={VIEW_OPTIONS} allowEmpty={false} aria-label="Näkymä"
-                        onChange={e => e.value && update({ nakyma: e.value })} />
-                )}
+                {showView && <ViewSwitch state={state} update={update} />}
             </div>
             <Sidebar visible={sheet} position="bottom" onHide={() => setSheet(false)} header="Suodata ja järjestä"
                 className="h-auto">
@@ -351,7 +354,12 @@ export const BookList = ({ groups, state, update, user, onEditWork, showView = t
                     onPick={key => update({ rooli: key, tyyppi: null, haku: "", vuosi: null })} />
             )}
             {credits && <CreditRow facets={credits} active={credit?.key ?? null} onPick={key => update({ tekija: key })} />}
-            {rows.length >= TOOLBAR_FROM && <Toolbar rows={rows} state={state} update={update} showView={showView} />}
+            {rows.length >= TOOLBAR_FROM
+                ? <Toolbar rows={rows} state={state} update={update} showView={showView} />
+                // too few for filters, but covers are worth a grid even for a few books (and Kannet from the URL needs a way back)
+                : showView && (state.nakyma === "kannet" || rows.some(r => firstCover(r.entry.editions))) && (
+                    <div className="pn-toolbar"><div className="pn-tool-r"><ViewSwitch state={state} update={update} /></div></div>
+                )}
             <ResultLine rows={allRows} shown={shown.length} state={state} update={update} creditLabel={credit?.label} />
             {showView && state.nakyma === "kannet"
                 ? <CoverGrid rows={shown} onCover={onCover} />

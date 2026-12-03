@@ -210,7 +210,8 @@ What the layout does with missing data (the "Missing data" rule in [principles.m
 - **No portrait:** the header is one column; no empty image box. No dates or nationality: those lines are left out.
 - **Instead of the timeline,** a sentence: "Kansikuva kirjaan *Siltavaltakunta* (Danielle L. Jensen), Docendo 2019." The timeline appears from 5 editions up.
 - **One group only:** no tab bar and no toolbar; a heading with the count ("Kansikuvat, 1 kirja") and the rows. Tabs appear when two or more
-  groups have content; the filter toolbar from about 10 items.
+  groups have content; the filter toolbar from about 10 items. Under 10, Lista / Kannet still shows alone when a book has a cover
+  (owner, 2026-12-03: three books with covers are worth a grid; Louie Stowell, `/people/6824`).
 - **Sidebar:** the stats, genre and tag boxes are hidden when they would repeat one number or one genre; links only when there are links.
 - **Printings as one row** (agreed rule): Huovinen's four printings read "Siltala 2019, 2021, 2023, 2026 (1.–20. painos)".
 - **No hints for admins either** (decided): missing data is simply not shown; admins add it through the edit dialog.
@@ -313,7 +314,7 @@ _None._
   "Muu tuotanto" stays. The toolbar has no role filter.
 - Only the tab row sticks; the site menu scrolls away; on a phone the filters fold into a "Suodata ja järjestä" bottom sheet.
 - Missing data is hidden for everyone; no "missing" hints for admins. Thresholds: timeline from 5 editions, tabs from two groups,
-  filter toolbar from about 10 items.
+  filter toolbar from about 10 items (Lista / Kannet alone below that when a book has a cover, see above).
 
 2026-11-24, project owner (review):
 - Pen names must be on the page (they were missing from the mockups).

@@ -259,10 +259,7 @@ table.wn-et { width: 100%; border-collapse: collapse; table-layout: fixed; font-
     table.wn-et td.c-own, table.wn-et td.c-adm { padding-top: 6px; }
 }
 
-/* The gallery and the cover picker open in overlays outside .wn, so their rules are not scoped under it. */
-.wn-gallery-img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; object-fit: contain; }
-.wn-gallery-thumb { display: block; width: 48px; height: 72px; object-fit: cover; }
-.wn-gallery-cap { font: 15px/1.4 'PN Schibsted Grotesk', system-ui, sans-serif; }
+/* The cover picker opens in an overlay outside .wn, so its rules are not scoped under it (the gallery's are in cover-gallery.css). */
 .wn-pick-help { margin: 0 0 14px; }
 .wn-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px; }
 .wn-pick button { display: flex; flex-direction: column; gap: 6px; align-items: stretch; border: 1px solid var(--surface-border, #DADBD4);

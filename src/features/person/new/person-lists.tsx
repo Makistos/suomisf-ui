@@ -1,7 +1,7 @@
 // Lists of the new person page: books by role, stories, items about the
 // person and awards, as catalogue entries, with the toolbar that filters
 // inside the current tab. All list state is in the URL (list-state.ts).
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
@@ -18,6 +18,8 @@ import { editionIsOwned } from "../../edition/utils/edition-is-owned";
 import { editionIsWishlisted } from "../../edition/utils/edition-is-wishlisted";
 import { getGenreColors } from "../../genre/utils/genre-colors";
 import { thumbUrl } from "../../../utils/cover-url";
+import { CoverGallery, type CoverGalleryHandle } from "../../work/new/cover-gallery";
+import { workCovers, type CoverItem } from "../../work/utils/work-facts";
 import {
     byCredit, creditFacets, ROLE_TABS, storyYear, writerCredit, type BookEntry, type Credit, type CreditFacet, type RoleKey, type StoryRoleKey,
 } from "../utils/person-facts";
@@ -197,6 +199,33 @@ const bookRow = (entry: BookEntry): BookRow => {
 
 const firstCover = (eds: Edition[]) => [...eds].sort((a, b) => a.id - b.id).flatMap(e => e.images ?? []).find(i => i.image_src);
 
+/** Opens these covers full size in the gallery, at the given image. */
+type OnCover = (covers: CoverItem[], imageId: number) => void;
+
+/** The book's shown cover as a button that opens `covers` full size at it, as the old page did. */
+const CoverButton = ({ editions, covers, title, onCover, imgClass }:
+    { editions: Edition[]; covers: CoverItem[]; title: string; onCover: OnCover; imgClass?: string }) => {
+    const cover = firstCover(editions);
+    if (!cover) return null;
+    return (
+        <button type="button" className="pn-cover-btn" aria-label={`Suurenna kansikuva: ${title}`} onClick={() => onCover(covers, cover.id)}>
+            <img className={imgClass} src={thumbUrl(cover)} alt="" loading="lazy" />
+        </button>
+    );
+};
+
+/**
+ * One cover gallery per book list. CoverGallery has to be mounted with covers before its first open (see its comment),
+ * so it starts with the first covers among the books; each click swaps in that book's covers.
+ */
+const useBookCovers = (groups: Record<RoleKey, BookEntry[]>): { onCover: OnCover; gallery: ReactNode } => {
+    const gallery = useRef<CoverGalleryHandle>(null);
+    const initial = Object.values(groups).flat().map(e => workCovers(e.editions)).find(c => c.length > 0) ?? [];
+    const onCover: OnCover = (covers, imageId) =>
+        gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.id === imageId)));
+    return { onCover, gallery: initial.length > 0 ? <CoverGallery ref={gallery} initial={initial} /> : null };
+};
+
 /** Before the title: a star when the user owns a printing, a bookmark when one is on the wishlist; the years say which. */
 const OwnMark = ({ editions, user }: { editions: Edition[]; user: User | null }) => {
     const owned = editions.filter(e => editionIsOwned(e, user));
@@ -213,12 +242,13 @@ const OwnMark = ({ editions, user }: { editions: Edition[]; user: User | null })
     return null;
 };
 
-const BookRowView = ({ row, user, onEditWork }: { row: BookRow; user: User | null; onEditWork?: (id: number) => void }) => {
+const BookRowView = ({ row, user, onEditWork, onCover }: { row: BookRow; user: User | null; onEditWork?: (id: number) => void; onCover: OnCover }) => {
     const { work: w, editions, role, asName, asId } = row.entry;
-    const cover = firstCover(editions);
     return (
         <div className="pn-row">
-            {cover ? <img className="pn-thumb" src={thumbUrl(cover)} alt="" loading="lazy" /> : <span className="pn-thumb pn-none" />}
+            {firstCover(editions)
+                ? <CoverButton editions={editions} covers={workCovers(editions)} title={w.title} onCover={onCover} imgClass="pn-thumb" />
+                : <span className="pn-thumb pn-none" />}
             <div>
                 <div className="pn-r-t">
                     <OwnMark editions={editions} user={user} />
@@ -251,19 +281,26 @@ const BookRowView = ({ row, user, onEditWork }: { row: BookRow; user: User | nul
     );
 };
 
-const CoverGrid = ({ rows }: { rows: BookRow[] }) => (
-    <div className="pn-covers">
-        {sortRows(rows, "alkuvuosi").map(r => {
-            const cover = firstCover(r.entry.editions);
-            return (
-                <Link key={r.id} to={`/works/${r.id}`}>
-                    {cover ? <img src={thumbUrl(cover)} alt="" loading="lazy" /> : <span className="pn-cloth" />}
-                    {r.title}
-                </Link>
-            );
-        })}
-    </div>
-);
+/**
+ * Each tile: the cover opens the gallery, the title goes to the work. The gallery runs through every cover of the books
+ * shown, in the grid's order, so one book's single cover isn't a dead end; each caption names its book.
+ */
+const CoverGrid = ({ rows, onCover }: { rows: BookRow[]; onCover: OnCover }) => {
+    const sorted = sortRows(rows, "alkuvuosi");
+    const covers = sorted.flatMap(r => workCovers(r.entry.editions).map(c => ({ ...c, caption: `${r.title} · ${c.caption}` })));
+    return (
+        <div className="pn-covers">
+            {sorted.map(r => (
+                <div key={r.id}>
+                    {firstCover(r.entry.editions)
+                        ? <CoverButton editions={r.entry.editions} covers={covers} title={r.title} onCover={onCover} />
+                        : <span className="pn-cloth" />}
+                    <Link to={`/works/${r.id}`}>{r.title}</Link>
+                </div>
+            ))}
+        </div>
+    );
+};
 
 type BookListProps = {
     groups: Record<RoleKey, BookEntry[]>; state: ListState; update: Update; user: User | null;
@@ -298,6 +335,7 @@ const CreditRow = ({ facets, active, onPick }: { facets: CreditFacet[]; active: 
 );
 
 export const BookList = ({ groups, state, update, user, onEditWork, showView = true, person }: BookListProps) => {
+    const { onCover, gallery } = useBookCovers(groups);
     const roles = ROLE_TABS.filter(r => groups[r.key].length > 0);
     if (roles.length === 0) return null;
     const active = roles.find(r => r.key === state.rooli) ?? roles[0];
@@ -316,9 +354,10 @@ export const BookList = ({ groups, state, update, user, onEditWork, showView = t
             {rows.length >= TOOLBAR_FROM && <Toolbar rows={rows} state={state} update={update} showView={showView} />}
             <ResultLine rows={allRows} shown={shown.length} state={state} update={update} creditLabel={credit?.label} />
             {showView && state.nakyma === "kannet"
-                ? <CoverGrid rows={shown} />
-                : <Groups rows={shown} state={state} render={r => <BookRowView key={r.id} row={r} user={user} onEditWork={onEditWork} />} />}
+                ? <CoverGrid rows={shown} onCover={onCover} />
+                : <Groups rows={shown} state={state} render={r => <BookRowView key={r.id} row={r} user={user} onEditWork={onEditWork} onCover={onCover} />} />}
             {shown.length === 0 && <p className="pn-empty">Ei osumia näillä rajauksilla.</p>}
+            {gallery}
         </>
     );
 };

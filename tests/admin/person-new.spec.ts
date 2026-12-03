@@ -293,6 +293,65 @@ test('Kannet shows the books as covers, and the choice is in the URL', async ({ 
     await expect(page.locator('.pn-covers a')).toHaveCount(81);
 });
 
+// PrimeReact keeps an empty overlay layer in the page; an open gallery has its content in it.
+const gallery = (page: Page) => page.locator('.p-galleria-mask .p-galleria');
+const ORIGINAL = /\/static\/images\/books\/[^/]+\.(jpe?g|png|webp)$/i;
+
+test('a book row\'s cover opens full size; several covers open a gallery of the book\'s covers', async ({ adminPage: page }) => {
+    await openNew(page, LE_GUIN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    await expect(gallery(page)).toBeVisible();
+    await expect(gallery(page).locator('img.wn-gallery-img')).toHaveAttribute('src', ORIGINAL);
+    await expect(gallery(page).locator('.wn-gallery-cap')).toHaveText('1. painos 1976, WSOY');
+    await expect(gallery(page).locator('img.wn-gallery-thumb')).toHaveCount(2);
+    await gallery(page).locator('.p-galleria-close').click();
+    await expect(gallery(page)).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`/people/${LE_GUIN}`));
+    // One cover: the full-size image alone, no thumbnails, and both arrows disabled (nowhere to go).
+    await openNew(page, TAN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Siltavaltakunta' }).click();
+    await expect(gallery(page).locator('img.wn-gallery-img')).toHaveAttribute('src', ORIGINAL);
+    await expect(gallery(page).locator('img.wn-gallery-thumb')).toHaveCount(0);
+    await expect(gallery(page).locator('.p-galleria-item-prev')).toBeDisabled();
+    await expect(gallery(page).locator('.p-galleria-item-next')).toBeDisabled();
+});
+
+test('the cover gallery closes on a click outside the image and its controls, not on the image', async ({ adminPage: page }) => {
+    await openNew(page, LE_GUIN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    await expect(gallery(page)).toBeVisible();
+    // several covers: the arrows work
+    await expect(gallery(page).locator('.p-galleria-item-next')).toBeEnabled();
+    await gallery(page).locator('img.wn-gallery-img').click();
+    await gallery(page).locator('img.wn-gallery-thumb').first().click();
+    await expect(gallery(page)).toBeVisible();
+    // the dark backdrop, top-left corner, away from the image and the close button
+    await page.locator('.p-galleria-mask').click({ position: { x: 10, y: 200 } });
+    await expect(gallery(page)).toHaveCount(0);
+});
+
+test('Kannet: the gallery goes through every cover of the books shown, from the one clicked; the title goes to the work', async ({ adminPage: page }) => {
+    await openNew(page, LE_GUIN, '?nakyma=kannet');
+    const buttons = newPage(page).locator('.pn-covers .pn-cover-btn');
+    const tiles = await buttons.count();
+    expect(tiles).toBeGreaterThan(2);
+    const tile = newPage(page).locator('.pn-covers > *').filter({ hasText: 'Pimeyden vasen käsi' }).first();
+    await tile.getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    await expect(gallery(page).locator('img.wn-gallery-img')).toHaveAttribute('src', ORIGINAL);
+    // each image names its book, as the gallery now spans books
+    await expect(gallery(page).locator('.wn-gallery-cap')).toHaveText('Pimeyden vasen käsi · 1. painos 1976, WSOY');
+    // at least one cover per tile, more where a book has several (Pimeyden vasen käsi has 2)
+    expect(await gallery(page).locator('img.wn-gallery-thumb').count()).toBeGreaterThan(tiles);
+    await gallery(page).locator('.p-galleria-item-next').click();
+    await expect(gallery(page).locator('.wn-gallery-cap')).toHaveText('Pimeyden vasen käsi · 2. painos 1986, WSOY');
+    await gallery(page).locator('.p-galleria-item-next').click();
+    await expect(gallery(page).locator('.wn-gallery-cap')).not.toHaveText(/^Pimeyden vasen käsi/);
+    await gallery(page).locator('.p-galleria-close').click();
+    await expect(page).toHaveURL(/nakyma=kannet/);
+    await tile.getByRole('link', { name: 'Pimeyden vasen käsi' }).click();
+    await expect(page).toHaveURL(/\/works\/\d+$/);
+});
+
 test('a person with one cover: a sentence, and a heading instead of tabs', async ({ adminPage: page }) => {
     await openNew(page, TAN);
     await expect(page.locator('.pn-summary')).toHaveText('Kansikuva kirjaan Siltavaltakunta (Danielle L. Jensen), Docendo 2019.');

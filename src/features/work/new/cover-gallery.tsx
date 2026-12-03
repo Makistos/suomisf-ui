@@ -4,6 +4,7 @@ import { Galleria } from "primereact/galleria";
 import { coverUrl, thumbUrl } from "@utils/cover-url";
 import type { CoverItem } from "../utils/work-facts";
 import type { CoverTarget } from "./cover-tools";
+import "./cover-gallery.css";
 
 export interface CoverGalleryHandle {
     /** Opens the gallery on these covers at the given one. */
@@ -36,9 +37,14 @@ export const CoverGallery = forwardRef<CoverGalleryHandle, { initial: CoverItem[
     useEffect(() => {
         if (opens > 0) galleria.current?.show();
     }, [opens]);
+    // Galleria has no dismissable mask: a click anywhere but the image, a button or the thumbnail strip closes it.
+    const onMaskClick = (e: MouseEvent<HTMLDivElement>) => {
+        if (!(e.target as Element).closest("img, button, .p-galleria-thumbnail-container")) galleria.current?.hide();
+    };
     return (
         <Galleria ref={galleria} value={covers} activeIndex={index} onItemChange={e => setIndex(e.index)}
-            fullScreen circular showItemNavigators showThumbnails={covers.length > 1} numVisible={Math.max(1, Math.min(covers.length, 7))}
+            // Without wrap-around a single cover's arrows are disabled, so they don't promise other covers.
+            fullScreen circular={covers.length > 1} showItemNavigators pt={{ mask: { onClick: onMaskClick } }} showThumbnails={covers.length > 1} numVisible={Math.max(1, Math.min(covers.length, 7))}
             className="wn-gallery" style={{ maxWidth: "min(92vw, 900px)" }}
             item={(c: CoverItem) => <img className="wn-gallery-img" src={coverUrl(c.image)} alt={`Kansikuva: ${c.caption}`}
                 onContextMenu={e => onCoverMenu?.(e, { image: c.image, imageEdition: c.edition.id, addTo: c.edition.id })} />}

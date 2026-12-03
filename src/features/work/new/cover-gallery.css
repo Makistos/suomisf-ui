@@ -1,0 +1,4 @@
+/* The gallery opens in an overlay outside any page wrapper, so these rules are not scoped. Used by the work and person pages. */
+.wn-gallery-img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto; object-fit: contain; }
+.wn-gallery-thumb { display: block; width: 48px; height: 72px; object-fit: cover; }
+.wn-gallery-cap { font: 15px/1.4 'PN Schibsted Grotesk', system-ui, sans-serif; }

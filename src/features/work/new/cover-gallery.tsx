@@ -3,10 +3,17 @@ import { Galleria } from "primereact/galleria";
 
 import { coverUrl, thumbUrl } from "@utils/cover-url";
 import type { CoverItem } from "../utils/work-facts";
+import type { ImageType } from "../../../types/image";
 import type { CoverTarget } from "./cover-tools";
 import "./cover-gallery.css";
 
 type CoverMenu = (e: MouseEvent, t: CoverTarget) => void;
+
+/**
+ * A cover in the gallery: a printing's (CoverItem, with its admin menu) or one with no printing, such as a magazine issue's.
+ */
+export type GalleryItem = { image: Pick<ImageType, "id" | "image_src" | "thumb_src">; caption: string } & Partial<Pick<CoverItem, "edition">>;
+const isPrinting = (c: GalleryItem): c is CoverItem => !!c.edition;
 
 /** Pixels a mouse moves before a press counts as a drag (pan), not a click (zoom). */
 const DRAG_FROM = 4;
@@ -21,7 +28,7 @@ const ZOOM_MARGIN = 16;
  * scrolls: a mouse drag pans it, touch and wheels scroll it natively.
  * Keyed by image, so moving to another cover starts fitted.
  */
-const ZoomableCover = ({ c, onCoverMenu }: { c: CoverItem; onCoverMenu?: CoverMenu }) => {
+const ZoomableCover = ({ c, onCoverMenu }: { c: GalleryItem; onCoverMenu?: CoverMenu }) => {
     // zoomed image width; the view's size (the zoomed image, as far as the screen allows); the clicked point as a fraction
     const [zoom, setZoom] = useState<{ w: number; vw: number; vh: number; fx: number; fy: number } | null>(null);
     const view = useRef<HTMLDivElement>(null);
@@ -78,7 +85,7 @@ const ZoomableCover = ({ c, onCoverMenu }: { c: CoverItem; onCoverMenu?: CoverMe
             <button type="button" className="wn-zoom-btn" aria-pressed={!!zoom} aria-label={zoom ? "Pienennä kuva" : "Suurenna kuva"}
                 style={zoom ? { width: zoom.w } : undefined} onClick={toggle}>
                 <img className="wn-gallery-img" src={coverUrl(c.image)} alt={`Kansikuva: ${c.caption}`} draggable={false}
-                    onContextMenu={e => onCoverMenu?.(e, { image: c.image, imageEdition: c.edition.id, addTo: c.edition.id })} />
+                    onContextMenu={e => isPrinting(c) && onCoverMenu?.(e, { image: c.image, imageEdition: c.edition.id, addTo: c.edition.id })} />
             </button>
         </div>
     );
@@ -86,7 +93,7 @@ const ZoomableCover = ({ c, onCoverMenu }: { c: CoverItem; onCoverMenu?: CoverMe
 
 export interface CoverGalleryHandle {
     /** Opens the gallery on these covers at the given one. */
-    open: (covers: CoverItem[], at: number) => void;
+    open: (covers: GalleryItem[], at: number) => void;
 }
 
 /**
@@ -98,10 +105,10 @@ export interface CoverGalleryHandle {
  * the admin SpeedDial sat on top of them. So it is mounted with the work's covers from the start, and a row's covers are
  * swapped in before show() runs.
  */
-export const CoverGallery = forwardRef<CoverGalleryHandle, { initial: CoverItem[]; onCoverMenu?: CoverMenu }>(({ initial, onCoverMenu }, ref) => {
+export const CoverGallery = forwardRef<CoverGalleryHandle, { initial: GalleryItem[]; onCoverMenu?: CoverMenu }>(({ initial, onCoverMenu }, ref) => {
     const galleria = useRef<Galleria>(null);
     // Mounted with the work's covers, so Galleria's content and Portal are in the page before the first open.
-    const [covers, setCovers] = useState<CoverItem[]>(initial);
+    const [covers, setCovers] = useState<GalleryItem[]>(initial);
     const [index, setIndex] = useState(0);
     // Counts open requests; each one shows the gallery once its covers have rendered.
     const [opens, setOpens] = useState(0);
@@ -125,9 +132,9 @@ export const CoverGallery = forwardRef<CoverGalleryHandle, { initial: CoverItem[
             // Without wrap-around a single cover's arrows are disabled, so they don't promise other covers.
             fullScreen circular={covers.length > 1} showItemNavigators pt={{ mask: { onClick: onMaskClick } }} showThumbnails={covers.length > 1} numVisible={Math.max(1, Math.min(covers.length, 7))}
             className="wn-gallery" style={{ maxWidth: "min(92vw, 900px)" }}
-            item={(c: CoverItem) => <ZoomableCover key={c.image.id} c={c} onCoverMenu={onCoverMenu} />}
-            thumbnail={(c: CoverItem) => <img className="wn-gallery-thumb" src={thumbUrl(c.image)} alt="" />}
-            caption={(c: CoverItem) => <span className="wn-gallery-cap">{c.caption}</span>} />
+            item={(c: GalleryItem) => <ZoomableCover key={c.image.id} c={c} onCoverMenu={onCoverMenu} />}
+            thumbnail={(c: GalleryItem) => <img className="wn-gallery-thumb" src={thumbUrl(c.image)} alt="" />}
+            caption={(c: GalleryItem) => <span className="wn-gallery-cap">{c.caption}</span>} />
     );
 });
 CoverGallery.displayName = "CoverGallery";

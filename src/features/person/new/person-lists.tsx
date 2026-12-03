@@ -18,8 +18,11 @@ import { editionIsOwned } from "../../edition/utils/edition-is-owned";
 import { editionIsWishlisted } from "../../edition/utils/edition-is-wishlisted";
 import { getGenreColors } from "../../genre/utils/genre-colors";
 import { thumbUrl } from "../../../utils/cover-url";
-import { CoverGallery, type CoverGalleryHandle } from "../../work/new/cover-gallery";
-import { workCovers, type CoverItem } from "../../work/utils/work-facts";
+import { CoverGallery, type CoverGalleryHandle, type GalleryItem } from "../../work/new/cover-gallery";
+import { workCovers } from "../../work/utils/work-facts";
+import type { Issue } from "../../issue";
+import type { ImageType } from "../../../types/image";
+import { groupIssueRows, issueRoles, sortIssueRows, type IssueRow } from "../utils/issue-rows";
 import {
     byCredit, creditFacets, ROLE_TABS, storyYear, writerCredit, type BookEntry, type Credit, type CreditFacet, type RoleKey, type StoryRoleKey,
 } from "../utils/person-facts";
@@ -79,7 +82,9 @@ const RoleRow = ({ roles, active, onPick }: { roles: [string, string, number][];
     </div>
 );
 
-type ToolbarProps = { rows: ListRow[]; state: ListState; update: Update; showView: boolean };
+type SortOption = { label: string; value: string };
+/** typeLabel and sortOptions: the Lehdet list's chips are magazines and it sorts by magazine or year. */
+type ToolbarProps = { rows: ListRow[]; state: ListState; update: Update; showView: boolean; typeLabel?: string; sortOptions?: SortOption[] };
 
 /** Lista / Kannet. In the toolbar, or alone under it when the list is too short for filters but has covers. */
 const ViewSwitch = ({ state, update }: { state: ListState; update: Update }) => (
@@ -87,12 +92,12 @@ const ViewSwitch = ({ state, update }: { state: ListState; update: Update }) => 
         onChange={e => e.value && update({ nakyma: e.value })} />
 );
 
-const Toolbar = ({ rows, state, update, showView }: ToolbarProps) => {
+const Toolbar = ({ rows, state, update, showView, typeLabel = "Tyyppi", sortOptions = SORT_OPTIONS }: ToolbarProps) => {
     const [sheet, setSheet] = useState(false);
     const facets = typeFacets(rows, state);
     const active = [state.tyyppi, state.haku, state.vuosi].filter(Boolean).length;
     const types = facets.length > 1 && (
-        <div className="pn-types" role="group" aria-label="Tyyppi">
+        <div className="pn-types" role="group" aria-label={typeLabel}>
             <button type="button" aria-pressed={!state.tyyppi} onClick={() => update({ tyyppi: null })}>
                 Kaikki<small>{facets.reduce((n, [, c]) => n + c, 0)}</small>
             </button>
@@ -112,7 +117,7 @@ const Toolbar = ({ rows, state, update, showView }: ToolbarProps) => {
             onChange={e => update({ haku: e.target.value }, { replace: true })} />
     );
     const sort = (
-        <Dropdown value={state.jarjestys} options={SORT_OPTIONS} optionLabel="label" optionValue="value" aria-label="Järjestys" ariaLabel="Järjestys"
+        <Dropdown value={state.jarjestys} options={sortOptions} optionLabel="label" optionValue="value" aria-label="Järjestys" ariaLabel="Järjestys"
             onChange={e => update({ jarjestys: e.value })} />
     );
     return (
@@ -203,27 +208,22 @@ const bookRow = (entry: BookEntry): BookRow => {
 const firstCover = (eds: Edition[]) => [...eds].sort((a, b) => a.id - b.id).flatMap(e => e.images ?? []).find(i => i.image_src);
 
 /** Opens these covers full size in the gallery, at the given image. */
-type OnCover = (covers: CoverItem[], imageId: number) => void;
+type OnCover = (covers: GalleryItem[], imageId: number) => void;
 
-/** The book's shown cover as a button that opens `covers` full size at it, as the old page did. */
-const CoverButton = ({ editions, covers, title, onCover, imgClass }:
-    { editions: Edition[]; covers: CoverItem[]; title: string; onCover: OnCover; imgClass?: string }) => {
-    const cover = firstCover(editions);
-    if (!cover) return null;
-    return (
-        <button type="button" className="pn-cover-btn" aria-label={`Suurenna kansikuva: ${title}`} onClick={() => onCover(covers, cover.id)}>
-            <img className={imgClass} src={thumbUrl(cover)} alt="" loading="lazy" />
-        </button>
-    );
-};
+/** A row's or tile's cover as a button that opens `covers` full size at it, as the old page did. */
+const CoverButton = ({ image, covers, title, onCover, imgClass }:
+    { image: Pick<ImageType, "id" | "image_src" | "thumb_src">; covers: GalleryItem[]; title: string; onCover: OnCover; imgClass?: string }) => (
+    <button type="button" className="pn-cover-btn" aria-label={`Suurenna kansikuva: ${title}`} onClick={() => onCover(covers, image.id)}>
+        <img className={imgClass} src={thumbUrl(image)} alt="" loading="lazy" />
+    </button>
+);
 
 /**
- * One cover gallery per book list. CoverGallery has to be mounted with covers before its first open (see its comment),
- * so it starts with the first covers among the books; each click swaps in that book's covers.
+ * One cover gallery per list. CoverGallery has to be mounted with covers before its first open (see its comment),
+ * so it starts with `initial` (any covers of the list); each click swaps in the covers it opens.
  */
-const useBookCovers = (groups: Record<RoleKey, BookEntry[]>): { onCover: OnCover; gallery: ReactNode } => {
+const useCoverGallery = (initial: GalleryItem[]): { onCover: OnCover; gallery: ReactNode } => {
     const gallery = useRef<CoverGalleryHandle>(null);
-    const initial = Object.values(groups).flat().map(e => workCovers(e.editions)).find(c => c.length > 0) ?? [];
     const onCover: OnCover = (covers, imageId) =>
         gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.id === imageId)));
     return { onCover, gallery: initial.length > 0 ? <CoverGallery ref={gallery} initial={initial} /> : null };
@@ -250,7 +250,7 @@ const BookRowView = ({ row, user, onEditWork, onCover }: { row: BookRow; user: U
     return (
         <div className="pn-row">
             {firstCover(editions)
-                ? <CoverButton editions={editions} covers={workCovers(editions)} title={w.title} onCover={onCover} imgClass="pn-thumb" />
+                ? <CoverButton image={firstCover(editions)!} covers={workCovers(editions)} title={w.title} onCover={onCover} imgClass="pn-thumb" />
                 : <span className="pn-thumb pn-none" />}
             <div>
                 <div className="pn-r-t">
@@ -296,7 +296,7 @@ const CoverGrid = ({ rows, onCover }: { rows: BookRow[]; onCover: OnCover }) => 
             {sorted.map(r => (
                 <div key={r.id}>
                     {firstCover(r.entry.editions)
-                        ? <CoverButton editions={r.entry.editions} covers={covers} title={r.title} onCover={onCover} />
+                        ? <CoverButton image={firstCover(r.entry.editions)!} covers={covers} title={r.title} onCover={onCover} />
                         : <span className="pn-cloth" />}
                     <Link to={`/works/${r.id}`}>{r.title}</Link>
                 </div>
@@ -338,7 +338,7 @@ const CreditRow = ({ facets, active, onPick }: { facets: CreditFacet[]; active: 
 );
 
 export const BookList = ({ groups, state, update, user, onEditWork, showView = true, person }: BookListProps) => {
-    const { onCover, gallery } = useBookCovers(groups);
+    const { onCover, gallery } = useCoverGallery(Object.values(groups).flat().map(e => workCovers(e.editions)).find(c => c.length > 0) ?? []);
     const roles = ROLE_TABS.filter(r => groups[r.key].length > 0);
     if (roles.length === 0) return null;
     const active = roles.find(r => r.key === state.rooli) ?? roles[0];
@@ -364,6 +364,72 @@ export const BookList = ({ groups, state, update, user, onEditWork, showView = t
             {showView && state.nakyma === "kannet"
                 ? <CoverGrid rows={shown} onCover={onCover} />
                 : <Groups rows={shown} state={state} render={r => <BookRowView key={r.id} row={r} user={user} onEditWork={onEditWork} onCover={onCover} />} />}
+            {shown.length === 0 && <p className="pn-empty">Ei osumia näillä rajauksilla.</p>}
+            {gallery}
+        </>
+    );
+};
+
+const ISSUE_SORT_OPTIONS: SortOption[] = [{ label: "Lehti", value: "nimi" }, { label: "Vuosi", value: "alkuvuosi" }];
+
+/** An issue's cover in the gallery, captioned "Aikakone 2 / 1992". */
+const issueCovers = (rows: IssueRow[]): GalleryItem[] => rows.flatMap(r => (r.cover ? [{ image: r.cover, caption: r.title }] : []));
+
+const IssueRowView = ({ row, covers, onCover }: { row: IssueRow; covers: GalleryItem[]; onCover: OnCover }) => {
+    const { issue } = row;
+    return (
+        <div className="pn-row">
+            {row.cover
+                ? <CoverButton image={row.cover} covers={covers} title={row.title} onCover={onCover} imgClass="pn-thumb" />
+                : <span className="pn-thumb pn-none" />}
+            <div>
+                <div className="pn-r-t"><Link to={`/issues/${issue.id}`}>{row.title}</Link></div>
+                {issue.title && <div className="pn-r-sub">{issue.title}</div>}
+                <div className="pn-r-eds">{[issue.year, issue.pages ? `${issue.pages} sivua` : null].filter(Boolean).join(" · ")}</div>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * Lehdet: the person's magazine issues by role, as rows like the books (cover, issue link, its own title, year and pages),
+ * grouped by magazine or decade. An issue has one cover, so the gallery runs through every cover of the issues shown.
+ */
+export const MagazineList = ({ issues, personId, state, update }: { issues: Issue[]; personId: number; state: ListState; update: Update }) => {
+    const roles = issueRoles(issues, personId);
+    const { onCover, gallery } = useCoverGallery(issueCovers(roles.flatMap(r => r.rows)));
+    if (roles.length === 0) return null;
+    const active = roles.find(r => r.key === state.rooli) ?? roles[0];
+    // magazine order, so the toolbar's chips (first-seen order) are alphabetical like the groups
+    const rows = sortIssueRows(active.rows, "nimi");
+    const shown = sortIssueRows(filterRows(rows, state), state.jarjestys);
+    const covers = issueCovers(shown);
+    const showView = state.nakyma === "kannet" || rows.some(r => r.cover);
+    return (
+        <>
+            {roles.length > 1 && (
+                <RoleRow roles={roles.map(r => [r.key, r.label, r.rows.length])} active={active.key}
+                    onPick={key => update({ rooli: key, tyyppi: null, haku: "", vuosi: null })} />
+            )}
+            {rows.length >= TOOLBAR_FROM
+                ? <Toolbar rows={rows} state={state} update={update} showView={showView} typeLabel="Lehti" sortOptions={ISSUE_SORT_OPTIONS} />
+                : showView && <div className="pn-toolbar"><div className="pn-tool-r"><ViewSwitch state={state} update={update} /></div></div>}
+            <ResultLine rows={rows} shown={shown.length} state={state} update={update} />
+            {state.nakyma === "kannet" && showView ? (
+                <div className="pn-covers">
+                    {shown.map(r => (
+                        <div key={r.id}>
+                            {r.cover ? <CoverButton image={r.cover} covers={covers} title={r.title} onCover={onCover} /> : <span className="pn-cloth" />}
+                            <Link to={`/issues/${r.id}`}>{r.title}</Link>
+                        </div>
+                    ))}
+                </div>
+            ) : groupIssueRows(shown, state.jarjestys).map(g => (
+                <section key={g.label ?? ""} aria-label={g.label ?? undefined}>
+                    {g.label && <h3 className="pn-group-h">{g.label}<small>{g.rows.length}</small></h3>}
+                    {g.rows.map(r => <IssueRowView key={r.id} row={r} covers={covers} onCover={onCover} />)}
+                </section>
+            ))}
             {shown.length === 0 && <p className="pn-empty">Ei osumia näillä rajauksilla.</p>}
             {gallery}
         </>

@@ -20,7 +20,6 @@ import { LoadError } from "@components/load-error";
 import { IdentityDisclosure } from "@components/identity-disclosure";
 import { GenreBars } from "@components/genre-bars";
 import { BookSeriesList } from "@features/bookseries";
-import { ContributorMagazineControl } from "@components/contributor-magazine-control";
 import { EntityChanges } from "@features/changes/components/entity-changes";
 import { getCountryCode } from "@utils/country-utils";
 import { safeHtml } from "@utils/safe-html";
@@ -30,7 +29,7 @@ import {
     type BookEntry, type PersonTab, type TabKey,
 } from "../utils/person-facts";
 import { parseListState, withListState, type ListState } from "../utils/list-state";
-import { AboutList, AwardRows, BookList, naturalName, StoryList, type Update } from "./person-lists";
+import { AboutList, AwardRows, BookList, MagazineList, naturalName, StoryList, type Update } from "./person-lists";
 import { PersonAdminTools } from "./person-admin-tools";
 import { useAutoPortrait } from "./use-auto-portrait";
 import type { WikiImageInfo } from "../hooks/use-wikimedia-image";
@@ -239,7 +238,7 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
             case "tietokirjat": return <BookList groups={derived.books.tietokirjat} state={listState} update={update} user={user} onEditWork={onEditWork} person={person} />;
             case "novellit": return <StoryList groups={derived.stories} state={listState} update={update} person={person} />;
             case "sarjat": return <div className="pn-panel-legacy"><BookSeriesList works={seriesWorks} seriesType="bookseries" /></div>;
-            case "lehdet": return <div className="pn-panel-legacy"><ContributorMagazineControl issues={issues} person={person.id} /></div>;
+            case "lehdet": return <MagazineList issues={issues} personId={person.id} state={listState} update={update} />;
             case "palkinnot": return <AwardRows awards={awards} />;
             case "muut": return (
                 <>

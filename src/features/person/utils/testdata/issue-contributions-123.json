@@ -1,0 +1,1729 @@
+[
+ {
+  "id": 42,
+  "number": 2,
+  "number_extra": "",
+  "count": 42,
+  "year": 1992,
+  "cover_number": "2 / 1992",
+  "image_src": "/static/images/magazines/Aikakone_1992_2.jpg",
+  "pages": 68,
+  "size": {
+   "id": 6,
+   "name": "A4",
+   "mm_width": 210,
+   "mm_height": 297
+  },
+  "link": "",
+  "notes": "<p>.</p>",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 274,
+     "name": "Peltonen, Leena",
+     "alt_name": "Leena Peltonen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 3,
+   "name": "Aikakone"
+  }
+ },
+ {
+  "id": 222,
+  "number": 3,
+  "number_extra": "",
+  "count": 46,
+  "year": 1996,
+  "cover_number": "3/1996",
+  "image_src": "/static/images/magazines/Kosmoskyna_1996_3.jpg",
+  "pages": 28,
+  "size": {
+   "id": 6,
+   "name": "A4",
+   "mm_width": 210,
+   "mm_height": 297
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 4079,
+     "name": "Hujanen, Mervi",
+     "alt_name": "Mervi Hujanen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 24,
+   "name": "Kosmoskynä"
+  }
+ },
+ {
+  "id": 310,
+  "number": 1,
+  "number_extra": "",
+  "count": 1,
+  "year": 1991,
+  "cover_number": "1",
+  "image_src": "/static/images/magazines/Legolas_1.jpg",
+  "pages": 24,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "https://kontu.wiki/Legolas_1",
+  "notes": "Legolasin ensimmäinen numero.",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3888,
+     "name": "Vainikainen, Johanna",
+     "alt_name": "Johanna Vainikainen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 315,
+  "number": 1,
+  "number_extra": "",
+  "count": 6,
+  "year": 1993,
+  "cover_number": "1/1993",
+  "image_src": "/static/images/magazines/Legolas_1993_1.jpg",
+  "pages": 36,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "https://kontu.wiki/Legolas_6",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 4076,
+     "name": "Kivelä, Marko",
+     "alt_name": "Marko Kivelä"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 319,
+  "number": 1,
+  "number_extra": "",
+  "count": 10,
+  "year": 1994,
+  "cover_number": "1/1994",
+  "image_src": "/static/images/magazines/Legolas_1994_1.jpg",
+  "pages": 64,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3888,
+     "name": "Vainikainen, Johanna",
+     "alt_name": "Johanna Vainikainen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 353,
+  "number": 2,
+  "number_extra": "",
+  "count": 44,
+  "year": 2008,
+  "cover_number": "44-45",
+  "image_src": "/static/images/magazines/Legolas_44-45.jpg",
+  "pages": 32,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "https://kontu.wiki/Legolas_44%E2%80%9345",
+  "notes": "<p>Kaksoisnumero #44-#45</p>",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 2428,
+     "name": "Lauronen, Mika-Petri",
+     "alt_name": "Mika-Petri Lauronen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 584,
+  "number": 4,
+  "number_extra": "",
+  "count": 60,
+  "year": 1993,
+  "cover_number": "4 / 1993",
+  "image_src": "/static/images/magazines/Spin_1993_4.jpg",
+  "pages": 16,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3813,
+     "name": "Ykspetäjä, Tero",
+     "alt_name": "Tero Ykspetäjä"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 43,
+   "name": "Spin"
+  }
+ },
+ {
+  "id": 589,
+  "number": 3,
+  "number_extra": "",
+  "count": 65,
+  "year": 1994,
+  "cover_number": "3 / 1994",
+  "image_src": "/static/images/magazines/Spin_1994_3.jpg",
+  "pages": 24,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3813,
+     "name": "Ykspetäjä, Tero",
+     "alt_name": "Tero Ykspetäjä"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 43,
+   "name": "Spin"
+  }
+ },
+ {
+  "id": 720,
+  "number": 3,
+  "number_extra": "",
+  "count": 19,
+  "year": 1988,
+  "cover_number": "3 / 1988",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1988_3.jpg",
+  "pages": 72,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 723,
+  "number": 2,
+  "number_extra": "",
+  "count": 22,
+  "year": 1989,
+  "cover_number": "2 / 1989",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1989_2.jpg",
+  "pages": 72,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 730,
+  "number": 1,
+  "number_extra": "",
+  "count": 29,
+  "year": 1991,
+  "cover_number": "1 / 1991",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1991_1.jpg",
+  "pages": 80,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 732,
+  "number": 3,
+  "number_extra": "",
+  "count": 31,
+  "year": 1991,
+  "cover_number": "3 / 1991",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1991_3.jpg",
+  "pages": 88,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 733,
+  "number": 4,
+  "number_extra": "",
+  "count": 32,
+  "year": 1991,
+  "cover_number": "4 / 1991",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1991_4.jpg",
+  "pages": 96,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 737,
+  "number": 4,
+  "number_extra": "",
+  "count": 36,
+  "year": 1992,
+  "cover_number": "4 / 1992",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_1992_4.jpg",
+  "pages": 92,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 772,
+  "number": 3,
+  "number_extra": "",
+  "count": 71,
+  "year": 2001,
+  "cover_number": "3 / 2001",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_2001_3.jpg",
+  "pages": 84,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 833,
+  "number": 4,
+  "number_extra": "",
+  "count": 132,
+  "year": 2016,
+  "cover_number": "4 / 2016",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_2016_4.jpg",
+  "pages": 100,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 845,
+  "number": 4,
+  "number_extra": "",
+  "count": 144,
+  "year": 2019,
+  "cover_number": "4 / 2019",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_2019_4.jpg",
+  "pages": 132,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": null,
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": null
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 918,
+  "number": 3,
+  "number_extra": "",
+  "count": 159,
+  "year": 2023,
+  "cover_number": "3/2023",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_2023_3.jpg",
+  "pages": 100,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 928,
+  "number": 1,
+  "number_extra": "",
+  "count": 4,
+  "year": 1989,
+  "cover_number": "1/1989",
+  "image_src": "/static/images/magazines/Marvin_1989_1.jpg",
+  "pages": 28,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "<p>Englanninkielinen numero.</p>",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3803,
+     "name": "Veintie, Ari",
+     "alt_name": "Ari Veintie"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 932,
+  "number": 1,
+  "number_extra": "",
+  "count": 8,
+  "year": 1990,
+  "cover_number": "1/1990",
+  "image_src": "/static/images/magazines/Marvin_1990_1.jpg",
+  "pages": 32,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 3803,
+     "name": "Veintie, Ari",
+     "alt_name": "Ari Veintie"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 943,
+  "number": 4,
+  "number_extra": "",
+  "count": 19,
+  "year": 1992,
+  "cover_number": "4/1992",
+  "image_src": "/static/images/magazines/Marvin_1992_4.jpg",
+  "pages": 28,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "<p>R.E. Howard -Marvin.</p>",
+  "title": "Dark Valley",
+  "contributors": [
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 945,
+  "number": 2,
+  "number_extra": "",
+  "count": 21,
+  "year": 1993,
+  "cover_number": "2/1993",
+  "image_src": "/static/images/magazines/Marvin_1993_2.jpg",
+  "pages": 24,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 6997,
+     "name": "Suhonen, Urpo",
+     "alt_name": "Urpo Suhonen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 949,
+  "number": 2,
+  "number_extra": "",
+  "count": 25,
+  "year": 1994,
+  "cover_number": "2/1994",
+  "image_src": "/static/images/magazines/Marvin_1994_2.jpg",
+  "pages": 24,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "RaamattuMarvin",
+  "contributors": [
+   {
+    "person": {
+     "id": 1857,
+     "name": "Halme, Jukka",
+     "alt_name": "Jukka Halme"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": "Vastuullinen tekijä"
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": "Vastuullinen tekijä"
+   },
+   {
+    "person": {
+     "id": 4177,
+     "name": "Makkonen, Anssi",
+     "alt_name": "Anssi Makkonen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": "Vastuullinen tekijä"
+   },
+   {
+    "person": {
+     "id": 6998,
+     "name": "Räsänen, Jukka",
+     "alt_name": "Jukka Räsänen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": "Vastuullinen tekijä"
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 953,
+  "number": 2,
+  "number_extra": "",
+  "count": 29,
+  "year": 1995,
+  "cover_number": "2/1995",
+  "image_src": "/static/images/magazines/Marvin_1995_2.jpg",
+  "pages": 40,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "<p>Englanninkielinen numero.</p>",
+  "title": "Finnish Science Fiction and Fantasy",
+  "contributors": [
+   {
+    "person": {
+     "id": 6998,
+     "name": "Räsänen, Jukka",
+     "alt_name": "Jukka Räsänen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 970,
+  "number": 2,
+  "number_extra": "",
+  "count": 33,
+  "year": 1996,
+  "cover_number": "2/1996",
+  "image_src": "/static/images/magazines/Marvin_1996_2.jpg",
+  "pages": 24,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "Kaakao- ja rakennus-Marvin",
+  "contributors": [
+   {
+    "person": {
+     "id": 1857,
+     "name": "Halme, Jukka",
+     "alt_name": "Jukka Halme"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 976,
+  "number": 1,
+  "number_extra": "",
+  "count": 39,
+  "year": 1998,
+  "cover_number": "1/1998",
+  "image_src": "/static/images/magazines/Marvin_1998_1.jpg",
+  "pages": 28,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "Kirjallisuus Marvin",
+  "contributors": [
+   {
+    "person": {
+     "id": 4076,
+     "name": "Kivelä, Marko",
+     "alt_name": "Marko Kivelä"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 980,
+  "number": 2,
+  "number_extra": "",
+  "count": 43,
+  "year": 1999,
+  "cover_number": "2/1999",
+  "image_src": "/static/images/magazines/Marvin_1999_2.jpg",
+  "pages": 36,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "Marvin se keskiviikkolehti",
+  "contributors": [
+   {
+    "person": {
+     "id": 3999,
+     "name": "Hämäläinen, Timo-Jussi",
+     "alt_name": "Timo-Jussi Hämäläinen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 984,
+  "number": 2,
+  "number_extra": "",
+  "count": 47,
+  "year": 2001,
+  "cover_number": "2/2001",
+  "image_src": "/static/images/magazines/Marvin_2001_2.jpg",
+  "pages": 32,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "Rekrytointi-Marvin",
+  "contributors": [
+   {
+    "person": {
+     "id": 4891,
+     "name": "Kanto, Kari",
+     "alt_name": "Kari Kanto"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 990,
+  "number": 4,
+  "number_extra": "",
+  "count": 53,
+  "year": 2002,
+  "cover_number": "4/2002",
+  "image_src": "/static/images/magazines/Marvin_2002_4.jpg",
+  "pages": 24,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 992,
+  "number": 2,
+  "number_extra": "",
+  "count": 55,
+  "year": 2003,
+  "cover_number": "2/2003",
+  "image_src": "/static/images/magazines/Marvin_2003_2.jpg",
+  "pages": 52,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "Herrasmiesten sotamarvin",
+  "contributors": [
+   {
+    "person": {
+     "id": 4891,
+     "name": "Kanto, Kari",
+     "alt_name": "Kari Kanto"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 994,
+  "number": 0,
+  "number_extra": "",
+  "count": 12,
+  "year": 1994,
+  "cover_number": "Greenleaf",
+  "image_src": "/static/images/magazines/Legolas_1994_Greenleaf.jpg",
+  "pages": 40,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "https://kontu.wiki/Greenleaf_(vuoden_1994_lehti)",
+  "notes": "<p>Englanninkielinen numero.</p>",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1857,
+     "name": "Halme, Jukka",
+     "alt_name": "Jukka Halme"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 995,
+  "number": 1,
+  "number_extra": "",
+  "count": 52,
+  "year": 2017,
+  "cover_number": "53",
+  "image_src": "/static/images/magazines/Legolas_53.jpg",
+  "pages": 44,
+  "size": {
+   "id": 6,
+   "name": "A4",
+   "mm_width": 210,
+   "mm_height": 297
+  },
+  "link": "https://kontu.wiki/Legolas_53",
+  "notes": "<p>Vuonna 2017 Helsingin Worldconin kunniaksi ilmestynyt englanninkielinen värityskirjateemanumero, johon on koottu 22 mustavalkokuvaa Suomen Tolkien-seuran aiemmin julkaisemista kalentereista</p>",
+  "title": "Colouring Book",
+  "contributors": [
+   {
+    "person": {
+     "id": 4240,
+     "name": "Uotila, Miikka",
+     "alt_name": "Miikka Uotila"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 30,
+   "name": "Legolas"
+  }
+ },
+ {
+  "id": 1030,
+  "number": 3,
+  "number_extra": "",
+  "count": 64,
+  "year": 2005,
+  "cover_number": "3/2005",
+  "image_src": "/static/images/magazines/Marvin_2005_3.jpg",
+  "pages": 68,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": "",
+  "title": "Äimistyttäviä tarinoita",
+  "contributors": [
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 31,
+   "name": "Marvin the Lehti"
+  }
+ },
+ {
+  "id": 1101,
+  "number": 4,
+  "number_extra": "",
+  "count": 168,
+  "year": 2025,
+  "cover_number": "4/2025",
+  "image_src": "/static/images/magazines/Tahtivaeltaja_2025_4.jpg",
+  "pages": 100,
+  "size": {
+   "id": 16,
+   "name": "B5",
+   "mm_width": 176,
+   "mm_height": 250
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 1827,
+     "name": "Jerrman, Toni",
+     "alt_name": "Toni Jerrman"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": ""
+   }
+  ],
+  "magazine": {
+   "id": 47,
+   "name": "Tähtivaeltaja"
+  }
+ },
+ {
+  "id": 1106,
+  "number": 1,
+  "number_extra": "",
+  "count": 1,
+  "year": 1993,
+  "cover_number": "1",
+  "image_src": "/static/images/magazines/MustainmaanSotahuuto_1.jpg",
+  "pages": 20,
+  "size": {
+   "id": 7,
+   "name": "A5",
+   "mm_width": 148,
+   "mm_height": 210
+  },
+  "link": "",
+  "notes": "",
+  "title": "",
+  "contributors": [
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 7,
+     "name": "Päätoimittaja"
+    },
+    "description": ""
+   },
+   {
+    "person": {
+     "id": 123,
+     "name": "Hiltunen, Petri",
+     "alt_name": "Petri Hiltunen"
+    },
+    "role": {
+     "id": 4,
+     "name": "Kansikuva"
+    },
+    "description": "Kansi"
+   }
+  ],
+  "magazine": {
+   "id": 34,
+   "name": "Mustainmaan Sotahuuto"
+  }
+ }
+]

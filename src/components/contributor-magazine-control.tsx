@@ -8,7 +8,8 @@ import { Contribution } from "../types/contribution";
 import { useState, useMemo } from "react";
 import { Issue } from "@features/issue";
 import { Link } from "react-router-dom";
-import { thumbUrl } from "../utils/cover-url";
+import { coverUrl, thumbUrl } from "../utils/cover-url";
+import { issueCover } from "@features/person/utils/issue-rows";
 
 interface ContributorMagazineControlProps {
     /**
@@ -87,11 +88,10 @@ export const ContributorMagazineControl = ({ issues, person }: ContributorMagazi
         });
 
         sortedContributions.forEach(({ issue }) => {
-            const firstImage = issue.images?.[0];
+            // issue-contributions sends the cover as image_src, not an images list
+            const firstImage = issueCover(issue);
             if (firstImage) {
-                const imageUrl = firstImage.image_src.startsWith('http')
-                    ? firstImage.image_src
-                    : `${import.meta.env.VITE_IMAGE_URL}${firstImage.image_src}`;
+                const imageUrl = coverUrl(firstImage);
 
                 // Only add if we haven't seen this URL before
                 if (!seenUrls.has(imageUrl)) {
@@ -246,11 +246,11 @@ export const ContributorMagazineControl = ({ issues, person }: ContributorMagazi
                                                 </div>
 
                                                 {/* Cover Image */}
-                                                {issue.images?.[0] && (
+                                                {issueCover(issue) && (
                                                     <div className="flex-shrink-0">
                                                         <Link to={`/issues/${issue.id}`}>
                                                             <Image
-                                                                src={issue.images[0].image_src.startsWith('http') ? issue.images[0].image_src : `${import.meta.env.VITE_IMAGE_URL}${issue.images[0].image_src}`}
+                                                                src={coverUrl(issueCover(issue)!)}
                                                                 alt={`${issue.magazine.name} ${issue.cover_number} kansi`}
                                                                 loading="lazy"
                                                                 width="64"

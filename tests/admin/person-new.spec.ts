@@ -13,6 +13,7 @@ const HUNTER = 2053;
 const TAN = 8151;
 const LEINONEN = 2370; // seven tabs
 const STOWELL = 6824; // three books with covers: under the toolbar's 10
+const HILTUNEN = 123; // magazine covers: Kansikuva 35 issues, Päätoimittaja 3
 
 const newPage = (page: Page) => page.locator('[data-person-page="uusi"]');
 const fact = (page: Page, label: string) => page.locator('.pn-facts dt', { hasText: label }).locator('xpath=following-sibling::dd[1]');
@@ -445,6 +446,97 @@ test('under 10 books: no filters, but Lista / Kannet when the books have covers'
     await expect(newPage(page).locator('.pn-covers .pn-cover-btn')).toHaveCount(3);
     await view.getByText('Lista', { exact: true }).click();
     await expect(newPage(page).locator('.pn-covers')).toHaveCount(0);
+});
+
+// Lehdet: magazine issues as rows like the books, their covers in the gallery (they didn't show at all before: image_src).
+const issueGallery = (page: Page) => page.locator('.p-galleria-mask .p-galleria');
+
+test('Lehdet: role row, rows grouped by magazine with covers and the issue link, magazine chips and the year sort', async ({ adminPage: page }) => {
+    await openNew(page, HILTUNEN, '?osio=lehdet');
+    const panel = newPage(page);
+    const roles = panel.getByRole('group', { name: 'Rooli' });
+    await expect(roles.getByRole('button')).toHaveText([/Kansikuva\s*35/, /Päätoimittaja\s*3/]);
+    await expect(roles.getByRole('button', { name: /Kansikuva/ })).toHaveAttribute('aria-pressed', 'true');
+    // grouped by magazine by default (Lehti), each with its count
+    await expect(panel.locator('.pn-group-h')).toHaveText([/Aikakone\s*1/, /Kosmoskynä\s*1/, /Legolas\s*6/, /Marvin the Lehti\s*13/,
+        /Mustainmaan Sotahuuto\s*1/, /Spin\s*2/, /Tähtivaeltaja\s*11/]);
+    // a row: the cover, the issue link (the old row's link), its own title, year and pages
+    const row = panel.locator('.pn-row').filter({ has: page.getByRole('link', { name: 'Marvin the Lehti 4/1992' }) });
+    await expect(row.getByRole('link', { name: 'Marvin the Lehti 4/1992' })).toHaveAttribute('href', '/issues/943');
+    await expect(row.locator('.pn-r-sub')).toHaveText('Dark Valley');
+    await expect(row.locator('.pn-r-eds')).toHaveText('1992 · 28 sivua');
+    await expect(row.getByRole('button', { name: 'Suurenna kansikuva: Marvin the Lehti 4/1992' })).toBeVisible();
+    await expect(panel.locator('.pn-cover-btn')).toHaveCount(35);
+    // toolbar from 10: the magazines are the chips
+    const chips = panel.getByRole('group', { name: 'Lehti' });
+    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*35/, /Aikakone\s*1/, /Kosmoskynä\s*1/, /Legolas\s*6/,
+        /Marvin the Lehti\s*13/, /Mustainmaan Sotahuuto\s*1/, /Spin\s*2/, /Tähtivaeltaja\s*11/]);
+    await chips.getByRole('button', { name: /^Legolas/ }).click();
+    await expect(panel.locator('.pn-row')).toHaveCount(6);
+    await expect(page).toHaveURL(/tyyppi=legolas/);
+    await chips.getByRole('button', { name: /^Kaikki/ }).click();
+    // the name filter matches the magazine and number, and the issue's own title
+    await panel.getByRole('textbox', { name: 'Suodata nimellä' }).fill('Dark Valley');
+    await expect(panel.locator('.pn-row')).toHaveCount(1);
+    await panel.getByRole('textbox', { name: 'Suodata nimellä' }).fill('Marvin');
+    await expect(panel.locator('.pn-row')).toHaveCount(13);
+    await panel.getByRole('textbox', { name: 'Suodata nimellä' }).fill('');
+    // Vuosi: by decade
+    await expect(panel.locator('.pn-toolbar .p-dropdown-label').first()).toHaveText('Lehti');
+    await panel.locator('.pn-toolbar .p-dropdown').first().click();
+    // the issue list's own options, not the books'
+    await expect(page.getByRole('option')).toHaveText(['Lehti', 'Vuosi']);
+    await page.getByRole('option', { name: 'Vuosi', exact: true }).click();
+    await expect(page).toHaveURL(/jarjestys=alkuvuosi/);
+    await expect(panel.locator('.pn-group-h')).toHaveText([/1980-luku\s*3/, /1990-luku\s*21/, /2000-luku\s*6/, /2010-luku\s*3/, /2020-luku\s*2/]);
+    await expect(panel.locator('.pn-row').first().getByRole('link')).toHaveText('Tähtivaeltaja 3 / 1988');
+});
+
+test('Lehdet: a cover opens the gallery of every cover shown, from the one clicked, in order', async ({ adminPage: page }) => {
+    await openNew(page, HILTUNEN, '?osio=lehdet');
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Aikakone 2 / 1992' }).click();
+    const g = issueGallery(page);
+    await expect(g.locator('.wn-gallery-cap')).toHaveText('Aikakone 2 / 1992');
+    await expect(g.locator('img.wn-gallery-img')).toHaveAttribute('src', /\/static\/images\/magazines\/[^/]+\.(jpe?g|png|webp)$/i);
+    await expect(g.locator('img.wn-gallery-thumb')).toHaveCount(35);
+    await g.locator('.p-galleria-item-next').click();
+    await expect(g.locator('.wn-gallery-cap')).toHaveText('Kosmoskynä 3/1996');
+});
+
+test('Lehdet: a role under 10 issues has no filters but Lista / Kannet; the role and view are in the URL', async ({ adminPage: page }) => {
+    await openNew(page, HILTUNEN, '?osio=lehdet');
+    const panel = newPage(page);
+    await panel.getByRole('group', { name: 'Rooli' }).getByRole('button', { name: /Päätoimittaja/ }).click();
+    await expect(page).toHaveURL(/rooli=paatoimittaja/);
+    await expect(panel.locator('.pn-row')).toHaveCount(3);
+    await expect(panel.getByRole('group', { name: 'Lehti' })).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: /Suodata ja järjestä/ })).toHaveCount(0);
+    const view = panel.locator('.p-selectbutton[aria-label="Näkymä"]');
+    await view.getByText('Kannet', { exact: true }).click();
+    await expect(page).toHaveURL(/nakyma=kannet/);
+    const tiles = panel.locator('.pn-covers > *');
+    await expect(tiles).toHaveCount(3);
+    await tiles.first().getByRole('button').click();
+    await expect(issueGallery(page).locator('img.wn-gallery-thumb')).toHaveCount(3);
+    await issueGallery(page).locator('.p-galleria-close').click();
+    const first = tiles.first().getByRole('link');
+    const href = await first.getAttribute('href');
+    expect(href).toMatch(/^\/issues\/\d+$/);
+    await first.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test('Lehdet: issues without a cover get a placeholder and stay out of the gallery (Leinonen)', async ({ adminPage: page }) => {
+    await openNew(page, LEINONEN, '?osio=lehdet');
+    const panel = newPage(page);
+    await expect(panel.getByRole('group', { name: 'Rooli' }).getByRole('button').first()).toHaveText(/Päätoimittaja\s*53/);
+    const covers = await panel.locator('.pn-cover-btn').count();
+    expect(covers).toBeLessThan(await panel.locator('.pn-row').count());
+    await expect(panel.locator('.pn-row .pn-thumb.pn-none').first()).toBeVisible();
+    await panel.locator('.pn-cover-btn').first().click();
+    await expect(issueGallery(page).locator('img.wn-gallery-thumb')).toHaveCount(covers);
+    await issueGallery(page).locator('.p-galleria-close').click();
+    await expectAccessible(page, { include: '[data-person-page="uusi"]' });
 });
 
 test('a person with one cover: a sentence, and a heading instead of tabs', async ({ adminPage: page }) => {

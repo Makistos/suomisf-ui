@@ -15,6 +15,8 @@ export interface Issue {
     cover_number: string;
     publisher_id: number;
     images: ImageType[];
+    /** The cover, on issues from people/:id/issue-contributions, which have no images list. */
+    image_src?: string;
     pages: number;
     size: PublicationSize;
     link: string;

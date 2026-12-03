@@ -257,7 +257,22 @@ The new page is built from [person-identity.md](person-identity.md) with this pl
   - **books are sorted by title by default** (`jarjestys` left out of the URL); original year and Finnish year are choices, with decade groups;
   - **bug fixed:** opening the sort dropdown crashed the page (the PrimeReact `Dropdown` had no `optionLabel`, so it tried to render the
     option objects; it also showed no value).
-- **Kept from the current page for now:** Sarjat and Lehdet reuse `BookSeriesList` and `ContributorMagazineControl` as they are.
+- **Kept from the current page for now:** Sarjat reuses `BookSeriesList` as it is.
+- **Lehdet tab** (owner, 2026-12-03: magazine covers should work like work covers; replaces the reused `ContributorMagazineControl`):
+  - **Bug behind it:** `people/:id/issue-contributions` sends each issue's cover as `image_src` (since the backend's "Optimized result set
+    for issue contributions"), but the old component read `issue.images[0]`, so no magazine cover showed on either page (Petri Hiltunen,
+    `/people/123`: 35 issues, all with covers). The old page keeps its component, fixed to read `image_src`.
+  - **Role row** as on Teokset when the person has several issue roles (Kansikuva, Päätoimittaja, Kuvittaja…), each with its count;
+    the role is `?rooli=` like the other tabs.
+  - **Rows** like the book rows: the cover (opens the gallery), "Aikakone 2 / 1992" linking to the issue (the old row's only link),
+    the issue's own title under it when it has one, then "1992 · 64 sivua". **Lehti** (the default, as books default to name):
+    by magazine, year and number, grouped by magazine; **Vuosi**: by year, magazine and number, grouped by decade. Numbers sort by the
+    issue's number, then its printed cover number with digits as numbers (Legolas 1/1993, Greenleaf, 1/1994, 44-45, 53).
+  - **Roles** largest first (Leinonen: Päätoimittaja 53 before Kansikuva 3; the old page ordered them by role id).
+  - **Toolbar** from 10 issues, the same as the book lists: the magazines as the chips (group "Lehti", alphabetical), the name filter
+    (matches "Aikakone 2 / 1992" and the issue's own title), and the sort (Lehti / Vuosi). **Lista / Kannet** by the same rule as books: with the toolbar, or alone below 10 when an issue has a cover.
+  - **Gallery:** an issue has one cover, so in both views the gallery runs through every cover of the issues shown, in order, from the
+    one clicked, captioned "Aikakone 2 / 1992"; zoom as on the work page. No thumbnail exists for magazine covers: lists use the image itself.
 - **Tests that must keep passing before it becomes the default:** Vitest `person-facts.test.ts`, `list-state.test.ts`, `src/utils/page-version.test.ts`;
   Playwright `tests/admin/person-new.spec.ts` (switch, numbers, tabs, Henkilöstä, timeline filter, URL state, pen names, roles, Kannet,
   sparse person, pencil, phone, background, sort dropdown, Tekijä row and collaboration groups, ownership mark, axe), `tests/anon/person-version.spec.ts` and `tests/user/person-version.spec.ts` (visitors and users keep

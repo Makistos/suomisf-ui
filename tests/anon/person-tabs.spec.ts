@@ -30,3 +30,13 @@ test('person page tabs list edited books, stories, series, magazines and awards'
     await page.getByRole('tab', { name: 'Palkinnot' }).click();
     await expect(visibleLinks(page, '/awards/').first()).toBeVisible({ timeout: 20000 });
 });
+
+// The old page's Lehdet tab read issue.images, but people/:id/issue-contributions sends image_src: no cover showed.
+test('the old person page shows magazine covers (Petri Hiltunen)', async ({ page }) => {
+    await page.goto('/people/123');
+    await expect(page.getByRole('heading', { name: /Petri Hiltunen/ }).first()).toBeVisible({ timeout: 20000 });
+    await page.getByRole('tab', { name: 'Lehdet' }).click();
+    const covers = page.locator('.p-tabview-panels img[src*="/static/images/magazines/"]:visible');
+    await expect(covers.first()).toBeVisible({ timeout: 20000 });
+    expect(await covers.count()).toBeGreaterThan(10);
+});

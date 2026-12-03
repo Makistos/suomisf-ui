@@ -107,4 +107,14 @@ npm run build
 
 Output is placed in `build/`. The production environment uses `.env.production` values automatically.
 
+To copy the build to a server (the contents of `build/`, over ssh with rsync; it does not build):
+
+```bash
+scripts/deploy-build.sh --dry-run user@host:/path   # show what would change
+scripts/deploy-build.sh user@host:/path
+scripts/deploy-build.sh --delete user@host:/path    # also remove server files not in build/ (old assets)
+```
+
+Tests: `scripts/deploy-build.test.sh` (a fake rsync, no network).
+
 TypeScript compilation errors will fail the build. Run `npm run lint` before building to catch any linting issues.

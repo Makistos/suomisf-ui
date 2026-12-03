@@ -317,12 +317,89 @@ test('a book row\'s cover opens full size; several covers open a gallery of the 
     await expect(gallery(page).locator('.p-galleria-item-next')).toBeDisabled();
 });
 
+test('a click on the gallery image zooms in at that point and out again; a drag pans; another cover starts unzoomed', async ({ adminPage: page }) => {
+    await openNew(page, LE_GUIN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    const zoom = gallery(page).getByRole('button', { name: 'Suurenna kuva' });
+    const img = gallery(page).locator('img.wn-gallery-img');
+    await expect(zoom).toHaveAttribute('aria-pressed', 'false');
+    // measured after the opening animation, which starts at 70 % scale
+    await expect(gallery(page)).not.toHaveClass(/p-galleria-enter-active/);
+    const fit = (await img.boundingBox())!;
+    // click near the bottom right corner: the zoomed view scrolls there
+    await img.click({ position: { x: fit.width * 0.8, y: fit.height * 0.8 } });
+    const zoomed = gallery(page).getByRole('button', { name: 'Pienennä kuva' });
+    await expect(zoomed).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await img.boundingBox())!.width).toBeGreaterThanOrEqual(fit.width * 1.9);
+    const view = gallery(page).locator('.wn-zoom-view');
+    // the view grows as far as the screen allows (here the 1,000 px tall zoom doesn't fit 720 px, so it scrolls),
+    // and the whole gallery, caption and thumbnails included, stays on screen
+    expect((await view.boundingBox())!.height).toBeGreaterThan(fit.height);
+    const whole = (await gallery(page).boundingBox())!;
+    expect(whole.y).toBeGreaterThanOrEqual(0);
+    expect(whole.y + whole.height).toBeLessThanOrEqual(720 + 1);
+    const at = await view.evaluate(v => ({ x: v.scrollLeft, y: v.scrollTop, maxY: v.scrollHeight - v.clientHeight }));
+    expect(at.y).toBeGreaterThan(at.maxY * 0.4);
+    // a drag pans the image and does not zoom out
+    const box = (await view.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 120, { steps: 6 });
+    await page.mouse.up();
+    expect(await view.evaluate(v => v.scrollTop)).toBeLessThan(at.y - 60);
+    await expect(zoomed).toHaveAttribute('aria-pressed', 'true');
+    // the keyboard works too: Enter zooms out
+    await zoomed.focus();
+    await page.keyboard.press('Enter');
+    await expect(zoom).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => Math.round((await img.boundingBox())!.width)).toBe(Math.round(fit.width));
+    // zoom in, move to the next cover: it starts fitted
+    await img.click();
+    await expect(zoomed).toBeVisible();
+    await gallery(page).locator('.p-galleria-item-next').click();
+    await expect(gallery(page).locator('.wn-gallery-cap')).toHaveText('2. painos 1986, WSOY');
+    await expect(gallery(page).getByRole('button', { name: 'Suurenna kuva' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a zoomed cover that fits the screen is shown whole, without scrolling', async ({ adminPage: page }) => {
+    await page.setViewportSize({ width: 1600, height: 1400 });
+    await openNew(page, LE_GUIN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    await expect(gallery(page)).not.toHaveClass(/p-galleria-enter-active/);
+    const img = gallery(page).locator('img.wn-gallery-img');
+    const fit = (await img.boundingBox())!;
+    await img.click();
+    await expect(gallery(page).getByRole('button', { name: 'Pienennä kuva' })).toBeVisible();
+    // 2x of a 333 x 500 file: 666 x 1,000, which fits 1,600 x 1,400 with the caption and thumbnails
+    await expect.poll(async () => Math.round((await img.boundingBox())!.height)).toBe(Math.round(fit.height * 2));
+    const view = gallery(page).locator('.wn-zoom-view');
+    const fits = await view.evaluate(v => v.scrollHeight <= v.clientHeight + 1 && v.scrollWidth <= v.clientWidth + 1);
+    expect(fits).toBe(true);
+    const shown = (await img.boundingBox())!;
+    expect(shown.y).toBeGreaterThanOrEqual(0);
+    expect(shown.y + shown.height).toBeLessThanOrEqual(1400);
+});
+
+test('on a phone the close button stays clickable over a zoomed cover', async ({ adminPage: page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openNew(page, LE_GUIN);
+    await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
+    await expect(gallery(page)).not.toHaveClass(/p-galleria-enter-active/);
+    await gallery(page).locator('img.wn-gallery-img').click();
+    await expect(gallery(page).getByRole('button', { name: 'Pienennä kuva' })).toBeVisible();
+    // a plain click: Playwright fails it if the image is on top
+    await gallery(page).locator('.p-galleria-close').click({ timeout: 3000 });
+    await expect(gallery(page)).toHaveCount(0);
+});
+
 test('the cover gallery closes on a click outside the image and its controls, not on the image', async ({ adminPage: page }) => {
     await openNew(page, LE_GUIN);
     await newPage(page).getByRole('button', { name: 'Suurenna kansikuva: Pimeyden vasen käsi' }).click();
     await expect(gallery(page)).toBeVisible();
     // several covers: the arrows work
     await expect(gallery(page).locator('.p-galleria-item-next')).toBeEnabled();
+    // a click on the image zooms (in, then out again), never closes
+    await gallery(page).locator('img.wn-gallery-img').click();
     await gallery(page).locator('img.wn-gallery-img').click();
     await gallery(page).locator('img.wn-gallery-thumb').first().click();
     await expect(gallery(page)).toBeVisible();

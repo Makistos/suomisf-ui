@@ -7,3 +7,16 @@
 .wn-gallery .p-galleria-item-container { flex-direction: column; }
 /* Solid like the thumbnail strip: off the image, a see-through background let the page show behind the text. */
 .wn-gallery .p-galleria-caption { position: static; text-align: center; background: #000; }
+/* Zoom: the image is a button (click or Enter zooms); zoomed, it scrolls inside a fixed view, panned by dragging. */
+.wn-zoom-btn { display: block; margin: 0 auto; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.wn-zoom-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* size set inline: the zoomed image, within the screen */
+.wn-zoom-view.wn-zoomed { margin: 0 auto; overflow: auto; cursor: grab; }
+/* zoomed, the gallery may be wider than its usual 900 px (an inline style, hence !important) */
+.wn-gallery:has(.wn-zoomed) { max-width: 92vw !important; }
+.wn-zoom-view.wn-zoomed:active { cursor: grabbing; }
+.wn-zoomed .wn-zoom-btn { cursor: inherit; }
+.wn-zoomed .wn-zoom-btn:not(:active) { cursor: zoom-out; }
+.wn-zoomed .wn-gallery-img { width: 100%; max-width: none; max-height: none; }
+/* The close button comes before the image in the page, so a zoomed image (full width on a phone) would cover it. */
+.wn-gallery .p-galleria-close { z-index: 2; }

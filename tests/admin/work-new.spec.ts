@@ -433,6 +433,52 @@ test('Kansikuvat on a printing row adds a cover to a printing without one, and l
     await expect.poll(() => calls.find(c => c.method === 'DELETE')?.url).toBe(`/api/editions/${withCover.id}/images/${withCover.images[0].id}`);
 });
 
+/** Height of the JPEG inside a multipart body, from its SOF segment. */
+function jpegHeight(body: Buffer): number {
+    let pos = body.indexOf(Buffer.from([0xff, 0xd8])) + 2;
+    while (pos > 1 && pos < body.length) {
+        const marker = body[pos + 1];
+        if (marker === 0xc0 || marker === 0xc2) return body.readUInt16BE(pos + 5);
+        pos += 2 + body.readUInt16BE(pos + 2);
+    }
+    throw new Error('no JPEG SOF segment in the upload');
+}
+
+test('a cover upload sends the image at its own size as JPEG: the server makes the 500 px cover', async ({ adminPage: page }) => {
+    // the E2E backend saves into the dev image folder and never deletes the file, so the upload is intercepted
+    const bodies: Buffer[] = [];
+    await page.route(/\/api\/editions\/\d+\/images$/, async route => {
+        bodies.push(route.request().postDataBuffer() ?? Buffer.alloc(0));
+        await route.fulfill({ status: 200, json: { response: 'ok' } });
+    });
+    const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith(`/api/works/${SPARSE}`) && r.status() === 200);
+    await openNew(page, `/works/${SPARSE}`);
+    const edition: Ed = (await (await response).json()).editions[0];
+    // a 600 × 1200 PNG drawn in the page: big enough that the old code would have shrunk it to 500
+    const png = Buffer.from(await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 1200;
+        const ctx = c.getContext('2d')!;
+        ctx.fillStyle = '#2a5'; ctx.fillRect(0, 0, 600, 1200);
+        ctx.fillStyle = '#fff'; ctx.font = '80px serif'; ctx.fillText('Kansi', 150, 600);
+        return c.toDataURL('image/png').split(',')[1];
+    }), 'base64');
+    const row = page.locator(`#painos-${edition.id}`);
+    const action = row.getByRole('button', { name: /^Kansikuvat: / });
+    if (await action.isVisible()) await action.click();
+    else {
+        await row.locator('.wn-kebab').click();
+        await page.getByRole('menuitem', { name: 'Kansikuvat' }).click();
+    }
+    const dialog = page.getByRole('dialog', { name: /^Kansikuvat/ });
+    const chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'Lisää kuva' }).click();
+    await (await chooser).setFiles([{ name: 'kansi.png', mimeType: 'image/png', buffer: png }]);
+    await expect.poll(() => bodies.length).toBe(1);
+    expect(bodies[0].toString('latin1')).toContain('filename="kansi.jpg"');
+    expect(jpegHeight(bodies[0])).toBe(1200);
+});
+
 test('a merged row says only what its printings share: other title in bold, publisher, translators, binding and jackets (Hobitti)', async ({ adminPage: page }) => {
     await openNew(page, '/works/1505');
     const merged = page.locator('.wn-version').nth(1).locator('tbody tr:not(.wn-sub)').first();

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MAX_UPLOAD_HEIGHT, capToHeight, jpegName, prepareCoverUpload } from './prepare-cover-upload';
+import { MAX_UPLOAD_HEIGHT, UPLOAD_LIMIT, capToHeight, jpegName, prepareCoverUpload } from './prepare-cover-upload';
 
 const file = (name: string, type: string, size: number) =>
     new File([new Uint8Array(size)], name, { type });
@@ -8,17 +8,23 @@ const file = (name: string, type: string, size: number) =>
 const stubBitmap = (width: number, height: number) =>
     vi.stubGlobal('createImageBitmap', vi.fn<() => Promise<unknown>>().mockResolvedValue({ width, height, close: vi.fn<() => void>() }));
 
-/** A fake canvas that records its size and the toBlob arguments. */
-const stubCanvas = () => {
-    const canvas = {
-        width: 0,
-        height: 0,
-        getContext: () => ({ fillRect: vi.fn<() => void>(), drawImage: vi.fn<() => void>() }),
-        toBlob: vi.fn<(cb: (b: Blob | null) => void, type?: string, quality?: number) => void>(
-            cb => cb(new Blob([new Uint8Array(10)], { type: 'image/jpeg' }))),
-    };
-    vi.spyOn(document, 'createElement').mockReturnValue(canvas as unknown as HTMLCanvasElement);
-    return canvas;
+/** Fake canvases; `size(height, quality)` gives each encoded blob's byte size. Records every encode. */
+const stubCanvas = (size: (height: number, quality: number) => number = () => 10) => {
+    const encodes: { width: number; height: number; quality: number }[] = [];
+    vi.spyOn(document, 'createElement').mockImplementation(() => {
+        const canvas = {
+            width: 0,
+            height: 0,
+            getContext: () => ({ fillRect: vi.fn<() => void>(), drawImage: vi.fn<() => void>() }),
+            toBlob: (cb: (b: Blob | null) => void, type?: string, quality = 1) => {
+                expect(type).toBe('image/jpeg');
+                encodes.push({ width: canvas.width, height: canvas.height, quality });
+                cb(new Blob([new Uint8Array(size(canvas.height, quality))], { type: 'image/jpeg' }));
+            },
+        };
+        return canvas as unknown as HTMLCanvasElement;
+    });
+    return encodes;
 };
 
 describe('jpegName', () => {
@@ -70,20 +76,46 @@ describe('prepareCoverUpload', () => {
 
     it('shrinks a JPEG taller than the cap', async () => {
         stubBitmap(3000, 4000);
-        const canvas = stubCanvas();
+        const encodes = stubCanvas();
         const out = await prepareCoverUpload(file('IMG_1.jpg', 'image/jpeg', 5000));
-        expect([canvas.width, canvas.height]).toEqual([1500, 2000]);
-        expect(canvas.toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.95);
+        expect(encodes).toEqual([{ width: 1500, height: 2000, quality: 0.95 }]);
         expect(out.name).toBe('IMG_1.jpg');
         expect(out.type).toBe('image/jpeg');
     });
 
     it('converts a PNG to JPEG without resizing it', async () => {
         stubBitmap(400, 600);
-        const canvas = stubCanvas();
+        const encodes = stubCanvas();
         const out = await prepareCoverUpload(file('kuva.png', 'image/png', 5000));
-        expect([canvas.width, canvas.height]).toEqual([400, 600]);
+        expect(encodes).toEqual([{ width: 400, height: 600, quality: 0.95 }]);
         expect(out.name).toBe('kuva.jpg');
+    });
+
+    it('re-encodes a JPEG within the cap that is over the upload limit (production nginx takes 1 MB)', async () => {
+        stubBitmap(1500, 2000);
+        const encodes = stubCanvas();
+        const out = await prepareCoverUpload(file('scan.jpg', 'image/jpeg', UPLOAD_LIMIT + 1));
+        expect(encodes).toEqual([{ width: 1500, height: 2000, quality: 0.95 }]);
+        expect(out.size).toBeLessThanOrEqual(UPLOAD_LIMIT);
+    });
+
+    it('steps down quality, then size, until the upload fits, staying at least 1000 px high when it can', async () => {
+        stubBitmap(3000, 4000);
+        // only 1500 px at 0.9 fits
+        const encodes = stubCanvas((h, q) => (h <= 1500 && q <= 0.9 ? UPLOAD_LIMIT : UPLOAD_LIMIT + 1));
+        const out = await prepareCoverUpload(file('IMG_2.jpg', 'image/jpeg', 8_000_000));
+        expect(encodes.map(e => [e.height, e.quality])).toEqual([[2000, 0.95], [2000, 0.9], [1500, 0.9]]);
+        expect(encodes[2].width).toBe(1125);
+        expect(out.size).toBe(UPLOAD_LIMIT);
+    });
+
+    it('sends the smallest try when none fits: the server answers that it is too big', async () => {
+        stubBitmap(3000, 4000);
+        // every try is over the limit; 1000 px at 0.8 is the smallest (960,000 bytes)
+        const encodes = stubCanvas((h, q) => Math.round(h * q * 1200));
+        const out = await prepareCoverUpload(file('huge.jpg', 'image/jpeg', 8_000_000));
+        expect(encodes.map(e => [e.height, e.quality])).toEqual([[2000, 0.95], [2000, 0.9], [1500, 0.9], [1000, 0.9], [1000, 0.8]]);
+        expect(out.size).toBe(960_000);
     });
 
     it('gives a readable error when the image cannot be decoded', async () => {

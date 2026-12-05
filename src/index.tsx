@@ -28,6 +28,7 @@ const PersonPageSwitch = lazy(() => import('./features/person').then(m => ({ def
 // Admins can switch to the new work page under trial (Shift+U); everyone else gets the current one.
 const WorkPageSwitch = lazy(() => import('./features/work').then(m => ({ default: m.WorkPageSwitch })));
 const MyFeedbackPage = lazy(() => import('./features/feedback/my-feedback-page').then(m => ({ default: m.MyFeedbackPage })));
+const SovituksetPage = lazy(() => import('./features/adaptations/sovitukset-page').then(m => ({ default: m.SovituksetPage })));
 const LoginView = lazy(() => import('./features/user/components/login-view'));
 const RegisterView = lazy(() => import('./features/user/components/register-view').then(m => ({ default: m.RegisterView })));
 const ForgotPasswordView = lazy(() => import('./features/user/components/forgot-password-view').then(m => ({ default: m.ForgotPasswordView })));
@@ -80,6 +81,7 @@ root.render(
             <Route path="bookindex" element={<BookIndexSwitch />} />
             <Route path="faq" element={<FaqSwitch />} />
             <Route path="omat-viestit" element={<MyFeedbackPage />} />
+            <Route path="sovitukset" element={<SovituksetPage />} />
             <Route path="shortstoryindex" element={<ShortIndexSwitch />} />
             <Route path="people" element={<PeoplePageSwitch />} />
             <Route path="people/:itemId" element={<PersonPageSwitch id={null} />} />

@@ -629,3 +629,26 @@ test('the new work page has the site\'s own background and no accessibility viol
     await openAbout(page);
     await expectAccessible(page, { include: '[data-work-page="uusi"]' });
 });
+
+// Sovitukset (docs/ui-redesign/pages/sovitukset.md) on the E2E seed: Dyyni (5332) has the 1984 film and the 2000 series.
+test('Sovitukset: a facts row that jumps to the section under the printings; nothing without adaptations', async ({ adminPage: page }) => {
+    await openNew(page, '/works/5332');
+    const fact = page.locator('.wn-facts dt', { hasText: 'Sovitukset' }).locator('xpath=following-sibling::dd[1]');
+    await expect(fact.getByRole('link', { name: '2 sovitusta ↓' })).toHaveAttribute('href', '#sovitukset');
+    const section = page.locator('section#sovitukset');
+    await expect(section.getByRole('heading', { level: 2, name: 'Sovitukset' })).toBeVisible();
+    await expect(section.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/, /Frank Herbertin Dyyni \(Frank Herbert's Dune\)\s*·\s*Syfy\s*·\s*2000/]);
+    await expect(section.locator('.sv-credit')).toBeVisible();
+    // after the printings
+    const order = await page.evaluate(() => {
+        const p = document.querySelector('.wn-printings')!, s = document.querySelector('#sovitukset')!;
+        return p.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING;
+    });
+    expect(order).toBeTruthy();
+    await fact.getByRole('link', { name: '2 sovitusta ↓' }).click();
+    await expect(page).toHaveURL(/#sovitukset$/);
+    await openNew(page, '/works/4470');
+    await expect(page.locator('.wn-facts dt', { hasText: 'Tyyppi' })).toBeVisible();
+    await expect(page.locator('.wn-facts dt', { hasText: 'Sovitukset' })).toHaveCount(0);
+    await expect(page.locator('section#sovitukset')).toHaveCount(0);
+});

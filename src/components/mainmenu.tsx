@@ -115,6 +115,10 @@ export default function MainMenu() {
                     url: '/tags'
                 },
                 {
+                    label: 'Sovitukset',
+                    url: '/sovitukset'
+                },
+                {
                     label: 'Palkinnot',
                     url: '/awards'
                 },
@@ -184,6 +188,10 @@ export default function MainMenu() {
                 {
                     label: 'Asiasanat',
                     url: '/tags'
+                },
+                {
+                    label: 'Sovitukset',
+                    url: '/sovitukset'
                 },
                 {
                     label: 'Palkinnot',

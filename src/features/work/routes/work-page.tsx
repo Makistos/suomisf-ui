@@ -47,6 +47,7 @@ import { GenreGroup } from "@features/genre";
 import { AwardList } from "@features/award";
 import { AwardedForm } from "@features/award/components/awarded-form";
 import { AntikvaariProductPicker } from "../components/antikvaari-product-picker";
+import { useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 export interface WorkProps {
     work: Work,
     detailLevel?: string,
@@ -261,6 +262,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
         enabled: !!workId, // Add this to prevent the query from running when workId is undefined
     });
 
+    const adaptations = useWorkAdaptations(workId);
     const { data: editionPrices } = useQuery<Record<number, EditionPrice>>({
         queryKey: ['work', workId, 'edition-prices', user?.id],
         queryFn: async () => {
@@ -668,6 +670,14 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                                     <TabPanel header="Palkinnot" leftIcon="pi pi-trophy">
                                         <div className="card">
                                             <AwardList awards={workData.awards} />
+                                        </div>
+                                    </TabPanel>
+                                )}
+
+                                {adaptations.length > 0 && (
+                                    <TabPanel header="Sovitukset" leftIcon="pi pi-video">
+                                        <div className="card">
+                                            <WorkAdaptations lines={adaptations} variant="old" />
                                         </div>
                                     </TabPanel>
                                 )}

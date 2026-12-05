@@ -168,6 +168,26 @@ test('the year fields follow Back and Forward', async ({ page }) => {
     await expect(from).toHaveValue('1970');
 });
 
+// TMDb and IMDb links outside the Sovitukset section (the work's own link list); Wikipedia and the like stay there.
+const outsideSovitukset = (page: Page, host: string) => page.locator(`a[href*="${host}"]`)
+    .evaluateAll(as => as.filter(a => !a.closest('.sv-embed')).length);
+
+test("a work's link list leaves out the TMDb and IMDb links its Sovitukset shows; other links stay", async ({ page, adminPage }) => {
+    // old page, Dyyni ensimmäinen osa: a TMDb and an IMDb link in the seed
+    await page.goto('/works/2949');
+    await expect(page.getByRole('tab', { name: 'Sovitukset' })).toBeVisible({ timeout: 20000 });
+    expect(await outsideSovitukset(page, 'themoviedb.org')).toBe(0);
+    expect(await outsideSovitukset(page, 'imdb.com')).toBe(0);
+    expect(await page.locator('a[href*="wikipedia.org"], a[href*="kansalliskirjasto"], a[href*="finna.fi"], a[href*="risingshadow"]').count()).toBeGreaterThan(0);
+    // new page, Dyyni: the side's Linkit has no TMDb link
+    await adminPage.goto('/');
+    await adminPage.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await adminPage.goto('/works/5332');
+    await expect(adminPage.locator('section#sovitukset')).toBeVisible({ timeout: 20000 });
+    expect(await outsideSovitukset(adminPage, 'themoviedb.org')).toBe(0);
+    await expect(adminPage.locator('.wn-links a').first()).toBeVisible();
+});
+
 // Last: it changes data. A save on the work page shows the new adaptation at once, and removing the link takes it away
 // (the section's query is refreshed with the work's). Ruohometsän kansa (4281) is tagged elokuva with no adaptation
 // links; the E2E backend has no TMDb token, so the line says the details are not read yet.

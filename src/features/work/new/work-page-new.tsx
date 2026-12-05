@@ -36,6 +36,7 @@ import {
 import { readViewState, rememberViewState, withViewState, WorkViewState } from "../utils/work-view-state";
 import { EditionTable } from "./edition-table";
 import { adaptationCount, useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { CoverGallery, type CoverGalleryHandle } from "./cover-gallery";
 import { CoverPicker } from "./cover-picker";
 import { useCoverTools } from "./cover-tools";
@@ -212,13 +213,15 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
     const readMark = user ? (
         <section><h2>Oma lukumerkintä</h2><WorkReadControl workId={work.id} /></section>
     ) : null;
+    // the TMDb, Wikidata and IMDb links Sovitukset shows aren't repeated here
+    const links = withoutAdaptationLinks((work.links ?? []).filter(l => l.link?.trim()), adaptations);
     const side = (
         <>
-            {work.links?.length > 0 && (
+            {links.length > 0 && (
                 <section>
                     <h2>Linkit</h2>
                     <ul className="wn-links">
-                        {work.links.filter(l => l.link?.trim()).map((l, i) => (
+                        {links.map((l, i) => (
                             <li key={i}><a href={l.link} target="_blank" rel="noopener noreferrer">{l.description || l.link}</a></li>
                         ))}
                     </ul>

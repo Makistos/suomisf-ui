@@ -48,6 +48,7 @@ import { AwardList } from "@features/award";
 import { AwardedForm } from "@features/award/components/awarded-form";
 import { AntikvaariProductPicker } from "../components/antikvaari-product-picker";
 import { useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 export interface WorkProps {
     work: Work,
     detailLevel?: string,
@@ -625,10 +626,11 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                                     </div>
                                 </div>
                                 {/* Links section */}
-                                {workData.links && workData.links.length > 0 && (
+                                {/* the TMDb, Wikidata and IMDb links the Sovitukset tab shows aren't repeated here */}
+                                {withoutAdaptationLinks(workData.links ?? [], adaptations).length > 0 && (
                                     <div className="mt-4 pt-3 border-top-1 surface-border">
                                         <div className="flex flex-wrap gap-3">
-                                            {workData.links.map((link, index) => (
+                                            {withoutAdaptationLinks(workData.links ?? [], adaptations).map((link, index) => (
                                                 <a
                                                     key={index}
                                                     href={link.link}

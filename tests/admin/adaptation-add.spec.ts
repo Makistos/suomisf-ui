@@ -81,3 +81,20 @@ test('old work page: the SpeedDial has Lisää sovitus', async ({ adminPage: pag
     await dialog(page).getByRole('button', { name: 'Hae' }).click();
     await expect(dialog(page).locator('.sv-add-preview')).toContainText('Dyyni (Dune)');
 });
+
+test('while Hae runs the id cannot be changed, so the preview and Tallenna are about the same item', async ({ adminPage: page }) => {
+    await page.route('**/api/works/5332/adaptations/wikidata', async (route: Route) => {
+        await new Promise(r => setTimeout(r, 1500));
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PREVIEW) });
+    });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5332');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    const input = dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' });
+    await input.fill('Q114819');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(input).toBeDisabled();
+    await expect(dialog(page).locator('.sv-add-preview')).toContainText('Dyyni (Dune)');
+    await expect(input).toBeEnabled();
+});

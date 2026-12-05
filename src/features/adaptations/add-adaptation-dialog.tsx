@@ -92,7 +92,8 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
             <form className="sv-add" onSubmit={e => { e.preventDefault(); void fetchPreview(); }}>
                 <label htmlFor="sv-add-qid">Wikidata-tunniste</label>
                 <div className="sv-add-row">
-                    <InputText id="sv-add-qid" value={qid} placeholder="Q114819" aria-label="Wikidata-tunniste"
+                    {/* locked while a request runs: the preview and Tallenna are always about the same id */}
+                    <InputText id="sv-add-qid" value={qid} placeholder="Q114819" aria-label="Wikidata-tunniste" disabled={busy}
                         onChange={e => { setQid(e.target.value); setPreview(null); }} />
                     <Button type="submit" label="Hae" icon="pi pi-search" outlined disabled={!qid.trim() || busy} loading={busy && !preview} />
                 </div>

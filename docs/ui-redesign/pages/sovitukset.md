@@ -1,7 +1,7 @@
 # Sovitukset (adaptations) page
 
 **Route:** `/sovitukset` · **Code:** `src/features/adaptations/` (new), backend `app/impl_adaptations.py` (new)
-**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos), except reading TMDb (needs `TMDB_API_KEY`; plan Task 2b) · **Updated:** 2026-12-05
+**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos); `TMDB_API_KEY` holds TMDb's API read access token · **Updated:** 2026-12-05
 **Sample data:** none yet: on 2026-12-05 no work has a TMDb, Wikidata or IMDb link (dev database), so the page starts empty and fills as admins add links.
 **Mockups:** brainstorm screens (layout A, work page B, icons A), not in the repo; this text is the reference.
 

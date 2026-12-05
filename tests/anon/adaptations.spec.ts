@@ -1,10 +1,14 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
 // Sovitukset (docs/ui-redesign/pages/sovitukset.md). Data: the E2E seed in the backend's tests/scripts/setup_e2e_db.py:
 // Dyyni (works 2949, 2950, 5332 of series 620) share the 1984 film and 5332 has the 2000 series; Hohto has the 1980 film
 // and an IMDb-only link; Linnunradan käsikirja liftareille a 1981 series and a 2005 film; Teemestarin kirja an unread link.
+// In order, in one worker: the last test changes a work's links, which would show up in the other tests' lists if they
+// ran beside it (the suite is fullyParallel).
+test.describe.configure({ mode: 'serial' });
+
 const page_ = (page: Page) => page.locator('.sv');
 const lines = (page: Page) => page_(page).locator('.sv-line');
 
@@ -39,7 +43,7 @@ test('authors, a series block for a shared adaptation, work rows and their lines
     expect(await based.getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['/works/5332', '/works/2949', '/works/2950']);
     // 5332 keeps its own series line in a work row
     const dyyni = page_(page).locator('.sv-work').filter({ has: page.getByRole('link', { name: 'Dyyni', exact: true }) });
-    await expect(dyyni.locator('.sv-line')).toHaveText([/Frank Herbert's Dune\s*·\s*Sci Fi Channel\s*·\s*2000/]);
+    await expect(dyyni.locator('.sv-line')).toHaveText([/Frank Herbertin Dyyni \(Frank Herbert's Dune\)\s*·\s*Syfy\s*·\s*2000/]);
     await expect(dyyni.getByRole('link', { name: 'Dyyni', exact: true })).toHaveAttribute('href', '/works/5332');
     // Liftari: series then film, Finnish title with the original
     const liftari = page_(page).locator('.sv-work').filter({ hasText: 'Linnunradan käsikirja liftareille 1979' });
@@ -100,7 +104,7 @@ test('every control filters, is in the URL and survives a reload', async ({ page
     await expect(page).toHaveURL(/teosvuosi=1970-1980/);
     await expect(page_(page).locator('h2.sv-author')).toHaveText(['Douglas Adams', 'Stephen King']);
     await page.goto('/sovitukset?sovitusvuosi=1999-2001');
-    await expect(lines(page)).toHaveText([/Frank Herbert's Dune/]);
+    await expect(lines(page)).toHaveText([/Frank Herbertin Dyyni/]);
     await expect(page_(page).getByRole('spinbutton', { name: 'Sovituksen vuosi alkaen' })).toHaveValue('1999');
     await expect(page_(page).locator('.sv-count')).toHaveText('1 teos, 1 sovitus');
 });
@@ -162,4 +166,34 @@ test('the year fields follow Back and Forward', async ({ page }) => {
     await expect(page).not.toHaveURL(/teosvuosi=/);
     await page.goForward();
     await expect(from).toHaveValue('1970');
+});
+
+// Last: it changes data. A save on the work page shows the new adaptation at once, and removing the link takes it away
+// (the section's query is refreshed with the work's). Ruohometsän kansa (4281) is tagged elokuva with no adaptation
+// links; the E2E backend has no TMDb token, so the line says the details are not read yet.
+test('a TMDb link saved in the work form shows in the section at once, and goes with the link', async ({ adminPage: page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/4281');
+    await expect(page.locator('.wn-facts dt', { hasText: 'Tyyppi' })).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('section#sovitukset')).toHaveCount(0);
+    const form = async () => {
+        await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
+        await page.locator('a.p-speeddial-action[aria-label="Muokkaa"]').click();
+        const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Muokkaa teosta' }) });
+        await expect(d.locator('.p-dialog-footer').getByRole('button', { name: 'Tallenna' })).toBeVisible({ timeout: 20000 });
+        await page.waitForLoadState('networkidle');
+        return d;
+    };
+    let d = await form();
+    await d.getByRole('button', { name: 'Lisää linkki' }).click();
+    await d.getByRole('textbox', { name: 'Osoite' }).last().fill('https://www.themoviedb.org/movie/9980001');
+    await d.locator('.p-dialog-footer').getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d).toBeHidden({ timeout: 20000 });
+    await expect(page.locator('section#sovitukset .sv-line')).toHaveText([/Tietoja ei ole vielä haettu/], { timeout: 10000 });
+    d = await form();
+    await d.locator('.form-rows-remove').last().click();
+    await d.locator('.p-dialog-footer').getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d).toBeHidden({ timeout: 20000 });
+    await expect(page.locator('section#sovitukset')).toHaveCount(0, { timeout: 10000 });
 });

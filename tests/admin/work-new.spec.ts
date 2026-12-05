@@ -637,7 +637,7 @@ test('Sovitukset: a facts row that jumps to the section under the printings; not
     await expect(fact.getByRole('link', { name: '2 sovitusta ↓' })).toHaveAttribute('href', '#sovitukset');
     const section = page.locator('section#sovitukset');
     await expect(section.getByRole('heading', { level: 2, name: 'Sovitukset' })).toBeVisible();
-    await expect(section.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/, /Frank Herbert's Dune\s*·\s*Sci Fi Channel\s*·\s*2000/]);
+    await expect(section.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/, /Frank Herbertin Dyyni \(Frank Herbert's Dune\)\s*·\s*Syfy\s*·\s*2000/]);
     await expect(section.locator('.sv-credit')).toBeVisible();
     // after the printings
     const order = await page.evaluate(() => {
@@ -651,23 +651,4 @@ test('Sovitukset: a facts row that jumps to the section under the printings; not
     await expect(page.locator('.wn-facts dt', { hasText: 'Tyyppi' })).toBeVisible();
     await expect(page.locator('.wn-facts dt', { hasText: 'Sovitukset' })).toHaveCount(0);
     await expect(page.locator('section#sovitukset')).toHaveCount(0);
-});
-
-// A save on the work page shows the new adaptation at once (the section's query is refreshed with the work's).
-// Ruohometsän kansa (4281) is tagged elokuva with no adaptation links; the E2E backend has no TMDb key, so the line says
-// the details are not read yet.
-test('Sovitukset: a TMDb link saved in the work form shows in the section at once', async ({ adminPage: page }) => {
-    await openNew(page, '/works/4281');
-    await expect(page.locator('.wn-facts dt', { hasText: 'Tyyppi' })).toBeVisible();
-    await expect(page.locator('section#sovitukset')).toHaveCount(0);
-    await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
-    await page.locator('a.p-speeddial-action[aria-label="Muokkaa"]').click();
-    const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Muokkaa teosta' }) });
-    await expect(d.locator('.p-dialog-footer').getByRole('button', { name: 'Tallenna' })).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await d.getByRole('button', { name: 'Lisää linkki' }).click();
-    await d.getByRole('textbox', { name: 'Osoite' }).last().fill('https://www.themoviedb.org/movie/9980001');
-    await d.locator('.p-dialog-footer').getByRole('button', { name: 'Tallenna' }).click();
-    await expect(d).toBeHidden({ timeout: 20000 });
-    await expect(page.locator('section#sovitukset .sv-line')).toHaveText([/Tietoja ei ole vielä haettu/], { timeout: 10000 });
 });

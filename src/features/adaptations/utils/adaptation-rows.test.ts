@@ -47,7 +47,7 @@ describe('groupByAuthor', () => {
         expect(series[0].works.map(w => w.id)).toEqual([5332, 2949, 2950]);
         // 5332 keeps its own TV line as a work row; the parts have nothing left of their own
         const rows = herbert.blocks.filter((b): b is WorkBlock => b.kind === 'work');
-        expect(rows.map(r => [r.work.id, r.lines.map(l => l.key)])).toEqual([[5332, ['tmdb:tv/6006']]]);
+        expect(rows.map(r => [r.work.id, r.lines.map(l => l.key)])).toEqual([[5332, ['tmdb:tv/19566']]]);
     });
 
     it('a series block shows the links of every book sharing it', () => {
@@ -77,7 +77,7 @@ describe('filters', () => {
         filterWorks(works, { ...emptyFilters(), ...f }).flatMap(w => w.lines.map(l => `${w.id}:${l.key}`));
 
     it('tyyppi keeps lines of that kind', () => {
-        expect(lineKeys({ tyyppi: 'tv' })).toEqual(['5332:tmdb:tv/6006', '4275:tmdb:tv/1918', '9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
+        expect(lineKeys({ tyyppi: 'tv' })).toEqual(['5332:tmdb:tv/19566', '4275:tmdb:tv/2048', '9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
     });
     it('director, case-insensitive', () => {
         expect(lineKeys({ ohjaaja: 'lynch' })).toEqual(['2949:tmdb:movie/841', '2950:tmdb:movie/841', '5332:tmdb:movie/841']);
@@ -91,7 +91,7 @@ describe('filters', () => {
     });
     it('adaptation years: a running series counts every year since its start', () => {
         expect(lineKeys({ sovitusvuosi: { from: 2024, to: 2025 } })).toEqual(['9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
-        expect(lineKeys({ sovitusvuosi: { from: 1980, to: 1981 } })).toEqual(['3653:tmdb:movie/694', '4275:tmdb:tv/1918']);
+        expect(lineKeys({ sovitusvuosi: { from: 1980, to: 1981 } })).toEqual(['3653:tmdb:movie/694', '4275:tmdb:tv/2048']);
     });
     it('work years', () => {
         expect(filterWorks(works, { ...emptyFilters(), teosvuosi: { from: 1970, to: 1980 } }).map(w => w.id)).toEqual([3653, 4275]);

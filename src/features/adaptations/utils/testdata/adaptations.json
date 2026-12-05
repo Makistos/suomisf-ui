@@ -130,21 +130,21 @@
     "tmdb_data": true
    },
    {
-    "key": "tmdb:tv/6006",
+    "key": "tmdb:tv/19566",
     "kind": "tv",
-    "title_fi": null,
+    "title_fi": "Frank Herbertin Dyyni",
     "orig_title": "Frank Herbert's Dune",
     "year_start": 2000,
     "year_end": 2000,
     "running": false,
     "directors": [],
     "channels": [
-     "Sci Fi Channel"
+     "Syfy"
     ],
     "links": [
      {
       "source": "tmdb",
-      "url": "https://www.themoviedb.org/tv/6006"
+      "url": "https://www.themoviedb.org/tv/19566"
      }
     ],
     "read": true,
@@ -233,7 +233,7 @@
   "cover": null,
   "lines": [
    {
-    "key": "tmdb:tv/1918",
+    "key": "tmdb:tv/2048",
     "kind": "tv",
     "title_fi": "Linnunradan käsikirja liftareille",
     "orig_title": "The Hitchhiker's Guide to the Galaxy",
@@ -247,7 +247,7 @@
     "links": [
      {
       "source": "tmdb",
-      "url": "https://www.themoviedb.org/tv/1918"
+      "url": "https://www.themoviedb.org/tv/2048"
      }
     ],
     "read": true,
@@ -291,7 +291,7 @@
   "cover": null,
   "lines": [
    {
-    "key": "tmdb:movie/800001",
+    "key": "tmdb:movie/608236",
     "kind": "film",
     "title_fi": null,
     "orig_title": null,
@@ -303,7 +303,7 @@
     "links": [
      {
       "source": "tmdb",
-      "url": "https://www.themoviedb.org/movie/800001"
+      "url": "https://www.themoviedb.org/movie/608236"
      }
     ],
     "read": false,

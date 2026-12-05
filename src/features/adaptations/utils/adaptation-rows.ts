@@ -118,7 +118,14 @@ export const groupByAuthor = (works: AdaptationWork[]): AuthorGroup[] => {
             if (sws.length < 2) continue;
             taken.add(k);
             const lineKey = k.slice(k.indexOf("|") + 1);
-            seriesBlocks.push({ kind: "series", series: sws[0].bookseries!, line: sws[0].lines.find(l => l.key === lineKey)!, works: sws });
+            // the books by year, then title
+            const books = [...sws].sort((x, y) => (x.pubyear ?? 9999) - (y.pubyear ?? 9999) || fi(x.title, y.title));
+            // one line with the links of every book (one may have the IMDb link, another not)
+            const sharedLines = sws.map(w => w.lines.find(l => l.key === lineKey)!);
+            const order = ["tmdb", "wikidata", "imdb"];
+            const links = [...new Map(sharedLines.flatMap(l => l.links).map(x => [x.url, x])).values()]
+                .sort((x, y) => order.indexOf(x.source) - order.indexOf(y.source));
+            seriesBlocks.push({ kind: "series", series: sws[0].bookseries!, line: { ...sharedLines[0], links }, works: books });
         }
         const workBlocks: WorkBlock[] = ws.flatMap(w => {
             const lines = w.lines.filter(l => !(w.bookseries && taken.has(`${w.bookseries.id}|${l.key}`)));

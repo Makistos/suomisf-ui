@@ -43,10 +43,22 @@ describe('groupByAuthor', () => {
         expect(series).toHaveLength(1);
         expect(series[0].series).toEqual({ id: 620, name: 'Dyyni' });
         expect(series[0].line.key).toBe('tmdb:movie/841');
-        expect(series[0].works.map(w => w.id)).toEqual([2949, 2950, 5332]);
+        // by year, then title: all 1965, so Dyyni before its parts
+        expect(series[0].works.map(w => w.id)).toEqual([5332, 2949, 2950]);
         // 5332 keeps its own TV line as a work row; the parts have nothing left of their own
         const rows = herbert.blocks.filter((b): b is WorkBlock => b.kind === 'work');
         expect(rows.map(r => [r.work.id, r.lines.map(l => l.key)])).toEqual([[5332, ['tmdb:tv/6006']]]);
+    });
+
+    it('a series block shows the links of every book sharing it', () => {
+        // 5332's Dune line has only the TMDb link; 2949's also the IMDb link
+        const mixed = works.map(w => w.id !== 5332 ? w : {
+            ...w, lines: w.lines.map(l => l.key !== 'tmdb:movie/841' ? l : { ...l, links: l.links.filter(x => x.source === 'tmdb') }),
+        });
+        const herbert = groupByAuthor([mixed.find(w => w.id === 5332)!, ...mixed.filter(w => w.id !== 5332)])
+            .find(g => g.label === 'Frank Herbert')!;
+        const series = herbert.blocks.find((b): b is SeriesBlock => b.kind === 'series')!;
+        expect(series.line.links.map(l => l.source)).toEqual(['tmdb', 'imdb']);
     });
 
     it('the same item on works of different series stays on each work', () => {

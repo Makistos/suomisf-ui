@@ -123,3 +123,21 @@ test('phone: no sideways scroll, filters in a sheet; axe light and dark', async 
     const sheet = page.locator('.p-sidebar');
     await expect(sheet.getByRole('textbox', { name: 'Kirjailija' })).toBeVisible();
 });
+
+// The old (current) work page: a Sovitukset tab when the work has adaptation lines.
+test('the old work page has a Sovitukset tab with the lines, only when there are any', async ({ page }) => {
+    await page.goto('/works/2949');
+    const tab = page.getByRole('tab', { name: 'Sovitukset' });
+    await tab.click({ timeout: 20000 });
+    const panel = page.locator('.sv-embed');
+    await expect(panel.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/]);
+    await expect(panel.locator('.sv-credit')).toBeVisible();
+    await expect(panel.getByRole('link', { name: 'Kaikki sovitukset →' })).toHaveAttribute('href', '/sovitukset');
+    await page.goto('/works/3653');
+    await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
+    await expect(page.locator('.sv-embed .sv-line')).toHaveText([/Hohto \(The Shining\)/, /IMDb-linkki, ei tietoja/]);
+    // Ikuisuuden loppu: tagged elokuva, no links
+    await page.goto('/works/4470');
+    await expect(page.getByRole('tab', { name: 'Painokset' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('tab', { name: 'Sovitukset' })).toHaveCount(0);
+});

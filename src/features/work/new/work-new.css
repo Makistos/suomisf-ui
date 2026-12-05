@@ -99,6 +99,8 @@
 /* 4 printings */
 /* The table's column bands follow the section's own width (the site's content column is narrower than the window). */
 .wn-printings { container-type: inline-size; margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--wn-ink); }
+/* Sovitukset under the printings (docs/ui-redesign/pages/sovitukset.md), with the same rule above it. */
+.wn-adaptations { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--wn-ink); scroll-margin-top: 16px; }
 .wn-p-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 24px; flex-wrap: wrap; }
 .wn-p-head h2 { font: 650 34px/1.1 var(--wn-serif); letter-spacing: -.015em; margin: 0; }
 .wn-p-head p { margin: 6px 0 0; font: 16px/1.5 var(--wn-serif); color: var(--wn-ink-2); max-width: 72ch; }

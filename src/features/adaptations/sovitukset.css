@@ -61,3 +61,9 @@
     .sv-links { grid-column: 2; }
     .sv-based { margin-left: 0; }
 }
+
+/* A work page's Sovitukset (the new page's section, the old page's tab): no page padding or width of its own. */
+.sv.sv-embed { max-width: none; margin: 0; padding: 0; }
+.sv-embed-h { font: 650 34px/1.1 var(--sv-serif); letter-spacing: -.015em; margin: 0 0 12px; }
+.sv-embed-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 12px 0 0; font-size: 13.5px; }
+.sv-embed-foot .sv-credit { margin: 0; padding: 0; border: 0; }

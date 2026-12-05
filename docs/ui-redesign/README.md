@@ -46,7 +46,7 @@ These apply to every page in this rewrite, not only the ones built so far:
 
 | Page | Route | Plan | Status | Identity |
 |---|---|---|---|---|
-| Sovitukset (new) | `/sovitukset` | [sovitukset.md](pages/sovitukset.md) | Design agreed 2026-12-05 | Identity from the start (new page) |
+| Sovitukset (new) | `/sovitukset` | [sovitukset.md](pages/sovitukset.md) | Implemented 2026-12-05 on feature/sovitukset (TMDb reading waits for the key) | Identity from the start (new page) |
 | Person | `/people/:id` | [person.md](pages/person.md) | Agreed; new page in admin-only trial (Shift+U), 2026-11-24; Lehdet tab rebuilt 2026-12-03 | Admin trial, 2026-11-24 (Lehdet tab 2026-12-03) |
 | Work | `/works/:id` | [work.md](pages/work.md) | Agreed (revised 2026-11-23) | Admin trial, 2026-11-24 |
 | Person: visual identity (alternative) | `/people/:id` | [person-identity.md](pages/person-identity.md) | Proposal; implemented for the admin trial | Style plan; see Person |

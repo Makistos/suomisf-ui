@@ -35,6 +35,7 @@ import {
 } from "../utils/work-facts";
 import { readViewState, rememberViewState, withViewState, WorkViewState } from "../utils/work-view-state";
 import { EditionTable } from "./edition-table";
+import { adaptationCount, useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 import { CoverGallery, type CoverGalleryHandle } from "./cover-gallery";
 import { CoverPicker } from "./cover-picker";
 import { useCoverTools } from "./cover-tools";
@@ -143,6 +144,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
         queryFn: async () => (await getApiContent(`user/${user!.id}/work/${workId}/ownership`, user)).data,
         enabled: !!workId && !!user,
     });
+    const adaptations = useWorkAdaptations(work?.id);
     const { data: similar = [] } = useQuery({
         queryKey: ["work", Number(workId), "similar"],
         queryFn: () => fetchSimilarWorks(Number(workId), user),
@@ -357,6 +359,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                                 </>
                             )}
                             {work.misc && <><dt>Lisätietoja</dt><dd className="wn-misc">{work.misc}</dd></>}
+                            {adaptations.length > 0 && <><dt>Sovitukset</dt><dd><a href="#sovitukset">{adaptationCount(adaptations)} ↓</a></dd></>}
                         </dl>
                         {(work.description || subjects.length > 0) && (
                             <div className="wn-descbox">
@@ -434,6 +437,12 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                             picked={picked} open={open} onToggle={toggle}
                             onGallery={covers => gallery.current?.open(covers, 0)} coverTools={coverTools} />
                     )}
+                </section>
+            )}
+
+            {adaptations.length > 0 && (
+                <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
+                    <WorkAdaptations lines={adaptations} variant="identity" />
                 </section>
             )}
 

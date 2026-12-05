@@ -130,7 +130,7 @@ A shared series adaptation shows on every book's own page. The credit line only 
   documented shape, not yet tried: check on the first real key.)
 - **Reading Wikidata:** `https://www.wikidata.org/wiki/Special:EntityData/Q<id>.json` (no key; a User-Agent naming the site, not a person):
   accepted when P31 is a film (Q11424 or a subclass such as animated film Q202866, television film Q506240) or a series
-  (Q5398426, miniseries Q1259759, animated series Q581714); original title = P1476 in the work's original language, else the English
+  (Q5398426, miniseries Q1259759, animated series Q581714, animated television series Q117467246 and the rest of `WIKIDATA_TV`); original title = P1476 in the work's original language, else the English
   label, else any; Finnish title = the `fi` label (equal to the original counts as none); P57 director labels,
   P577 earliest year (film), P449 broadcaster labels, P580/P582 years (series; running when P580 and no P582), P345 IMDb id.
   Not a film or series: stored with `error` and never shown.
@@ -156,7 +156,7 @@ An admin adds an adaptation to a work from its **Wikidata id**:
 - **Button** "Lisää sovitus": on the new work page in the Sovitukset section (or the admin box while the work has none),
   on the old page in the admin SpeedDial. A dialog takes `Q114819` or a Wikidata address.
 - **Read:** the Wikidata item (it must be a film or series, else the dialog says so and saves nothing): its details as
-  today, and its **TMDb** (P4947 / P4983), **IMDb** (P345), **Elonet** (P2346) and **Internet Archive** (P724) ids. For IA
+  today, and its **TMDb** (P4947 / P4983; an item with both takes the id of its own kind: P4983 for a series), **IMDb** (P345), **Elonet** (P2346) and **Internet Archive** (P724) ids. For IA
   only one item: a free copy (public domain or Creative Commons, or in IA's curated `feature_films`, where classics
   often have no licence field), licensed first, then the most downloaded (IA's search API, no key); none without.
 - **Preview** before saving: "Dyyni (Dune), elokuva 1984, David Lynch — lisätään linkit: Wikidata, TMDb, …".

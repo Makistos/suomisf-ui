@@ -149,6 +149,27 @@ A shared series adaptation shows on every book's own page. The credit line only 
     the frontend does the grouping, filtering and series blocks (all in memory: a few hundred works).
   - `GET /api/works/:id/adaptations`: the same lines for one work (empty list when none).
 
+## Lisää sovitus (owner, 2026-12-05; implemented 2026-12-05, plan `../implementation/2026-12-05-lisaa-sovitus.md`)
+
+An admin adds an adaptation to a work from its **Wikidata id**:
+
+- **Button** "Lisää sovitus": on the new work page in the Sovitukset section (or the admin box while the work has none),
+  on the old page in the admin SpeedDial. A dialog takes `Q114819` or a Wikidata address.
+- **Read:** the Wikidata item (it must be a film or series, else the dialog says so and saves nothing): its details as
+  today, and its **TMDb** (P4947 / P4983), **IMDb** (P345), **Elonet** (P2346) and **Internet Archive** (P724) ids. For IA
+  only one item: a free copy (public domain or Creative Commons, or in IA's curated `feature_films`, where classics
+  often have no licence field), licensed first, then the most downloaded (IA's search API, no key); none without.
+- **Preview** before saving: "Dyyni (Dune), elokuva 1984, David Lynch — lisätään linkit: Wikidata, TMDb, …".
+- **Already there:** an adaptation of the work whose Wikidata, TMDb or IMDb id matches is the same one: only the missing
+  links are added (nothing is replaced or removed).
+- **Saved as** ordinary work links (so the work's history shows them) with the source's own address, then read into
+  `adaptation` like any save. The work gets the tag **elokuva** (film) or **tv-sarja** (series) if it has neither
+  (owner: automatically).
+- **Elonet and IA links** are adaptation links too: recognised by address (`elonet.finna.fi/Record/kavi.elonet_elokuva_<id>`,
+  `archive.org/details/<id>`), joined to the line whose Wikidata item has that id (ids stored from the Wikidata read:
+  new column `adaptation.ext_ids`), shown on the line, and left out of the work's own link list like the others.
+- Yle Areena (P3414) later: one entry in the same source list.
+
 ## Not now
 
 Short stories; plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other

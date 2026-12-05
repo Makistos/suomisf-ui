@@ -1,0 +1,126 @@
+import "./sovitukset.css";
+
+import { useMemo, useState } from "react";
+import { Dialog } from "primereact/dialog";
+import { Button } from "primereact/button";
+import { InputText } from "primereact/inputtext";
+
+import { postApiContent } from "@services/user-service";
+import { getCurrenUser } from "@services/auth-service";
+import type { AdaptationLine } from "./types";
+import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
+
+/** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
+interface AddPreview {
+    qid: string;
+    kind: "film" | "tv";
+    title_fi: string | null;
+    orig_title: string;
+    year_start: number | null;
+    year_end: number | null;
+    running: boolean;
+    directors: string[];
+    channels: string[];
+    existing: boolean;
+    links_to_add: { source: AdaptationLine["links"][number]["source"]; url: string }[];
+    tag_to_add: "elokuva" | "tv-sarja" | null;
+    saved: boolean;
+}
+
+const LINK_NAME = { tmdb: "TMDb", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive" } as const;
+
+/** postApiContent rejects with { response: the server's answer as JSON text, status }: its data.msg is the reason. */
+const errorText = (e: unknown) => {
+    try {
+        const msg = JSON.parse((e as { response: string }).response)?.data?.msg;
+        if (typeof msg === "string" && msg) return msg;
+    } catch { /* not JSON: the general message */ }
+    return "Haku epäonnistui. Yritä uudelleen.";
+};
+
+/**
+ * Lisää sovitus (sovitukset.md): a Wikidata id in, the item's details and the links the work lacks as a preview, then
+ * Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again on save.
+ */
+export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
+    { workId: number | string; visible: boolean; onHide: () => void; onAdded: () => void }) => {
+    const user = useMemo(() => getCurrenUser(), []);
+    const [qid, setQid] = useState("");
+    const [preview, setPreview] = useState<AddPreview | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    const send = async (save: boolean): Promise<AddPreview | null> => {
+        setBusy(true);
+        setError(null);
+        try {
+            return (await postApiContent(`works/${workId}/adaptations/wikidata`, { qid, save }, user)).response as unknown as AddPreview;
+        } catch (e) {
+            setError(errorText(e));
+            setPreview(null);
+            return null;
+        } finally {
+            setBusy(false);
+        }
+    };
+    const fetchPreview = async () => setPreview(await send(false));
+    const save = async () => {
+        if (await send(true)) {
+            onAdded();
+            close();
+        }
+    };
+    const close = () => {
+        setQid("");
+        setPreview(null);
+        setError(null);
+        onHide();
+    };
+    const nothingToAdd = preview !== null && preview.links_to_add.length === 0 && !preview.tag_to_add;
+
+    let details: string | null = null;
+    if (preview) {
+        const asLine = { ...preview, links: [], key: "", read: true, tmdb_data: false } as AdaptationLine;
+        const who = (preview.kind === "tv" ? preview.channels : preview.directors).join(", ");
+        details = [adaptationTitle(asLine), preview.kind === "tv" ? "tv-sarja" : "elokuva", adaptationYears(asLine), who]
+            .filter(Boolean).join(" · ");
+    }
+
+    return (
+        <Dialog header="Lisää sovitus" visible={visible} onHide={close} className="w-full md:w-30rem" blockScroll
+            footer={<Button type="button" label="Tallenna" icon="pi pi-check" disabled={!preview || nothingToAdd || busy} onClick={save} />}>
+            <form className="sv-add" onSubmit={e => { e.preventDefault(); void fetchPreview(); }}>
+                <label htmlFor="sv-add-qid">Wikidata-tunniste</label>
+                <div className="sv-add-row">
+                    <InputText id="sv-add-qid" value={qid} placeholder="Q114819" aria-label="Wikidata-tunniste"
+                        onChange={e => { setQid(e.target.value); setPreview(null); }} />
+                    <Button type="submit" label="Hae" icon="pi pi-search" outlined disabled={!qid.trim() || busy} loading={busy && !preview} />
+                </div>
+                <p className="sv-add-hint">Elokuvan tai tv-sarjan Wikidata-tunniste tai -osoite.</p>
+            </form>
+            {error && <p className="sv-add-error" role="alert">{error}</p>}
+            {preview && (
+                <div className="sv-add-preview">
+                    <p className="sv-add-title">{details}</p>
+                    {preview.existing && <p>Sovitus on jo teoksella: lisätään vain puuttuvat linkit.</p>}
+                    {preview.links_to_add.length > 0
+                        ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_NAME[l.source]).join(", ")}</p>
+                        : <p>Kaikki linkit ovat jo teoksella.</p>}
+                    {preview.tag_to_add && <p>Teokselle lisätään asiasana {preview.tag_to_add}.</p>}
+                    {nothingToAdd && <p>Ei lisättävää.</p>}
+                </div>
+            )}
+        </Dialog>
+    );
+};
+
+/** The "Lisää sovitus" button with its dialog; onAdded refreshes the work. */
+export const AddAdaptationButton = ({ workId, onAdded, className }: { workId: number | string; onAdded: () => void; className?: string }) => {
+    const [open, setOpen] = useState(false);
+    return (
+        <>
+            <Button type="button" label="Lisää sovitus" icon="pi pi-video" size="small" outlined className={className} onClick={() => setOpen(true)} />
+            <AddAdaptationDialog workId={workId} visible={open} onHide={() => setOpen(false)} onAdded={onAdded} />
+        </>
+    );
+};

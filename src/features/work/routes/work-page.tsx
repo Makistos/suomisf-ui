@@ -49,6 +49,7 @@ import { AwardedForm } from "@features/award/components/awarded-form";
 import { AntikvaariProductPicker } from "../components/antikvaari-product-picker";
 import { useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
+import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
 export interface WorkProps {
     work: Work,
     detailLevel?: string,
@@ -264,6 +265,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
     });
 
     const adaptations = useWorkAdaptations(workId);
+    const [addAdaptation, setAddAdaptation] = useState(false);
     const { data: editionPrices } = useQuery<Record<number, EditionPrice>>({
         queryKey: ['work', workId, 'edition-prices', user?.id],
         queryFn: async () => {
@@ -282,6 +284,11 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                 setFormData(null);
                 setEditVisible(true);
             }
+        },
+        {
+            label: 'Lisää sovitus',
+            icon: 'fa-solid fa-film',
+            command: () => setAddAdaptation(true)
         },
         {
             label: 'Muokkaa',
@@ -539,6 +546,10 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
         <main className="work-page">
             <Toast ref={toastRef} />
             <ConfirmDialog />
+            {workId && (
+                <AddAdaptationDialog workId={workId} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
+                    onAdded={() => queryClient.invalidateQueries({ queryKey: ['work', workId] })} />
+            )}
             {/* Add SpeedDial */}
             {isAdmin(user) && (
                 <>

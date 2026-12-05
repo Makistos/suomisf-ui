@@ -2,7 +2,7 @@ import type { AdaptationLine } from "./types";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { TvIcon } from "./tv-icon";
 
-const LINK_LABEL = { tmdb: "TMDb", wikidata: "Wikidata", imdb: "IMDb" } as const;
+const LINK_LABEL = { tmdb: "TMDb", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive" } as const;
 
 const Icon = ({ line }: { line: AdaptationLine }) => {
     if (line.kind === "tv") return <TvIcon />;

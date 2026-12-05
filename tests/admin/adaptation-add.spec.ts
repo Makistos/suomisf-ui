@@ -1,0 +1,83 @@
+import { test, expect } from '../fixtures/auth';
+import { Page, Route } from '@playwright/test';
+
+// Lisää sovitus (docs/ui-redesign/pages/sovitukset.md). The backend's answers are stand-ins (page.route): the backend's
+// own tests cover reading Wikidata; here the dialog: preview, save, errors, and the section refreshing after a save.
+const PREVIEW = {
+    qid: 'Q114819', kind: 'film', title_fi: 'Dyyni', orig_title: 'Dune', year_start: 1984, year_end: null, running: false,
+    directors: ['David Lynch'], channels: [], existing: false, tag_to_add: 'elokuva', saved: false,
+    links_to_add: [
+        { source: 'wikidata', url: 'https://www.wikidata.org/wiki/Q114819' },
+        { source: 'elonet', url: 'https://elonet.finna.fi/Record/kavi.elonet_elokuva_115493' },
+        { source: 'archive', url: 'https://archive.org/details/lost_world' },
+    ],
+};
+
+async function answerAdd(page: Page, workId: number, sent: { qid: string; save: boolean }[], status = 200, body: object = PREVIEW) {
+    await page.route(`**/api/works/${workId}/adaptations/wikidata`, async (route: Route) => {
+        const data = route.request().postDataJSON();
+        sent.push(data);
+        await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(status === 200 ? { ...body, saved: !!data.save } : body) });
+    });
+}
+
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Lisää sovitus' });
+
+test('new work page: Lisää sovitus previews the Wikidata item, saves it and refreshes the section', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    await answerAdd(page, 5332, sent);
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5332');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('q114819');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    const preview = dialog(page).locator('.sv-add-preview');
+    await expect(preview).toContainText('Dyyni (Dune)');
+    await expect(preview).toContainText('elokuva');
+    await expect(preview).toContainText('1984');
+    await expect(preview).toContainText('David Lynch');
+    await expect(preview).toContainText('Lisätään linkit: Wikidata, Elonet, Internet Archive');
+    await expect(preview).toContainText('Teokselle lisätään asiasana elokuva.');
+    expect(sent).toEqual([{ qid: 'q114819', save: false }]);
+    const refetch = page.waitForRequest(r => r.url().endsWith('/api/works/5332/adaptations') && r.method() === 'GET');
+    await dialog(page).getByRole('button', { name: 'Tallenna' }).click();
+    await expect(dialog(page)).toBeHidden();
+    expect(sent[1]).toEqual({ qid: 'q114819', save: true });
+    await refetch;
+});
+
+test('Lisää sovitus shows the error the backend gives, and Tallenna waits for a preview', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    await answerAdd(page, 5332, sent, 400, { msg: 'Anna Wikidata-tunniste (esim. Q114819).' });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5332');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await expect(dialog(page).getByRole('button', { name: 'Tallenna' })).toBeDisabled();
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Dune');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(dialog(page).getByRole('alert')).toHaveText('Anna Wikidata-tunniste (esim. Q114819).');
+    await expect(dialog(page).getByRole('button', { name: 'Tallenna' })).toBeDisabled();
+});
+
+test('new work page without adaptations: the button is in the admin box', async ({ adminPage: page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/4470');
+    await expect(page.locator('.wn-adminbox').getByRole('button', { name: 'Lisää sovitus' })).toBeVisible({ timeout: 20000 });
+});
+
+test('old work page: the SpeedDial has Lisää sovitus', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    await answerAdd(page, 2949, sent);
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'nykyinen'));
+    await page.goto('/works/2949');
+    await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
+    await page.locator('a.p-speeddial-action[aria-label="Lisää sovitus"]').click();
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q114819');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(dialog(page).locator('.sv-add-preview')).toContainText('Dyyni (Dune)');
+});

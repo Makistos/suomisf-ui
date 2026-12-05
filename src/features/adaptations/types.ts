@@ -10,7 +10,7 @@ export interface AdaptationLine {
     running: boolean;
     directors: string[];
     channels: string[];
-    links: { source: 'tmdb' | 'wikidata' | 'imdb'; url: string }[];
+    links: { source: 'tmdb' | 'wikidata' | 'imdb' | 'elonet' | 'archive'; url: string }[];
     /** False for an item not read yet or whose read failed, and for an IMDb-only line. */
     read: boolean;
     /** The details came from TMDb: show the TMDb credit. */

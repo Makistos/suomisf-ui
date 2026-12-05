@@ -37,6 +37,7 @@ import { readViewState, rememberViewState, withViewState, WorkViewState } from "
 import { EditionTable } from "./edition-table";
 import { adaptationCount, useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
+import { AddAdaptationButton } from "../../adaptations/add-adaptation-dialog";
 import { CoverGallery, type CoverGalleryHandle } from "./cover-gallery";
 import { CoverPicker } from "./cover-picker";
 import { useCoverTools } from "./cover-tools";
@@ -235,6 +236,11 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                         <KirjasampoTagImport work={work} user={user}
                             onImported={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })}
                             onLinkAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                        {/* Lisää sovitus here while the work has no Sovitukset section to hold it */}
+                        {adaptations.length === 0 && (
+                            <AddAdaptationButton workId={workId!} className="mt-2"
+                                onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                        )}
                     </div>
                 </section>
             )}
@@ -445,7 +451,8 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
 
             {adaptations.length > 0 && (
                 <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
-                    <WorkAdaptations lines={adaptations} variant="identity" />
+                    <WorkAdaptations lines={adaptations} variant="identity"
+                        action={admin && <AddAdaptationButton workId={workId!} onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />} />
                 </section>
             )}
 

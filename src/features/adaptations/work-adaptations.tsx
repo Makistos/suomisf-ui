@@ -9,8 +9,12 @@ import type { AdaptationLine } from "./types";
 import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
 
-/** The work's adaptation lines (GET works/:id/adaptations); [] while loading, on error and for none. */
-export const useWorkAdaptations = (workId: number | undefined): AdaptationLine[] => {
+/**
+ * The work's adaptation lines (GET works/:id/adaptations); [] while loading, on error and for none.
+ * `workId` is the page's own id (the route's string), so the page's invalidation of ["work", workId] after a save
+ * refreshes these lines too.
+ */
+export const useWorkAdaptations = (workId: string | number | undefined): AdaptationLine[] => {
     const { data } = useQuery({
         queryKey: ["work", workId, "adaptations"],
         queryFn: async (): Promise<AdaptationLine[]> => (await getApiContent(`works/${workId}/adaptations`, getCurrenUser())).data,

@@ -262,7 +262,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
         enabled: !!workId, // Add this to prevent the query from running when workId is undefined
     });
 
-    const adaptations = useWorkAdaptations(workData?.id);
+    const adaptations = useWorkAdaptations(workId);
     const { data: editionPrices } = useQuery<Record<number, EditionPrice>>({
         queryKey: ['work', workId, 'edition-prices', user?.id],
         queryFn: async () => {

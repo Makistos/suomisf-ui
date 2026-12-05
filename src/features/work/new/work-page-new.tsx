@@ -144,7 +144,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
         queryFn: async () => (await getApiContent(`user/${user!.id}/work/${workId}/ownership`, user)).data,
         enabled: !!workId && !!user,
     });
-    const adaptations = useWorkAdaptations(work?.id);
+    const adaptations = useWorkAdaptations(workId);
     const { data: similar = [] } = useQuery({
         queryKey: ["work", Number(workId), "similar"],
         queryFn: () => fetchSimilarWorks(Number(workId), user),

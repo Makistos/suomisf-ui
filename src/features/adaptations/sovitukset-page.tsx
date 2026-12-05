@@ -27,23 +27,28 @@ const fetchAdaptations = async (): Promise<AdaptationWork[]> =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** A year range as two number fields; applied when a field is left (blur or Enter). */
+/**
+ * A year range as two number fields, applied when focus leaves both (or on Enter): moving from "alkaen" to "asti" is
+ * not yet a change, so a typed range is one step in the history. Keyed by the URL's range (see Filters), so Back and
+ * Forward show the range of that step.
+ */
 const YearRangeField = ({ label, value, onChange }: { label: string; value: YearRange | null; onChange: (r: YearRange | null) => void }) => {
     const [from, setFrom] = useState(value ? String(value.from) : "");
     const [to, setTo] = useState(value ? String(value.to) : "");
     const apply = () => {
         const f = Number(from), t = Number(to);
-        onChange(from || to ? { from: from ? f : 0, to: to ? t : 9999 } : null);
+        const next = from || to ? { from: from ? f : 0, to: to ? t : 9999 } : null;
+        if (JSON.stringify(next) !== JSON.stringify(value)) onChange(next);
     };
     const key = (e: React.KeyboardEvent) => { if (e.key === "Enter") apply(); };
     return (
-        <fieldset className="sv-years">
+        <fieldset className="sv-years" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) apply(); }}>
             <legend>{label}</legend>
             <input type="number" inputMode="numeric" aria-label={`${label} alkaen`} placeholder="alkaen" value={from}
-                onChange={e => setFrom(e.target.value)} onBlur={apply} onKeyDown={key} />
+                onChange={e => setFrom(e.target.value)} onKeyDown={key} />
             <span aria-hidden="true">–</span>
             <input type="number" inputMode="numeric" aria-label={`${label} asti`} placeholder="asti" value={to}
-                onChange={e => setTo(e.target.value)} onBlur={apply} onKeyDown={key} />
+                onChange={e => setTo(e.target.value)} onKeyDown={key} />
         </fieldset>
     );
 };
@@ -58,8 +63,10 @@ const Filters = ({ f, update, genres }: { f: AdaptationFilters; update: Update; 
             onChange={e => update({ ohjaaja: e.target.value }, { replace: true })} />
         <Dropdown className="sv-genre" value={f.genre} options={genres} optionLabel="label" optionValue="value" showClear
             placeholder="Genre" aria-label="Genre" ariaLabel="Genre" onChange={e => update({ genre: e.value ?? null })} />
-        <YearRangeField label="Teoksen vuosi" value={f.teosvuosi} onChange={r => update({ teosvuosi: r })} />
-        <YearRangeField label="Sovituksen vuosi" value={f.sovitusvuosi} onChange={r => update({ sovitusvuosi: r })} />
+        <YearRangeField key={`t${JSON.stringify(f.teosvuosi)}`} label="Teoksen vuosi" value={f.teosvuosi}
+            onChange={r => update({ teosvuosi: r })} />
+        <YearRangeField key={`s${JSON.stringify(f.sovitusvuosi)}`} label="Sovituksen vuosi" value={f.sovitusvuosi}
+            onChange={r => update({ sovitusvuosi: r })} />
     </>
 );
 

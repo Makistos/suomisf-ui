@@ -141,3 +141,25 @@ test('the old work page has a Sovitukset tab with the lines, only when there are
     await expect(page.getByRole('tab', { name: 'Painokset' })).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole('tab', { name: 'Sovitukset' })).toHaveCount(0);
 });
+
+test('the year fields follow Back and Forward', async ({ page }) => {
+    await open(page);
+    const from = page_(page).getByRole('spinbutton', { name: 'Teoksen vuosi alkaen' });
+    const to = page_(page).getByRole('spinbutton', { name: 'Teoksen vuosi asti' });
+    await from.fill('1970');
+    await to.fill('1980');
+    await to.press('Tab');
+    await expect(page).toHaveURL(/teosvuosi=1970-1980/);
+    // as a person would: Back once the filtered list is there
+    await expect(page_(page).locator('h2.sv-author')).toHaveText(['Douglas Adams', 'Stephen King']);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/teosvuosi=/);
+    await expect(from).toHaveValue('');
+    await expect(to).toHaveValue('');
+    // leaving an empty field does not bring the old range back
+    await from.focus();
+    await from.press('Tab');
+    await expect(page).not.toHaveURL(/teosvuosi=/);
+    await page.goForward();
+    await expect(from).toHaveValue('1970');
+});

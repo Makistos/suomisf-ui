@@ -6,6 +6,7 @@ import { isAdmin } from "@features/user/utils/is-admin";
 import { LoadError } from "@components/load-error";
 import { RandomIncompleteWorks } from "../components/random-incomplete-works";
 import { KirjasampoUnimportedWorks } from "../components/kirjasampo-unimported-works";
+import { AdaptationLinkMissingWorks } from "../components/adaptation-link-missing-works";
 import { WorkLinkSources } from "../components/work-link-sources";
 import { SimilarTags } from "../components/similar-tags";
 
@@ -27,6 +28,9 @@ export const AdminPage = () => {
                 </Card>
                 <Card title="Kirjasampo-asiasanat tuomatta">
                     <KirjasampoUnimportedWorks />
+                </Card>
+                <Card title="Sovitukset: linkit puuttuvat">
+                    <AdaptationLinkMissingWorks />
                 </Card>
                 <Card title="Samankaltaiset asiasanat">
                     <SimilarTags />

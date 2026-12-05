@@ -9,6 +9,7 @@ import { isAdmin } from "@features/user/utils/is-admin";
 import { LoadError } from "@components/load-error";
 import { RandomIncompleteWorks } from "../components/random-incomplete-works";
 import { KirjasampoUnimportedWorks } from "../components/kirjasampo-unimported-works";
+import { AdaptationLinkMissingWorks } from "../components/adaptation-link-missing-works";
 import { SimilarTags } from "../components/similar-tags";
 import { WorkLinkSources } from "../components/work-link-sources";
 import { FeedbackAdmin } from "@features/feedback/admin/feedback-admin";
@@ -22,6 +23,7 @@ const TOOLS = [
     { slug: "palaute", title: "Palaute", about: "Käyttäjien ja vierailijoiden viestit ylläpidolle.", Tool: FeedbackAdmin },
     { slug: "keskeneraiset", title: "Satunnainen keskeneräinen teos", about: "Teoksia, joilta puuttuu tietoja, satunnaisessa järjestyksessä.", Tool: RandomIncompleteWorks },
     { slug: "kirjasampo", title: "Kirjasampo-asiasanat tuomatta", about: "Kirjasampoon linkitetyt teokset, joiden asiasanoja ei ole tuotu.", Tool: KirjasampoUnimportedWorks },
+    { slug: "sovituslinkit", title: "Sovitukset: linkit puuttuvat", about: "Elokuva- tai tv-sarja-asiasanan teokset ilman TMDb-, IMDb- tai Wikidata-linkkiä.", Tool: AdaptationLinkMissingWorks },
     { slug: "asiasanaparit", title: "Samankaltaiset asiasanat", about: "Ehdotetut asiasanaparit: yhdistä, hylkää tai merkitse liittyviksi.", Tool: SimilarTags },
     { slug: "linkkilahteet", title: "Teosten linkkien lähteet", about: "Mistä teosten linkit tulevat, lähteittäin.", Tool: WorkLinkSources },
 ] as const;

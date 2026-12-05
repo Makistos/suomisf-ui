@@ -45,8 +45,8 @@ test('the admin page opens from the Ylläpito menu', async ({ adminPage }) => {
     await adminPage.getByRole('menuitem', { name: 'Ylläpitotyökalut' }).click();
     await expect(adminPage).toHaveURL(/\/admin$/);
     await expect(adminPage.getByRole('heading', { name: 'Ylläpito', level: 1 })).toBeVisible();
-    const titles = ['Satunnainen keskeneräinen teos', 'Kirjasampo-asiasanat tuomatta', 'Samankaltaiset asiasanat',
-        'Teosten linkkien lähteet'];
+    const titles = ['Satunnainen keskeneräinen teos', 'Kirjasampo-asiasanat tuomatta', 'Sovitukset: linkit puuttuvat',
+        'Samankaltaiset asiasanat', 'Teosten linkkien lähteet'];
     for (const title of titles) {
         await expect(card(adminPage, title)).toBeVisible();
     }
@@ -80,6 +80,22 @@ test('Kirjasampo search lists linked works whose tags were never imported', asyn
         const work = await getWork(adminPage, id);
         expect(work.links.some((l: WorkLink) => l.link.includes('kirjasampo.fi'))).toBe(true);
         expect(work.kirjasampo_imported).toBeNull();
+    }
+});
+
+// Sovitukset: works tagged elokuva (401) or tv-sarja (424) without a TMDb, IMDb or Wikidata link to read from.
+test('Sovituslinkit puuttuvat lists works with a Sovitukset tag and no TMDb, IMDb or Wikidata link', async ({ adminPage }) => {
+    await adminPage.goto('/admin');
+    const search = card(adminPage, 'Sovitukset: linkit puuttuvat');
+    await search.getByLabel('Lukumäärä').fill('5');
+    await search.getByRole('button', { name: 'Hae teoksia' }).click();
+    await expect(search.getByText(/\(5 näytetty, [\d\s ]+ yhteensä\)/)).toBeVisible({ timeout: 20000 });
+    const ids = await listedWorkIds(adminPage, 'Sovitukset: linkit puuttuvat');
+    expect(ids).toHaveLength(5);
+    for (const id of ids) {
+        const work = await getWork(adminPage, id);
+        expect(work.tags.some((t: { id: number }) => t.id === 401 || t.id === 424)).toBe(true);
+        expect(work.links.some((l: WorkLink) => /themoviedb\.org|imdb\.com|wikidata\.org/i.test(l.link))).toBe(false);
     }
 });
 

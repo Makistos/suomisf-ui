@@ -1,0 +1,398 @@
+[
+ {
+  "id": 2949,
+  "title": "Dyyni. Ensimmäinen osa: Dyyni",
+  "pubyear": 1965,
+  "author_str": "Herbert, Frank",
+  "genres": [
+   {
+    "abbr": "SF",
+    "name": "Science fiction"
+   }
+  ],
+  "bookseries": {
+   "id": 620,
+   "name": "Dyyni"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:movie/841",
+    "kind": "film",
+    "title_fi": "Dyyni",
+    "orig_title": "Dune",
+    "year_start": 1984,
+    "year_end": null,
+    "running": false,
+    "directors": [
+     "David Lynch"
+    ],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/841"
+     },
+     {
+      "source": "imdb",
+      "url": "https://www.imdb.com/title/tt0087182/"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ },
+ {
+  "id": 2950,
+  "title": "Dyyni. Toinen osa: Muad'Dib",
+  "pubyear": 1965,
+  "author_str": "Herbert, Frank",
+  "genres": [
+   {
+    "abbr": "SF",
+    "name": "Science fiction"
+   }
+  ],
+  "bookseries": {
+   "id": 620,
+   "name": "Dyyni"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:movie/841",
+    "kind": "film",
+    "title_fi": "Dyyni",
+    "orig_title": "Dune",
+    "year_start": 1984,
+    "year_end": null,
+    "running": false,
+    "directors": [
+     "David Lynch"
+    ],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/841"
+     },
+     {
+      "source": "imdb",
+      "url": "https://www.imdb.com/title/tt0087182/"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ },
+ {
+  "id": 5332,
+  "title": "Dyyni",
+  "pubyear": 1965,
+  "author_str": "Herbert, Frank",
+  "genres": [
+   {
+    "abbr": "SF",
+    "name": "Science fiction"
+   }
+  ],
+  "bookseries": {
+   "id": 620,
+   "name": "Dyyni"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:movie/841",
+    "kind": "film",
+    "title_fi": "Dyyni",
+    "orig_title": "Dune",
+    "year_start": 1984,
+    "year_end": null,
+    "running": false,
+    "directors": [
+     "David Lynch"
+    ],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/841"
+     },
+     {
+      "source": "imdb",
+      "url": "https://www.imdb.com/title/tt0087182/"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   },
+   {
+    "key": "tmdb:tv/6006",
+    "kind": "tv",
+    "title_fi": null,
+    "orig_title": "Frank Herbert's Dune",
+    "year_start": 2000,
+    "year_end": 2000,
+    "running": false,
+    "directors": [],
+    "channels": [
+     "Sci Fi Channel"
+    ],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/tv/6006"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ },
+ {
+  "id": 3653,
+  "title": "Hohto",
+  "pubyear": 1977,
+  "author_str": "King, Stephen",
+  "genres": [
+   {
+    "abbr": "K",
+    "name": "Kauhu"
+   }
+  ],
+  "bookseries": null,
+  "cover": {
+   "image_src": "/static/images/books/King_Hohto.jpg",
+   "thumb_src": "/static/images/books/King_Hohto.jpg"
+  },
+  "lines": [
+   {
+    "key": "tmdb:movie/694",
+    "kind": "film",
+    "title_fi": "Hohto",
+    "orig_title": "The Shining",
+    "year_start": 1980,
+    "year_end": null,
+    "running": false,
+    "directors": [
+     "Stanley Kubrick"
+    ],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/694"
+     },
+     {
+      "source": "imdb",
+      "url": "https://www.imdb.com/title/tt0081505/"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   },
+   {
+    "key": "imdb:tt0118460",
+    "kind": null,
+    "title_fi": null,
+    "orig_title": null,
+    "year_start": null,
+    "year_end": null,
+    "running": false,
+    "directors": [],
+    "channels": [],
+    "links": [
+     {
+      "source": "imdb",
+      "url": "https://www.imdb.com/title/tt0118460/"
+     }
+    ],
+    "read": false,
+    "tmdb_data": false
+   }
+  ]
+ },
+ {
+  "id": 4275,
+  "title": "Linnunradan käsikirja liftareille",
+  "pubyear": 1979,
+  "author_str": "Adams, Douglas",
+  "genres": [
+   {
+    "abbr": "SF",
+    "name": "Science fiction"
+   }
+  ],
+  "bookseries": {
+   "id": 519,
+   "name": "Linnunradan käsikirja liftareille"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:tv/1918",
+    "kind": "tv",
+    "title_fi": "Linnunradan käsikirja liftareille",
+    "orig_title": "The Hitchhiker's Guide to the Galaxy",
+    "year_start": 1981,
+    "year_end": 1981,
+    "running": false,
+    "directors": [],
+    "channels": [
+     "BBC Two"
+    ],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/tv/1918"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   },
+   {
+    "key": "tmdb:movie/7453",
+    "kind": "film",
+    "title_fi": "Linnunradan käsikirja liftareille",
+    "orig_title": "The Hitchhiker's Guide to the Galaxy",
+    "year_start": 2005,
+    "year_end": null,
+    "running": false,
+    "directors": [
+     "Garth Jennings"
+    ],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/7453"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ },
+ {
+  "id": 3272,
+  "title": "Teemestarin kirja",
+  "pubyear": 2012,
+  "author_str": "Itäranta, Emmi",
+  "genres": [
+   {
+    "abbr": "SF",
+    "name": "Science fiction"
+   }
+  ],
+  "bookseries": null,
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:movie/800001",
+    "kind": "film",
+    "title_fi": null,
+    "orig_title": null,
+    "year_start": null,
+    "year_end": null,
+    "running": false,
+    "directors": [],
+    "channels": [],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/movie/800001"
+     }
+    ],
+    "read": false,
+    "tmdb_data": false
+   }
+  ]
+ },
+ {
+  "id": 9001,
+  "title": "Kuvitteellinen jatko-osa",
+  "pubyear": 2010,
+  "author_str": "Testaaja, Tiina",
+  "genres": [
+   {
+    "abbr": "F",
+    "name": "Fantasia"
+   }
+  ],
+  "bookseries": {
+   "id": 9100,
+   "name": "Testisarja"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:tv/94997",
+    "kind": "tv",
+    "title_fi": "Lohikäärmeen talo",
+    "orig_title": "House of the Dragon",
+    "year_start": 2022,
+    "year_end": null,
+    "running": true,
+    "directors": [],
+    "channels": [
+     "HBO"
+    ],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/tv/94997"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ },
+ {
+  "id": 9002,
+  "title": "Romaani ja elokuvaromaani",
+  "pubyear": 2011,
+  "author_str": "Testaaja, Tiina",
+  "genres": [
+   {
+    "abbr": "F",
+    "name": "Fantasia"
+   }
+  ],
+  "bookseries": {
+   "id": 9200,
+   "name": "Toinen sarja"
+  },
+  "cover": null,
+  "lines": [
+   {
+    "key": "tmdb:tv/94997",
+    "kind": "tv",
+    "title_fi": "Lohikäärmeen talo",
+    "orig_title": "House of the Dragon",
+    "year_start": 2022,
+    "year_end": null,
+    "running": true,
+    "directors": [],
+    "channels": [
+     "HBO"
+    ],
+    "links": [
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/tv/94997"
+     },
+     {
+      "source": "tmdb",
+      "url": "https://www.themoviedb.org/tv/94997-house-of-the-dragon"
+     }
+    ],
+    "read": true,
+    "tmdb_data": true
+   }
+  ]
+ }
+]

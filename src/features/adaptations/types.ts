@@ -22,8 +22,9 @@ export interface AdaptationLine {
     running: boolean;
     directors: string[];
     channels: string[];
-    /** `inherited` (edit data only): the link is the series' or the story's, edited on its page. */
-    links: { source: AdaptationSource; url: string; inherited?: boolean }[];
+    /** Edit data only: `inherited`, a series or story of the work holds the link (also when the work holds it too), edited on
+     * its page; `own`, the page's owner holds it. */
+    links: { source: AdaptationSource; url: string; inherited?: boolean; own?: boolean }[];
     /** False for an item not read yet or whose read failed, and for an IMDb-only line. */
     read: boolean;
     /** The details came from TMDb: show the TMDb credit. */

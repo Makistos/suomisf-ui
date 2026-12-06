@@ -144,7 +144,7 @@ test.describe('work pages', () => {
         await expect(page.locator('.sv-embed .sv-line')).toHaveText([new RegExp(`${FILM_TEXT.source}[\\s\\S]*Kirjasarjan sovitus: Spiderwickin kronikat`)]);
     });
 
-    test('a work\'s Muokkaa sovituksia: the series\' link greyed, the work\'s own link removable, details read-only', async ({ adminPage: page }) => {
+    test('a work\'s Muokkaa sovituksia: the series\' links greyed, the work\'s copy of one removable, details read-only', async ({ adminPage: page }) => {
         test.setTimeout(60_000);
         const sent: object[] = [];
         let editData: unknown = null;
@@ -163,9 +163,15 @@ test.describe('work pages', () => {
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
         await card.getByRole('button', { name: 'Muokkaa' }).click();
-        const inherited = card.getByRole('textbox', { name: 'Kirjasarjan linkki 1' });
+        // the TMDb link is both the work's and the series': shown as the series', with a remove button for the work's copy
+        const shared = card.getByRole('textbox', { name: 'Kirjasarjan linkki 1' });
+        await expect(shared).toHaveValue(TMDB);
+        await expect(shared).toBeDisabled();
+        const inherited = card.getByRole('textbox', { name: 'Kirjasarjan linkki 2' });
         await expect(inherited).toHaveValue(IMDB);
         await expect(inherited).toBeDisabled();
+        await expect(card.getByRole('button', { name: 'Poista teoksen oma linkki' })).toHaveCount(1);
+        await expect(card.getByRole('textbox', { name: 'Linkki 1', exact: true })).toHaveCount(0);
         await expect(card.getByRole('link', { name: 'Muokkaa kirjasarjan sivulla' }).first()).toHaveAttribute('href', `/bookseries/${SERIES}`);
         await expect(card.getByRole('textbox', { name: 'Suomeksi' })).toBeDisabled();
         await expect(card.getByRole('group', { name: 'Tyyppi' }).getByRole('button', { name: 'Tv-sarja' })).toBeDisabled();
@@ -173,15 +179,34 @@ test.describe('work pages', () => {
         await expect(card.getByRole('button', { name: 'Poista sovitus' })).toBeVisible();
         await expectAccessible(page, { include: '.p-dialog' });
 
-        const own = card.getByRole('textbox', { name: 'Linkki 1', exact: true });
-        await expect(own).toHaveValue(TMDB);
-        await card.getByRole('button', { name: 'Poista linkki 1' }).click();
-        await expect(own).toHaveCount(0);
+        await card.getByRole('button', { name: 'Poista teoksen oma linkki' }).click();
+        await expect(card.getByRole('button', { name: 'Poista teoksen oma linkki' })).toHaveCount(0);
+        await expect(card).toContainText('Teoksen oma linkki poistetaan');
         await card.getByRole('button', { name: 'Tallenna' }).click();
         await expect(card.getByRole('button', { name: 'Tallenna' })).toHaveCount(0);
         expect(sent).toEqual([{ key: 'tmdb:movie/8204', links: [IMDB], overrides: {} }]);
         // the page reads the form again after the save: let that request go before the test ends
         await page.unrouteAll({ behavior: 'ignoreErrors' });
+    });
+
+    test('a work line whose every series link is also the work\'s own: still locked as the series\' film', async ({ adminPage: page }) => {
+        // stand-in edit data: the line as 5250's with the series' IMDb link left out (only the shared TMDb link)
+        await page.route(`**/api/works/${OWN_AND_SERIES}/adaptations/edit`, async (route: Route) => {
+            const resp = await route.fetch();
+            const body = await resp.json();
+            const lines = (body.response ?? body) as { links: { url: string }[] }[];
+            for (const line of lines) line.links = line.links.filter(l => l.url !== IMDB);
+            await route.fulfill({ response: resp, json: body });
+        });
+        await version(page, 'suomisf.workPageVersion', 'uusi');
+        await page.goto(`/works/${OWN_AND_SERIES}`);
+        await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
+        const card = filmCard(page);
+        await card.getByRole('button', { name: 'Muokkaa' }).click();
+        await expect(card.getByRole('textbox', { name: 'Kirjasarjan linkki 1' })).toHaveValue(TMDB);
+        await expect(card.getByRole('button', { name: 'Poista teoksen oma linkki' })).toBeVisible();
+        await expect(card.getByRole('textbox', { name: 'Suomeksi' })).toBeDisabled();
+        await expect(card.getByText('Tiedot:')).toBeVisible();
     });
 
     test('a work whose line is only the series\': listed greyed, edited on the series page', async ({ adminPage: page }) => {

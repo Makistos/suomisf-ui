@@ -29,9 +29,9 @@ const KIND_OPTIONS = [
 /** postApiContent / putApiContent reject with { status }: 409 means another admin changed the line. */
 const statusOf = (e: unknown) => (e as { status?: number })?.status;
 
-/** A line with a link of the work's series or story: its details and those links are edited on that page. */
-const isLocked = (line: EditableAdaptationLine | null) => !!line?.links.some(l => l.inherited);
-const hasOwnLinks = (line: EditableAdaptationLine) => line.links.some(l => !l.inherited);
+/** A work's line shown through its series or story (`via`): its details and the links held there are edited on that page. */
+const isLocked = (line: EditableAdaptationLine | null) => !!line?.via;
+const hasOwnLinks = (line: EditableAdaptationLine) => line.links.some(l => l.own);
 
 /** "Muokkaa kirjasarjan sivulla" ("… novellin sivulla"), a link to the page holding the inherited links. */
 const EditElsewhere = ({ via }: { via: AdaptationVia | null | undefined }) => {
@@ -69,7 +69,10 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
     const user = useMemo(() => getCurrenUser(), []);
     const source = line ? line.source_data : EMPTY_FIELDS;
     const locked = isLocked(line);
-    const inherited = line ? line.links.filter(l => l.inherited).map(l => l.url) : [];
+    // greyed: the links the series (or story) holds; the work's own copy of one of them may still be removed
+    const inherited = line ? line.links.filter(l => l.inherited) : [];
+    const [dropped, setDropped] = useState<string[]>([]);
+    const kept = inherited.filter(l => !(l.own && dropped.includes(l.url))).map(l => l.url);
     const [links, setLinks] = useState<string[]>(line ? line.links.filter(l => !l.inherited).map(l => l.url) : [""]);
     const [fields, setFields] = useState<EditFields>(line ? fieldsOf(line) : EMPTY_FIELDS);
     const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
         try {
             const body = {
                 key: line?.key ?? null,
-                links: [...inherited, ...links.map(l => l.trim()).filter(Boolean)],
+                links: [...kept, ...links.map(l => l.trim()).filter(Boolean)],
                 overrides: locked && line ? line.overrides : overridesFor(fields, source),
             };
             const resp = await putApiContent(`${ownerPath(owner)}/adaptations`, body, user);
@@ -104,10 +107,15 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
         <form className="sv-ed-form" onSubmit={e => { e.preventDefault(); void save(); }}>
             <fieldset className="sv-ed-links">
                 <legend>Linkit</legend>
-                {inherited.map((url, i) => (
-                    <div key={url} className="sv-ed-linkrow sv-ed-inherited">
-                        <InputText value={url} disabled
+                {inherited.map((l, i) => (
+                    <div key={l.url} className="sv-ed-linkrow sv-ed-inherited">
+                        <InputText value={l.url} disabled
                             aria-label={`${line?.via?.kind === "story" ? "Novellin" : "Kirjasarjan"} linkki ${i + 1}`} />
+                        {l.own && !dropped.includes(l.url) && (
+                            <Button type="button" icon="pi pi-trash" text severity="danger" aria-label="Poista teoksen oma linkki"
+                                tooltip="Poista teoksen oma linkki" onClick={() => setDropped(d => [...d, l.url])} />
+                        )}
+                        {l.own && dropped.includes(l.url) && <span className="sv-ed-plain">Teoksen oma linkki poistetaan</span>}
                     </div>
                 ))}
                 {/* not in .sv-ed-note: its opacity would take the link below contrast */}
@@ -184,7 +192,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
                 <span className="sv-ed-spacer" />
                 <Button type="button" label="Peruuta" text onClick={onCancel} />
                 <Button type="submit" label="Tallenna" icon="pi pi-check" loading={busy}
-                    disabled={busy || (inherited.length === 0 && links.every(l => !l.trim()))} />
+                    disabled={busy || (kept.length === 0 && links.every(l => !l.trim()))} />
             </div>
         </form>
     );

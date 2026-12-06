@@ -90,6 +90,7 @@
 .sv-ed-links legend { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
 .sv-ed-linkrow { display: flex; gap: 4px; margin-bottom: 4px; }
 .sv-ed-linkrow .p-inputtext { flex: 1; min-width: 0; }
+.sv-ed-linkrow > .sv-ed-plain { align-self: center; white-space: nowrap; }
 .sv-ed-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 14rem); gap: 6px 10px; align-items: center; }
 .sv-ed-grid > label, .sv-ed-label { font-weight: 600; font-size: 14px; }
 .sv-ed-grid .p-chips, .sv-ed-grid .p-chips-multiple-container, .sv-ed-grid .p-dropdown { width: 100%; }

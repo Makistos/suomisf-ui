@@ -18,6 +18,7 @@ import { AddAdaptationDialog, capital, errorText, OWNER_WORDS } from "./add-adap
 import { ownerQueryKey } from "./work-adaptations";
 import { EMPTY_FIELDS, fieldsOf, isOverridden, overridesFor, sourceText, type EditFields } from "./utils/adaptation-edit";
 import { adaptationLineText } from "./utils/adaptation-rows";
+import { refreshAdaptationViews } from "./utils/adaptation-queries";
 
 const KIND_OPTIONS = [
     { label: "Elokuva", value: "film" },
@@ -216,6 +217,7 @@ export const EditAdaptationsDialog = ({ owner, visible, onHide, onChanged }:
         queryClient.setQueryData(queryKey, next);
         setOpen(null);
         setError(null);
+        void refreshAdaptationViews(queryClient);
         onChanged();
     };
     const stale = (message: string) => {

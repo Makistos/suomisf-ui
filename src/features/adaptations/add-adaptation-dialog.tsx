@@ -1,6 +1,7 @@
 import "./sovitukset.css";
 
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
@@ -10,6 +11,7 @@ import { getCurrenUser } from "@services/auth-service";
 import { ownerPath, type AdaptationLine, type AdaptationOwner } from "./types";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
+import { refreshAdaptationViews } from "./utils/adaptation-queries";
 
 /** The owner in the dialogs' sentences: "teoksella", "kirjasarjalle", "tältä novellilta". */
 export const OWNER_WORDS = {
@@ -56,6 +58,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     { owner: AdaptationOwner; visible: boolean; onHide: () => void; onAdded: () => void }) => {
     const words = OWNER_WORDS[owner.kind];
     const user = useMemo(() => getCurrenUser(), []);
+    const queryClient = useQueryClient();
     const [qid, setQid] = useState("");
     const [preview, setPreview] = useState<AddPreview | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     const fetchPreview = async () => setPreview(await send(false));
     const save = async () => {
         if (await send(true)) {
+            void refreshAdaptationViews(queryClient);
             onAdded();
             close();
         }

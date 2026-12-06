@@ -1,7 +1,7 @@
 # Sovitukset (adaptations) page
 
 **Route:** `/sovitukset` · **Code:** `src/features/adaptations/` (new), backend `app/impl_adaptations.py` (new)
-**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos); `TMDB_API_KEY` holds TMDb's API read access token; Wikipedia links and the edit form planned 2026-12-06 · **Updated:** 2026-12-06
+**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos); `TMDB_API_KEY` holds TMDb's API read access token; Wikipedia links and the edit form implemented 2026-12-06; short stories and book series designed 2026-12-06 · **Updated:** 2026-12-06
 **Sample data:** none yet: on 2026-12-05 no work has a TMDb, Wikidata or IMDb link (dev database), so the page starts empty and fills as admins add links.
 **Mockups:** brainstorm screens (layout A, work page B, icons A), not in the repo; this text is the reference.
 
@@ -17,7 +17,7 @@ can browse what has been adapted and see whether a book they look at was filmed.
   (*näytelmä* 3094, *musikaali* 141) with their own chip, and more sources later.
   **Film novelizations are included** (Terry Brooks' *Star Wars: Episode I*, *Mars hyökkää!*): the book came from the film, but a film
   is connected to the work all the same.
-- **Short stories: not now.** They have no links at all (no story link table); stories come later with their own link table and form field.
+- **Short stories: not now** (superseded 2026-12-06: see "Short stories and book series" below).
 - **Sources:** **TMDb is the main source** (a TMDb item is always a film or series, so it can't collide with the book like a Wikidata
   item might). A **Wikidata** link is read only for an adaptation without a TMDb link, and only when its item is a film or a series.
   **IMDb is never read** (no API; its terms forbid automated reading): an IMDb link is only shown.
@@ -236,9 +236,136 @@ Muokkaa sovituksia — Dyyni                                            [×]
 - **Stale dialog:** a save or removal of a line the work no longer has (another admin changed it) answers 409 "Sovitus on
   muuttunut, avaa lomake uudelleen" and the dialog reloads.
 
+## Short stories and book series (owner, 2026-12-06; designed, plan to follow)
+
+### Why
+
+Many films are made from a book series rather than one book (Game of Thrones, True Blood, Silo) or from a short story
+(*Rita Hayworth ja Shawshankin vankila* → The Shawshank Redemption). Today an admin can only link such a film to single
+works: on production only *Siilo* (the first book of *Siilon saaga*) has Silo; *Tulen ja jään laulu* and *Sookie Stackhouse*
+have nothing. Linking the film once to the series or the story, and showing it everywhere it belongs, fixes that.
+
+### Decided (owner)
+
+- **Book series can have adaptations**, and a series adaptation shows on **every work of the series, and of its sub-series**
+  (all levels down: `bookseries.parent_id`).
+- **Short stories can have adaptations**, and a story adaptation shows on the page of **every collection the story is in**
+  (the `work_shortstory` view: a work any edition of which contains the story).
+- **Book series get tags, now** (a new tag table), so all three use the same rule: an item tagged *elokuva* or *tv-sarja* with
+  at least one adaptation link (owner corrected my "series have no tags" proposal).
+- **Approach A** (owner): links stay the truth for all three owners (work, story, series); which adaptations an item has is
+  worked out from tags and links on every request, as for works today. Rejected: a separate adaptation–owner table (links would
+  stop being the truth; history, link lists and the conversion would need rework); copying series links onto each work (drifts
+  when a work is added to the series or a link removed).
+- Examples to test with: series *Siilon saaga* (364), *Sookie Stackhouse* (368), *Tulen ja jään laulu* (425); story
+  *Rita Hayworth ja Shawshankin vankila* (935) in the collection *Kauhun vuodenajat* (work 3658). Ids from the dev database.
+- The rest of this section (layout, wording, the parts) is my proposal, accepted by the owner as a whole on 2026-12-06.
+
+### Three parts, shipped in order
+
+1. **Series tags.** 2. **Series adaptations** (with inheritance). 3. **Story links and story adaptations.**
+Each part is usable alone and deployed alone (migration → backend → frontend).
+
+### Part 1: book series tags
+
+- **Table** `bookseriestag (bookseries_id, tag_id)`, primary key both, as `worktag` / `storytag`; ORM `BookseriesTag`,
+  `Bookseries.tags`. Next free migration number (059 at the time of writing).
+- **Form:** the book series form gets the tag field the work form has (same component, same tag search).
+- **Series page** (old and new): its tags, shown as on the work page.
+- **Tag page** (`/tags/:id`, old and new): a "Kirjasarjat" list next to works and stories; tag counts (`impl_tags.py`
+  `workcount` / `storycount` query) get `seriescount`. Tag merge and delete move or remove `bookseriestag` rows as they do
+  `worktag` / `storytag`; a tag used only by series still counts as used.
+- **Saving tags** on a series is logged in its history (`log_changes`, as the series save already does).
+
+### Part 2: book series adaptations
+
+- **Links:** series already have links (`bookserieslink`). The same address rules as works decide which are adaptation links
+  (TMDb, Wikidata, IMDb, Elonet, IA, and a Wikipedia link only when its stored row exists). A series' own Wikipedia article
+  (all 30 series Wikipedia links in dev) is an ordinary link and stays in its link list.
+- **Listed when** the series is tagged *elokuva* or *tv-sarja* and has an adaptation link. Reading the sources happens after a series
+  save or tag change, as for works; the workstation job also reads unread links of tagged series.
+- **Series page:** a "Sovitukset" section like the work page's, with Lisää sovitus and Muokkaa sovituksia for admins (the same
+  dialogs, now taking a series as the owner; Lisää sovitus adds the tag; "Poista sovitus" offers removing the tag). Old page:
+  the admin menu items, as on the old work page.
+- **Inheritance:** a work shows the adaptations of its series and every parent series. On the work page:
+
+  ```
+  Sovitukset
+    [tv] Silo · Apple TV+ · 2023–                  TMDb Wikipedia
+         Kirjasarjan sovitus: Siilon saaga
+  ```
+
+  "Kirjasarjan sovitus:" links to the series. An inherited line is not editable from the work's Muokkaa sovituksia (it is
+  listed there greyed with "Muokkaa kirjasarjan sivulla"); edits happen on the series page.
+- **The same adaptation twice** (the work and its series link the same item, as *Siilo* and Silo would, possibly through
+  different links: TMDb on the work, Wikipedia on the series): the work's own links, its series chain's links and its stories'
+  links are joined **in one pass** of the existing line building, so the usual joining (same item, same IMDb / TMDb id) finds
+  them. The joined line shows every link once and is marked as the series' (or the story's) line when any series (or story) link
+  is in it. The work's own links stay (nothing is removed automatically). In the work's Muokkaa sovituksia such a line shows the
+  work's own links editable (removable, e.g. Siilo's now redundant Silo links) and the inherited ones greyed with "Muokkaa
+  kirjasarjan sivulla" / "Muokkaa novellin sivulla"; details (overrides) are edited where the inherited link lives (my call).
+- **No tag needed on the inheriting work** (follows from the owner's "every work of the series"): an untagged work of a tagged
+  series, or an untagged collection of a tagged story, shows the inherited lines, the section and "N sovitusta ↓". Only the item
+  that holds the links needs the tag.
+- **"N sovitusta ↓"** in the work facts counts inherited lines too.
+- **Sovitukset page:** a series adaptation is always a series block (the existing block: series name, "kirjasarja", genres,
+  the adaptation, "Perustuu teoksiin:" listing every work of the series and its sub-series, each linked with its year). The
+  block sorts under the series' first work's first author, as now. A sub-series' own adaptation is its own block.
+
+### Part 3: short story links and adaptations
+
+- **Table** `storylink (id, shortstory_id, link, description)` as `worklink`; ORM `StoryLink`, `ShortStory.links`. The story
+  form gets the links field the work form has; the story page (old and new) shows non-adaptation links as the work page does.
+  Link changes are logged in the story's history.
+- **Listed when** the story is tagged *elokuva* or *tv-sarja* (stories already have tags) and has an adaptation link; read
+  after the story save or tag change, and by the workstation job.
+- **Story page:** the "Sovitukset" section and both admin dialogs, as on the series page.
+- **Collection page:** every collection containing the story shows it:
+
+  ```
+  [🎬] Rita Hayworth – avain pakoon (The Shawshank Redemption) · Frank Darabont · 1994    TMDb Wikipedia
+       Novellista: Rita Hayworth ja Shawshankin vankila
+  ```
+
+  "Novellista:" links to the story. Several stories of one collection each give their own lines; not editable from the work.
+- **Sovitukset page:** a story row under its author, as a work row: title (link to `/shorts/:id`), year, "novelli", then
+  "Kokoelmissa:" listing its collections (linked, with year), then its adaptation lines. Sorted with the author's works by title.
+- **Chips:** a second chip row **Kaikki / Kirjat / Novellit** (what the adaptation is based on: works and series count as
+  Kirjat). Counts as the type chips. URL state as the other filters.
+
+### Backend shape (my proposal)
+
+- One owner abstraction in `impl_adaptations.py`: an owner is `(kind, id)` with kind `work` | `story` | `bookseries`; its links
+  and tags come from `worklink` / `storylink` / `bookserieslink` and `worktag` / `storytag` / `bookseriestag`. The existing
+  line building (`_lines`, joining, overrides) runs unchanged on any owner's links.
+- `work_adaptation_lines` becomes: own lines + lines of the series chain (`via: {kind: "bookseries", id, name}`) + lines of
+  contained stories (`via: {kind: "story", id, title}`), all joined in one `_lines` pass over the combined links, each link remembering its owner; a line's `via` is the series
+  (nearest first) if any of its links is a series link, else the story, else none.
+- **API:** `GET /api/adaptations` returns owners of all three kinds (`owner_kind`, works keep today's fields); new
+  `GET /api/bookseries/:id/adaptations`, `GET /api/shorts/:id/adaptations`, and the edit, save, remove and Wikidata routes for
+  both, mirroring the work routes. `GET /api/works/:id/adaptations` keeps its shape, lines gain an optional `via`.
+- Overrides stay per adaptation row, so an edit on the series page shows on every work, as the card's count already says
+  (the count includes every work that shows it: own links, series inheritance and collections through a story; my call).
+  "N sovitusta ↓" counts every line the work page shows, inherited ones included.
+
+### Sovitukset page: duplicates and filters (my calls, after the builder check)
+
+- **No repeats:** an adaptation shown in a series block is not repeated on the rows of that series' works (or its sub-series'
+  works), and one shown on a story row is not repeated on its collections' rows; a work row whose only lines are such repeats
+  disappears. A sub-series block and its parent's block linking the same item: shown once, in the parent's block. The listing API
+  sends each series' work ids (sub-series included) and each story's collection ids so the frontend can do this.
+- **Filters on a series block:** author = any author of the block's works; genre = any genre of its works; work year = any of its
+  works' years. **On a story row:** the story's own authors, genres (`storygenre`) and year. The API sends these per owner.
+
+### Left to the builder
+
+- Component names and how the dialogs get their owner (a prop with kind and id).
+- Whether the story form's link field reuses the work form's component directly or through a small wrapper.
+- Query shape for the listing (a few hundred owners: in-memory joining is fine).
+
 ## Not now
 
-Short stories; plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other
+Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other
 sources; a sort control on the page.
 
 ## Implementation steps

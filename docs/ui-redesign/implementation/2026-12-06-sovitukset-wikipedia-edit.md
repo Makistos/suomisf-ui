@@ -50,6 +50,7 @@
 - [ ] `resolve_wikipedia(source_id) -> qid`: pageprops, redirects followed. No page or no item → `NotAnAdaptation`; network error → `AdaptationReadError`. Used only by the hand-input paths (Tasks 3, 4), never on a work save or by the job.
 - [ ] `wikipedia` rows are created only by Lisää sovitus, the edit route and the conversion script: a copy of the item's data, `ext_ids['wikidata'] = qid`. The read-on-save paths and the job (the `('tmdb', 'wikidata')` filters at `impl_adaptations.py` ~100, 135) stay without `wikipedia`; the job's running-series re-read refreshes a `wikipedia` row through its stored QID.
 - [ ] Line building (~243 and `_lines`): look up `wikipedia` rows for the work's Wikipedia links; a link with no row is not an adaptation link (no line, stays in the link list). Order `tmdb, wikipedia, wikidata, imdb, elonet, archive`; a Wikipedia row joins as a Wikidata row does (IMDb or TMDb id); a Wikidata link joins a line whose `_ext['wikidata']` is its QID.
+- [ ] Admin "missing adaptation link" filter (`app/impl_works.py` `adaptation_link`, ~1732) also accepts a work link that has a `wikipedia` row (else converted works show as missing); test in `tests/api/` with the filter.
 - [ ] Frontend consequence (Task 6): `withoutAdaptationLinks` already hides only the addresses shown on lines, so a book article stays visible without change.
 - [ ] Tests: each fixture; a work with a book article link: no row, no line, no request on save (readers stub asserts not called); Wikipedia + TMDb one line; Wikipedia + Wikidata of one item one line. Commit.
 

@@ -19,6 +19,8 @@ import { FormCheckbox } from '../../../components/forms/field/form-checkbox';
 import { LinksField } from '@components/forms/links-field';
 import { FormEditor } from '@components/forms/field/form-editor';
 import { FormAutoComplete } from '@components/forms/field/form-auto-complete';
+import { FormTagAutoComplete } from '@components/forms/field/form-tag-auto-complete';
+import { FormSection } from '@components/forms/form-field';
 
 export interface FormObjectProps {
   onSubmit: any;
@@ -41,6 +43,7 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
     important: bookseries.important,
     links: (bookseries.links && bookseries.links.length > 0) ? bookseries.links : [{ link: '', description: '' }],
     partof: bookseries.partof,
+    tags: bookseries.tags ?? [],
   })
 
   const defaultValues: BookseriesFormData = {
@@ -51,6 +54,7 @@ export const BookseriesForm = (props: FormProperties<Bookseries>) => {
     important: false,
     links: [{ link: '', description: '' }],
     partof: null,
+    tags: [],
   }
 
   const data = props.data ? convToForm(props.data) : defaultValues;
@@ -138,6 +142,7 @@ const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) =>
   
   const rules = { required: true };
   const [filteredBookseries, setFilteredBookseries] = useState([]);
+  const [filteredTags, setFilteredTags] = useState([]);
 
   const editor_style: React.CSSProperties = { height: '320px' };
 
@@ -146,6 +151,14 @@ const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) =>
     const response = await getApiContent(url, user);
     setFilteredBookseries(response.data);
   }
+
+  async function filterTags(event: any) {
+    const response = await getApiContent("filter/tags/" + event.query, user);
+    setFilteredTags(response.data);
+  }
+
+  // new tags carry id 0 and are created by name on save; nothing to do here
+  const addNewTag = () => {}
 
   return (
     <div className="card mt-3">
@@ -206,6 +219,12 @@ const FormObject = ({ onSubmit, saving, methods, disabled }: FormObjectProps) =>
                 disabled={disabled}
                 checked={false}
               />
+            </div>
+            <div className="col-12">
+              <FormSection id="bookseries-tags" title="Asiasanat">
+                <FormTagAutoComplete name="tags" methods={methods} label="Asiasanat" completeMethod={filterTags} suggestions={filteredTags}
+                  forceSelection={false} tagFunction={addNewTag} multiple placeholder='Lisää asiasana…' disabled={disabled} />
+              </FormSection>
             </div>
             <SaveButton saving={saving} disabled={disabled} adds={!methods.getValues("id") ? "kirjasarja" : undefined} />
           </div>

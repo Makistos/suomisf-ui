@@ -98,3 +98,6 @@
     .tg-letters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
     .tg-letters button { flex: 0 0 auto; }
 }
+.tg-series { margin-top: 28px; }
+.tg-series h2 { font-size: 18px; margin: 0 0 8px; }
+.tg-series ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

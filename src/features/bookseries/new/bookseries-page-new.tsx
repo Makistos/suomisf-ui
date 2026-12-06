@@ -53,8 +53,9 @@ export const BookseriesPageNew = () => {
     const summary = useQuery<Summary>({ queryKey: ["bookseries-summary", itemId], queryFn: () => fetchJson(`bookseries/${itemId}/summary`) });
     const q = booksQuery(id, state);
     const books = useQuery<IndexPage>({ queryKey: ["bookindex", q], queryFn: () => fetchJson(`bookindex?${q}`), placeholderData: keepPreviousData });
-    // the edit form wants the whole series record: loaded only when an admin opens it
-    const full = useQuery<Bookseries>({ queryKey: ["bookseries", itemId], queryFn: () => fetchJson(`bookseries/${itemId}`), enabled: form === "edit" });
+    // the whole series record: the edit form's data and the tags, which the summary lacks
+    const full = useQuery<Bookseries>({ queryKey: ["bookseries", itemId], queryFn: () => fetchJson(`bookseries/${itemId}`), enabled: true });
+    const tags = full.data?.tags ?? [];
     const s = summary.data;
     useEffect(() => { if (s?.name) document.title = s.name; }, [s?.name]);
 
@@ -131,6 +132,9 @@ export const BookseriesPageNew = () => {
                                 ) : "Sarjassa ei ole vielä kirjoja."}
                                 {s.publishers.length > 0 && <> {s.publishers.map((p, i) => <span key={p.id}>{i > 0 && ", "}<Link to={`/publishers/${p.id}`}>{p.name}</Link></span>)}.</>}
                             </p>
+                            {tags.length > 0 && (
+                                <p className="bsr-facts" aria-label="Asiasanat">Asiasanat: {tags.map((t, i) => <span key={t.id}>{i > 0 && ", "}<Link to={`/tags/${t.id}`}>{t.name}</Link></span>)}</p>
+                            )}
                             {s.description && <div className="bsr-desc html-content" dangerouslySetInnerHTML={safeHtml(s.description)} />}
                         </header>
                         {(s.genres.length > 0 || s.links.length > 0) && (

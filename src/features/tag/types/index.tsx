@@ -16,9 +16,11 @@ export interface SfTag {
     works?: Work[];
     stories?: Short[];
     articles?: Article[];
+    bookseries?: { id: number; name: string }[];
     workcount?: number;
     storycount?: number;
     articlecount?: number;
+    seriescount?: number;
     //magazines?: Magazine[];
     //people?: Person[];
     //issues?: Issue[];

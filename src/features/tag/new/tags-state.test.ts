@@ -50,5 +50,7 @@ describe("groupOf and tagFacts", () => {
         expect(tagFacts(40, 12, 10)).toBe("40 teosta, 12 novellia, 10 artikkelia");
         expect(tagFacts(1, 0, 1)).toBe("1 teos, 1 artikkeli");
         expect(tagFacts(0, 0, 0)).toBe("");
+        expect(tagFacts(2, 0, 0, 1)).toBe("2 teosta, 1 kirjasarja");
+        expect(tagFacts(0, 0, 0, 3)).toBe("3 kirjasarjaa");
     });
 });

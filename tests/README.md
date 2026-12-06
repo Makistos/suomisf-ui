@@ -125,6 +125,7 @@ from the golden dump again before the next run.
 | `pubseries.spec.ts` | Same pattern as publisher: no create UI, edit + delete on a linkage-free series. |
 | `award.spec.ts` | No "create new award" UI — adds and removes an award-*winner* entry (a work receiving the Hugo) via the work page's "Palkinnot" dialog. |
 | `bookseries.spec.ts` | Full create → edit → delete cycle. |
+| `bookseries-tags.spec.ts` | A series' tags: the form's Asiasanat field (suggestions list with an existing tag, "Lisää uusi" for a new one), the tags on the old and new series pages, the "Kirjasarjat" list on the old and new tag pages (link to `/bookseries/:id`, "1 kirjasarja" in the new page's facts, no list for a tag without series), removing the tags again; the series is deleted at the end, the new tag stays in the disposable DB. |
 | `magazine.spec.ts` | Three tests: (1) create a magazine and add an issue to it — not deleted afterward, since a magazine with issues genuinely can't be deleted (FK constraint) and the UI doesn't disable "Poista" for that case; (2) create-then-delete a magazine with no issues, checking the "Lehti poistettu" toast; (3) edit a magazine that has no publisher (used to crash the backend: the form sends `publisher: null`). |
 | `short.spec.ts` | Creates a new short story via the work page's "Muokkaa novelleja" picker dialog's nested "Uusi" form, then attaches it to the work. |
 | `tag.spec.ts` | No "create" UI — a tag is created through the API (so it has no links whatever the copied data holds), renamed, then deleted. |

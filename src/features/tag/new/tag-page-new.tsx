@@ -77,6 +77,7 @@ export const TagPageNew = () => {
     const fiction = stories.filter(s => !ARTICLE_TYPES.includes(s.type?.id));
     const articles = stories.filter(s => ARTICLE_TYPES.includes(s.type?.id));
     const works = data?.works?.length ?? 0;
+    const series = useMemo(() => [...(data?.bookseries ?? [])].sort((a, b) => a.name.localeCompare(b.name, "fi")), [data?.bookseries]);
     const counts: Record<TagTab, number> = { teokset: works, novellit: fiction.length, artikkelit: articles.length };
     const tabs = TABS.filter(t => counts[t.tab] > 0 || t.tab === "teokset");
     const asked = params.get("valilehti") as TagTab | null;
@@ -94,7 +95,7 @@ export const TagPageNew = () => {
         return <LoadError error={error} notFoundTitle="Asiasanaa ei löytynyt" onRetry={() => refetch()} />;
     }
     const group = groupOf(data?.type?.id);
-    const linked = works + stories.length + (data?.articles?.length ?? 0);
+    const linked = works + stories.length + (data?.articles?.length ?? 0) + series.length;
     const remove = () => {
         if (!data) return;
         deleteTag(data.id);
@@ -148,7 +149,7 @@ export const TagPageNew = () => {
                         <header className="tg-head">
                             <h1>{data.name}</h1>
                             <span className="tg-type">{group.one}</span>
-                            <p className="tg-facts">{tagFacts(works, fiction.length, articles.length) || "Ei teoksia eikä novelleja."}</p>
+                            <p className="tg-facts">{tagFacts(works, fiction.length, articles.length, series.length) || "Ei teoksia eikä novelleja."}</p>
                             {data.description && <Description key={data.description} html={data.description} />}
                         </header>
                         {similar.length > 0 && (
@@ -190,6 +191,12 @@ export const TagPageNew = () => {
                                 showType={x => tab === "artikkelit" || x.type?.id !== 1} />
                         )}
                     </section>
+                    {series.length > 0 && (
+                        <section className="tg-series" aria-labelledby="tg-series-h">
+                            <h2 id="tg-series-h">Kirjasarjat</h2>
+                            <ul>{series.map(b => <li key={b.id}><Link to={`/bookseries/${b.id}`}>{b.name}</Link></li>)}</ul>
+                        </section>
+                    )}
                 </>
             )}
         </main>

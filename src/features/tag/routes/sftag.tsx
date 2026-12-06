@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import React, { useState, useMemo, useRef } from 'react';
 import { useParams } from "react-router-dom";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
@@ -171,7 +171,7 @@ export const SFTag = (_props: SfTagProps) => {
             label: 'Poista',
             icon: 'fa-solid fa-trash-can',
             command: () => {
-                const linked = (data?.works?.length ?? 0) + (data?.stories?.length ?? 0) + (data?.articles?.length ?? 0);
+                const linked = (data?.works?.length ?? 0) + (data?.stories?.length ?? 0) + (data?.articles?.length ?? 0) + (data?.bookseries?.length ?? 0);
                 if (linked > 0) {
                     setDisplayDelete(true);
                 } else {
@@ -226,7 +226,7 @@ export const SFTag = (_props: SfTagProps) => {
             <ConfirmDialog
                 visible={displayDelete}
                 onHide={() => setDisplayDelete(false)}
-                message={`Asiasana on liitetty ${(data?.works?.length ?? 0) + (data?.stories?.length ?? 0) + (data?.articles?.length ?? 0)} kohteeseen. Haluatko silti poistaa sen?`}
+                message={`Asiasana on liitetty ${(data?.works?.length ?? 0) + (data?.stories?.length ?? 0) + (data?.articles?.length ?? 0) + (data?.bookseries?.length ?? 0)} kohteeseen. Haluatko silti poistaa sen?`}
                 header="Vahvista poisto"
                 icon="pi pi-exclamation-triangle"
                 acceptLabel="Poista"
@@ -300,6 +300,12 @@ export const SFTag = (_props: SfTagProps) => {
                                                     {(data.stories ?? []).filter(s => ARTICLE_STORY_TYPES.includes(s.type?.id)).length}
                                                 </span>
                                             </div>
+                                            {(data.bookseries?.length ?? 0) > 0 && (
+                                                <div className="flex flex-column gap-2">
+                                                    <h3 className="text-sm uppercase text-600 m-0">Kirjasarjoja</h3>
+                                                    <span className="text-xl">{data.bookseries!.length}</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -348,6 +354,19 @@ export const SFTag = (_props: SfTagProps) => {
                                 ]}
                             </TabView>
                         </div>
+
+                        {(data.bookseries?.length ?? 0) > 0 && (
+                            <div className="col-12">
+                                <Card className="shadow-2">
+                                    <h2 className="text-xl mt-0">Kirjasarjat</h2>
+                                    <ul className="list-none p-0 m-0 flex flex-column gap-2">
+                                        {data.bookseries!.map(b => (
+                                            <li key={b.id}><Link to={`/bookseries/${b.id}`}>{b.name}</Link></li>
+                                        ))}
+                                    </ul>
+                                </Card>
+                            </div>
+                        )}
 
                         {/* Dialogs */}
                         <FormDialog

@@ -63,12 +63,13 @@ export type TagTab = "teokset" | "novellit" | "artikkelit";
 /** Story types that are articles rather than fiction (Artikkeli, Esipuhe, Jälkisanat), as on the current tag page. */
 export const ARTICLE_TYPES = [7, 8, 9];
 
-/** "40 teosta, 12 novellia, 10 artikkelia"; empty parts left out. */
-export const tagFacts = (works: number, stories: number, articles: number) => {
+/** "40 teosta, 12 novellia, 10 artikkelia, 2 kirjasarjaa"; empty parts left out. */
+export const tagFacts = (works: number, stories: number, articles: number, series = 0) => {
     const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
     return [
         works > 0 && `${n(works)} ${works === 1 ? "teos" : "teosta"}`,
         stories > 0 && `${n(stories)} ${stories === 1 ? "novelli" : "novellia"}`,
         articles > 0 && `${n(articles)} ${articles === 1 ? "artikkeli" : "artikkelia"}`,
+        series > 0 && `${n(series)} ${series === 1 ? "kirjasarja" : "kirjasarjaa"}`,
     ].filter(Boolean).join(", ");
 };

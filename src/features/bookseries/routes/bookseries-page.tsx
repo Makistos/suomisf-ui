@@ -20,6 +20,7 @@ import { BookseriesForm } from "../components/bookseries-form";
 import { Card } from "primereact/card";
 import { TabPanel, TabView } from "primereact/tabview";
 import { GenreGroup } from "../../genre";
+import { TagGroup } from "../../tag/components/sftag-group";
 import { Genre } from "../../genre/types";
 import { LoadError } from "@components/load-error";
 import { safeHtml } from "@utils/safe-html";
@@ -239,6 +240,12 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                                                 showOneCount
                                                 className="flex-wrap"
                                             />
+                                            {(data.tags?.length ?? 0) > 0 && (
+                                                <div className="flex flex-column gap-2">
+                                                    <h3 className="text-sm uppercase text-600 m-0">Asiasanat</h3>
+                                                    <TagGroup tags={data.tags!} overflow={5} showOneCount />
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

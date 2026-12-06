@@ -1,7 +1,7 @@
 # Sovitukset (adaptations) page
 
 **Route:** `/sovitukset` · **Code:** `src/features/adaptations/` (new), backend `app/impl_adaptations.py` (new)
-**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos); `TMDB_API_KEY` holds TMDb's API read access token · **Updated:** 2026-12-05
+**Status:** Implemented 2026-12-05 on `feature/sovitukset` (both repos); `TMDB_API_KEY` holds TMDb's API read access token; Wikipedia links and the edit form planned 2026-12-06 · **Updated:** 2026-12-06
 **Sample data:** none yet: on 2026-12-05 no work has a TMDb, Wikidata or IMDb link (dev database), so the page starts empty and fills as admins add links.
 **Mockups:** brainstorm screens (layout A, work page B, icons A), not in the repo; this text is the reference.
 
@@ -169,6 +169,70 @@ An admin adds an adaptation to a work from its **Wikidata id**:
   `archive.org/details/<id>`), joined to the line whose Wikidata item has that id (ids stored from the Wikidata read:
   new column `adaptation.ext_ids`), shown on the line, and left out of the work's own link list like the others.
 - Yle Areena (P3414) later: one entry in the same source list.
+
+## Wikipedia links and Muokkaa sovituksia (owner, 2026-12-06; planned, plan `../implementation/2026-12-06-sovitukset-wikipedia-edit.md`)
+
+**Wikipedia instead of Wikidata** (owner):
+
+- Lisää sovitus stores the item's **Finnish Wikipedia article**, else the **English** one (Wikidata sitelinks `fiwiki`, `enwiki`),
+  instead of the Wikidata link; description `Wikipedia`. An item with neither keeps the **Wikidata link** (owner: fallback).
+- The dialog also takes a Wikipedia address (`fi.` or `en.wikipedia.org/wiki/…`): its page's Wikidata item is read as before.
+- **A Wikipedia link is an adaptation link only when it was stored as one** (owner, 2026-12-06): Lisää sovitus, the edit
+  dialog and the conversion script store the article together with its film or series row (`wikipedia`, id
+  `fi:Dyyni_(elokuva,_1984)`, data from the Wikidata item). A work's Wikipedia link joins a line only when such a row exists
+  for it. Any other Wikipedia link (usually the book's own article, added in the work form) is an ordinary link: never read,
+  kept in the work's link list. Work saves and the workstation job never read Wikipedia links.
+- **Given by hand:** a Wikipedia address in Lisää sovitus or the edit dialog is resolved at once (`pageprops.wikibase_item`,
+  redirects followed) and its item read; not a film or series → refused with the message, nothing saved.
+  Only `fi` and `en` are recognised; a fragment (`#Elokuva`) is no part of the id.
+- **Canonical address** = Wikipedia's own form: `https://<lang>.wikipedia.org/wiki/<title>`, spaces as `_`, UTF-8 percent-encoded
+  except `A–Z a–z 0–9 - _ . ~ ; @ $ ! * ( ) , / :` (MediaWiki's `wfUrlencode`). Backend and frontend share one test-vector file.
+- **Joining:** a Wikipedia line joins a TMDb line as a Wikidata one does (same IMDb or TMDb id); a Wikidata link joins the line
+  whose Wikipedia page has that item. The line shows every link it has (Wikipedia, Wikidata, TMDb, …).
+- **Existing Wikidata links** (owner: convert, keep reading): a one-off script swaps each adaptation's Wikidata link for its fi / en
+  Wikipedia link, logged in the work's history; dry run by default, the owner runs it on production. Wikidata links stay recognised,
+  so anything not converted keeps working.
+
+**Muokkaa sovituksia** (owner: add, remove, update; update = links and details by hand):
+
+```
+Muokkaa sovituksia — Dyyni                                            [×]
+[+ Lisää Wikidatasta / Wikipediasta]  [+ Lisää linkillä]
+┌──────────────────────────────────────────────────────────────────────┐
+│ 🎬 Dyyni (Dune) · David Lynch · 1984     Wikipedia TMDb IMDb  [Muokkaa]│
+├──────────────────────────────────────────────────────────────────────┤
+│ 🎬 Dyyni: Osa kaksi (Dune: Part Two) · Denis Villeneuve · 2024        │
+│   Linkit   [https://www.themoviedb.org/movie/693134      ] [🗑]      │
+│            [https://fi.wikipedia.org/wiki/Dyyni:_Osa_kaksi] [🗑]      │
+│            [+ Linkki]                                                 │
+│   Tyyppi        [Elokuva ▾]                     Lähde: elokuva        │
+│   Suomeksi      [Dyyni: Osa kaksi   ]           Lähde: Dyyni: Osa kaksi│
+│   Alkuperäinen  [Dune: Part Two     ]           Lähde: Dune: Part Two │
+│   Ohjaajat      [Denis Villeneuve ×] [        ] Lähde: Denis Villeneuve│
+│   Vuodet        [2024] – [    ]  ☐ Käynnissä    Lähde: 2024           │
+│   Muutokset näkyvät kaikilla teoksilla, joilla on tämä sovitus (1).   │
+│   [Poista sovitus]                               [Peruuta] [Tallenna] │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- **Where:** admin only. New work page: "Muokkaa sovituksia" beside "Lisää sovitus" in the Sovitukset heading row; old page:
+  a SpeedDial item. Shown only when the work has adaptation lines (Lisää sovitus covers the first one).
+- **Tools on top:** the two add buttons in a row above the list (memory: admin tools on top). "Lisää Wikidatasta / Wikipediasta"
+  is the existing Lisää sovitus flow; "Lisää linkillä" opens an empty card whose links must each be an adaptation link (TMDb,
+  Wikipedia, Wikidata, IMDb, Elonet, IA), for a film with no Wikidata item.
+- **Update, links:** change, add or remove the line's links. Each must be an adaptation link, else the card names it and saves
+  nothing; a new Wikipedia link is resolved on save and must be a film or series. Saved as work links (the work's history shows
+  them); new items are read as on any save.
+- **Update, details by hand** (owner): type, Finnish title, original title, directors (film) / channels (series), first and last year,
+  running. A field left as the source gives it is no override; a changed field is one, with "↺ Palauta lähteen tieto" beside it.
+  Each field shows the source's value ("Lähde: …", or "Lähteessä ei tietoa"). **Overrides are shared**: they belong to the
+  adaptation, not the work, so the card says how many works show it. The monthly re-read never touches them.
+  A line with no read data (an IMDb-only line) can get details this way; it then shows them instead of "IMDb-linkki, ei tietoja".
+- **Remove:** "Poista sovitus" removes all the line's links from this work (every stored variant of each address), after a
+  confirmation. Other works and the shared details are untouched. When it is the work's last adaptation and the work has the
+  elokuva / tv-sarja tag, the confirmation has "Poista myös tagi *elokuva*", **checked by default** (owner: ask in the dialog).
+- **Stale dialog:** a save or removal of a line the work no longer has (another admin changed it) answers 409 "Sovitus on
+  muuttunut, avaa lomake uudelleen" and the dialog reloads.
 
 ## Not now
 

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { AdaptationLine, AdaptationWork } from '../types';
+import type { AdaptationItem, AdaptationLine, AdaptationSeries } from '../types';
 import {
-    adaptationLineText, adaptationTitle, adaptationYears, countLines, emptyFilters, filterWorks, groupByAuthor, readFilters, writeFilters,
+    adaptationLineText, adaptationTitle, adaptationYears, countLines, emptyFilters, filterItems, groupByAuthor, readFilters, writeFilters,
     type SeriesBlock, type WorkBlock,
 } from './adaptation-rows';
 // Hand-made in the shape of GET /api/adaptations (works 2949, 2950, 5332 Dyyni series 620; Hohto; Linnunradan käsikirja
 // liftareille; Teemestarin kirja unread; two made-up works of different series sharing House of the Dragon).
 import fixture from './testdata/adaptations.json';
 
-const works = fixture as AdaptationWork[];
+const works = fixture as AdaptationItem[];
 const line = (over: Partial<AdaptationLine>): AdaptationLine => ({
     key: 'tmdb:movie/1', kind: 'film', title_fi: null, orig_title: null, year_start: null, year_end: null, running: false,
     directors: [], channels: [], links: [], read: true, tmdb_data: true, ...over,
@@ -59,7 +59,7 @@ describe('groupByAuthor', () => {
         const series = herbert.blocks.filter((b): b is SeriesBlock => b.kind === 'series');
         expect(series).toHaveLength(1);
         expect(series[0].series).toEqual({ id: 620, name: 'Dyyni' });
-        expect(series[0].line.key).toBe('tmdb:movie/841');
+        expect(series[0].lines.map(l => l.key)).toEqual(['tmdb:movie/841']);
         // by year, then title: all 1965, so Dyyni before its parts
         expect(series[0].works.map(w => w.id)).toEqual([5332, 2949, 2950]);
         // 5332 keeps its own TV line as a work row; the parts have nothing left of their own
@@ -69,13 +69,13 @@ describe('groupByAuthor', () => {
 
     it('a series block shows the links of every book sharing it', () => {
         // 5332's Dune line has only the TMDb link; 2949's also the IMDb link
-        const mixed = works.map(w => w.id !== 5332 ? w : {
+        const mixed = works.map(w => w.id !== 5332 || w.owner_kind !== 'work' ? w : {
             ...w, lines: w.lines.map(l => l.key !== 'tmdb:movie/841' ? l : { ...l, links: l.links.filter(x => x.source === 'tmdb') }),
         });
         const herbert = groupByAuthor([mixed.find(w => w.id === 5332)!, ...mixed.filter(w => w.id !== 5332)])
             .find(g => g.label === 'Frank Herbert')!;
         const series = herbert.blocks.find((b): b is SeriesBlock => b.kind === 'series')!;
-        expect(series.line.links.map(l => l.source)).toEqual(['tmdb', 'imdb']);
+        expect(series.lines[0].links.map(l => l.source)).toEqual(['tmdb', 'imdb']);
     });
 
     it('the same item on works of different series stays on each work', () => {
@@ -91,7 +91,7 @@ describe('groupByAuthor', () => {
 
 describe('filters', () => {
     const lineKeys = (f: Partial<ReturnType<typeof emptyFilters>>) =>
-        filterWorks(works, { ...emptyFilters(), ...f }).flatMap(w => w.lines.map(l => `${w.id}:${l.key}`));
+        filterItems(works, { ...emptyFilters(), ...f }).flatMap(w => w.lines.map(l => `${w.id}:${l.key}`));
 
     it('tyyppi keeps lines of that kind', () => {
         expect(lineKeys({ tyyppi: 'tv' })).toEqual(['5332:tmdb:tv/19566', '4275:tmdb:tv/2048', '9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
@@ -100,18 +100,18 @@ describe('filters', () => {
         expect(lineKeys({ ohjaaja: 'lynch' })).toEqual(['2949:tmdb:movie/841', '2950:tmdb:movie/841', '5332:tmdb:movie/841']);
     });
     it('author matches stored and natural names', () => {
-        expect(filterWorks(works, { ...emptyFilters(), kirjailija: 'stephen king' }).map(w => w.id)).toEqual([3653]);
-        expect(filterWorks(works, { ...emptyFilters(), kirjailija: 'king, st' }).map(w => w.id)).toEqual([3653]);
+        expect(filterItems(works, { ...emptyFilters(), kirjailija: 'stephen king' }).map(w => w.id)).toEqual([3653]);
+        expect(filterItems(works, { ...emptyFilters(), kirjailija: 'king, st' }).map(w => w.id)).toEqual([3653]);
     });
     it('genre by abbreviation', () => {
-        expect(filterWorks(works, { ...emptyFilters(), genre: 'K' }).map(w => w.id)).toEqual([3653]);
+        expect(filterItems(works, { ...emptyFilters(), genre: 'K' }).map(w => w.id)).toEqual([3653]);
     });
     it('adaptation years: a running series counts every year since its start', () => {
         expect(lineKeys({ sovitusvuosi: { from: 2024, to: 2025 } })).toEqual(['9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
         expect(lineKeys({ sovitusvuosi: { from: 1980, to: 1981 } })).toEqual(['3653:tmdb:movie/694', '4275:tmdb:tv/2048']);
     });
     it('work years', () => {
-        expect(filterWorks(works, { ...emptyFilters(), teosvuosi: { from: 1970, to: 1980 } }).map(w => w.id)).toEqual([3653, 4275]);
+        expect(filterItems(works, { ...emptyFilters(), teosvuosi: { from: 1970, to: 1980 } }).map(w => w.id)).toEqual([3653, 4275]);
     });
     it('URL round trip; defaults left out', () => {
         const f = { ...emptyFilters(), tyyppi: 'elokuvat' as const, ohjaaja: 'Lynch', teosvuosi: { from: 1960, to: 1970 } };
@@ -119,6 +119,84 @@ describe('filters', () => {
         expect(readFilters(writeFilters(f))).toEqual(f);
         expect(writeFilters(emptyFilters()).toString()).toBe('');
         expect(readFilters(new URLSearchParams('tyyppi=x&teosvuosi=abc'))).toEqual(emptyFilters());
+    });
+});
+
+// A series item as GET /api/adaptations gives it (owner_kind bookseries): Spiderwickin kronikat (375) with a work of its
+// sub-series (590), as in the backend's E2E seed.
+const SPIDERWICK: AdaptationSeries = {
+    owner_kind: 'bookseries', id: 375, name: 'Spiderwickin kronikat',
+    genres: [{ abbr: 'nF', name: 'Nuorten fantasia' }],
+    authors: ['Black, Holly & DiTerlizzi, Tony'],
+    years: [2003, 2007],
+    works: [
+        { id: 5250, title: 'Haltijakirja', pubyear: 2003 },
+        { id: 5253, title: 'Lucindan salaisuus', pubyear: 2003 },
+        { id: 5252, title: 'Lammenneidon laulu', pubyear: 2007 },
+    ],
+    lines: [line({
+        key: 'tmdb:movie/8204', title_fi: 'Spiderwickin kronikat', orig_title: 'The Spiderwick Chronicles', year_start: 2008,
+        directors: ['Mark Waters'], links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/movie/8204' }],
+    })],
+};
+
+describe('series items', () => {
+    const groups = groupByAuthor([...works, SPIDERWICK]);
+    const block = (gs: ReturnType<typeof groupByAuthor>) =>
+        gs.flatMap(g => g.blocks).find((b): b is SeriesBlock => b.kind === 'series' && b.series.id === 375);
+
+    it('a series item is a series block listing every work of it and its sub-series, in the order given', () => {
+        const b = block(groups)!;
+        expect(b.series).toEqual({ id: 375, name: 'Spiderwickin kronikat' });
+        expect(b.lines.map(l => l.key)).toEqual(['tmdb:movie/8204']);
+        expect(b.works.map(w => [w.id, w.title, w.pubyear])).toEqual([
+            [5250, 'Haltijakirja', 2003], [5253, 'Lucindan salaisuus', 2003], [5252, 'Lammenneidon laulu', 2007],
+        ]);
+        expect(b.genres).toEqual(['nF']);
+    });
+
+    it('the block sorts under the first author', () => {
+        expect(groups.map(g => g.label)).toEqual([
+            'Douglas Adams', 'Holly Black & Tony DiTerlizzi', 'Frank Herbert', 'Emmi Itäranta', 'Stephen King', 'Tiina Testaaja',
+        ]);
+        const two = { ...SPIDERWICK, authors: ['Testaaja, Tiina', 'Adams, Douglas'] };
+        const testaaja = groupByAuthor([...works, two]).find(g => g.label === 'Tiina Testaaja')!;
+        expect(testaaja.blocks.some(b => b.kind === 'series' && b.series.id === 375)).toBe(true);
+    });
+
+    it('a series without authors still has a block', () => {
+        expect(block(groupByAuthor([{ ...SPIDERWICK, authors: [] }]))).toBeDefined();
+    });
+
+    it('the shared-works series block still forms beside series items', () => {
+        const herbert = groups.find(g => g.label === 'Frank Herbert')!;
+        expect(herbert.blocks.filter(b => b.kind === 'series')).toHaveLength(1);
+    });
+
+    it('author: any of the series\' authors, stored or natural', () => {
+        const two = { ...SPIDERWICK, authors: ['Black, Holly', 'DiTerlizzi, Tony'] };
+        const ids = (kirjailija: string) => filterItems([...works, two], { ...emptyFilters(), kirjailija })
+            .filter(i => i.owner_kind === 'bookseries').map(i => i.id);
+        expect(ids('diterlizzi')).toEqual([375]);
+        expect(ids('holly black')).toEqual([375]);
+        expect(ids('king')).toEqual([]);
+    });
+
+    it('genre: any of its genres; work year: any of its years', () => {
+        const ids = (f: Partial<ReturnType<typeof emptyFilters>>) => filterItems([SPIDERWICK], { ...emptyFilters(), ...f }).map(i => i.id);
+        expect(ids({ genre: 'nF' })).toEqual([375]);
+        expect(ids({ genre: 'SF' })).toEqual([]);
+        expect(ids({ teosvuosi: { from: 2007, to: 2007 } })).toEqual([375]);
+        expect(ids({ teosvuosi: { from: 2004, to: 2006 } })).toEqual([]);
+    });
+
+    it('line filters cut its lines; a series left with none drops out', () => {
+        expect(filterItems([SPIDERWICK], { ...emptyFilters(), ohjaaja: 'waters' }).map(i => i.id)).toEqual([375]);
+        expect(filterItems([SPIDERWICK], { ...emptyFilters(), tyyppi: 'tv' })).toEqual([]);
+    });
+
+    it('counts its works and lines', () => {
+        expect(countLines(groupByAuthor([SPIDERWICK]))).toEqual({ works: 3, adaptations: 1 });
     });
 });
 

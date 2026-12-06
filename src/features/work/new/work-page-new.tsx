@@ -35,7 +35,7 @@ import {
 } from "../utils/work-facts";
 import { readViewState, rememberViewState, withViewState, WorkViewState } from "../utils/work-view-state";
 import { EditionTable } from "./edition-table";
-import { adaptationCount, useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
+import { adaptationCount, OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { AddAdaptationButton } from "../../adaptations/add-adaptation-dialog";
 import { EditAdaptationsButton } from "../../adaptations/edit-adaptations-dialog";
@@ -147,7 +147,8 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
         queryFn: async () => (await getApiContent(`user/${user!.id}/work/${workId}/ownership`, user)).data,
         enabled: !!workId && !!user,
     });
-    const adaptations = useWorkAdaptations(workId);
+    const owner = useMemo(() => (workId ? { kind: "work" as const, id: workId } : null), [workId]);
+    const adaptations = useOwnerAdaptations(owner);
     const { data: similar = [] } = useQuery({
         queryKey: ["work", Number(workId), "similar"],
         queryFn: () => fetchSimilarWorks(Number(workId), user),
@@ -239,7 +240,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                             onLinkAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
                         {/* Lisää sovitus here while the work has no Sovitukset section to hold it */}
                         {adaptations.length === 0 && (
-                            <AddAdaptationButton workId={workId!} className="mt-2"
+                            <AddAdaptationButton owner={owner!} className="mt-2"
                                 onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
                         )}
                     </div>
@@ -452,11 +453,11 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
 
             {adaptations.length > 0 && (
                 <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
-                    <WorkAdaptations lines={adaptations} variant="identity"
+                    <OwnerAdaptations lines={adaptations} variant="identity"
                         action={admin && (
                             <span className="sv-ed-actionrow">
-                                <EditAdaptationsButton workId={workId!} onChanged={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
-                                <AddAdaptationButton workId={workId!} onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                                <EditAdaptationsButton owner={owner!} onChanged={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                                <AddAdaptationButton owner={owner!} onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
                             </span>
                         )} />
                 </section>

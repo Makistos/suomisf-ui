@@ -1,3 +1,14 @@
+/** Who holds an adaptation's links: the page whose Sovitukset section and dialogs these are. */
+export type AdaptationOwner = { kind: 'work' | 'bookseries' | 'story'; id: number | string };
+
+const OWNER_PATHS = { work: 'works', bookseries: 'bookseries', story: 'shorts' } as const;
+
+/** "works/2949", "bookseries/375", "shorts/935": the owner's API path (and its page's, under /). */
+export const ownerPath = (o: AdaptationOwner) => `${OWNER_PATHS[o.kind]}/${o.id}`;
+
+/** The series or story a work's line comes from (GET works/:id/adaptations). */
+export interface AdaptationVia { kind: 'bookseries' | 'story'; id: number; name: string }
+
 /** One adaptation of a work, as GET /api/adaptations and /api/works/:id/adaptations give it. */
 export interface AdaptationLine {
     /** "tmdb:movie/841", "wikipedia:fi:Dyyni_(vuoden_1984_elokuva)", "wikidata:Q114819" or, for an IMDb link matching
@@ -11,7 +22,8 @@ export interface AdaptationLine {
     running: boolean;
     directors: string[];
     channels: string[];
-    links: { source: AdaptationSource; url: string }[];
+    /** `inherited` (edit data only): the link is the series' or the story's, edited on its page. */
+    links: { source: AdaptationSource; url: string; inherited?: boolean }[];
     /** False for an item not read yet or whose read failed, and for an IMDb-only line. */
     read: boolean;
     /** The details came from TMDb: show the TMDb credit. */
@@ -20,6 +32,8 @@ export interface AdaptationLine {
     overridden?: OverrideField[];
     /** The row the overrides are stored on. */
     target?: { source: AdaptationSource; source_id: string };
+    /** On a work: the series (nearest first) or story whose link is in the line; null for the work's own line. */
+    via?: AdaptationVia | null;
 }
 
 export type AdaptationSource = 'tmdb' | 'wikipedia' | 'wikidata' | 'imdb' | 'elonet' | 'archive';
@@ -40,6 +54,7 @@ export interface EditableAdaptationLine extends AdaptationLine {
 
 /** A work on the Sovitukset page. */
 export interface AdaptationWork {
+    owner_kind: 'work';
     id: number;
     title: string;
     pubyear: number | null;
@@ -49,3 +64,20 @@ export interface AdaptationWork {
     cover: { image_src: string; thumb_src: string } | null;
     lines: AdaptationLine[];
 }
+
+/** A book series on the Sovitukset page: its own lines; filters use its works' authors, genres and years. */
+export interface AdaptationSeries {
+    owner_kind: 'bookseries';
+    id: number;
+    name: string;
+    genres: { abbr: string; name: string }[];
+    /** Its works' authors as stored ("Black, Holly & DiTerlizzi, Tony"); may be empty. */
+    authors: string[];
+    years: number[];
+    /** Every work of the series and its sub-series, in series order. */
+    works: { id: number; title: string; pubyear: number | null }[];
+    lines: AdaptationLine[];
+}
+
+/** An item of GET /api/adaptations. */
+export type AdaptationItem = AdaptationWork | AdaptationSeries;

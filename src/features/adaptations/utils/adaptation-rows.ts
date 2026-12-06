@@ -1,6 +1,6 @@
 import type { YearRange } from "@features/person/utils/list-state";
 import { naturalName } from "@features/person/new/person-lists";
-import type { AdaptationLine, AdaptationWork } from "../types";
+import type { AdaptationItem, AdaptationLine, AdaptationWork } from "../types";
 
 /** "Dyyni: Osa kaksi (Dune: Part Two)": the Finnish title with the original in brackets, as works are shown. */
 export const adaptationTitle = (line: AdaptationLine) => {
@@ -82,37 +82,54 @@ const lineMatches = (line: AdaptationLine, f: AdaptationFilters) =>
     && (!f.ohjaaja || line.directors.some(d => has(d, f.ohjaaja.toLocaleLowerCase("fi"))))
     && (!f.sovitusvuosi || lineInYears(line, f.sovitusvuosi));
 
-/** The works matching the work filters, each cut to its lines matching the line filters; works left with none drop out. */
-export const filterWorks = (works: AdaptationWork[], f: AdaptationFilters): AdaptationWork[] => {
+const authorMatches = (stored: string | null, q: string) => has(stored, q) || has(naturalName(stored), q);
+
+/** Whether the item passes the work filters: a series by any of its works' authors, genres and years. */
+const itemMatches = (item: AdaptationItem, f: AdaptationFilters, author: string) => {
+    const authors = item.owner_kind === "work" ? [item.author_str] : item.authors;
+    const years = item.owner_kind === "work" ? [item.pubyear] : item.years;
+    return (!author || authors.some(a => authorMatches(a, author)))
+        && (!f.genre || item.genres.some(g => g.abbr === f.genre))
+        && (!f.teosvuosi || years.some(y => inRange(y, f.teosvuosi!)));
+};
+
+/** The items matching the work filters, each cut to its lines matching the line filters; items left with none drop out. */
+export const filterItems = <T extends AdaptationItem>(items: T[], f: AdaptationFilters): T[] => {
     const author = f.kirjailija.trim().toLocaleLowerCase("fi");
-    return works.flatMap(w => {
-        if (author && !has(w.author_str, author) && !has(naturalName(w.author_str), author)) return [];
-        if (f.genre && !w.genres.some(g => g.abbr === f.genre)) return [];
-        if (f.teosvuosi && !inRange(w.pubyear, f.teosvuosi)) return [];
-        const lines = w.lines.filter(l => lineMatches(l, f));
-        return lines.length ? [{ ...w, lines }] : [];
+    return items.flatMap(item => {
+        if (!itemMatches(item, f, author)) return [];
+        const lines = item.lines.filter(l => lineMatches(l, f));
+        return lines.length ? [{ ...item, lines }] : [];
     });
 };
 
 export type WorkBlock = { kind: "work"; work: AdaptationWork; lines: AdaptationLine[] };
-export type SeriesBlock = { kind: "series"; series: { id: number; name: string }; line: AdaptationLine; works: AdaptationWork[] };
+/** A book series with its adaptations and "Perustuu teoksiin:" (the works; a work of the shared-works block has its cover). */
+export type SeriesBlock = {
+    kind: "series"; series: { id: number; name: string }; lines: AdaptationLine[];
+    works: { id: number; title: string; pubyear: number | null; cover?: AdaptationWork["cover"] }[]; genres: string[];
+};
 export type AuthorGroup = { sortKey: string; label: string; blocks: (WorkBlock | SeriesBlock)[] };
 
 const fi = (a: string, b: string) => a.localeCompare(b, "fi");
 const blockName = (b: WorkBlock | SeriesBlock) => (b.kind === "work" ? b.work.title : b.series.name);
 
+const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr))];
+
 /**
- * Authors (as stored, "Herbert, Frank"), then works and series blocks in Finnish order. An adaptation shared by two or
- * more works of the same book series becomes one series block listing them, and leaves those works' own rows; a work
- * left with no lines of its own has no row.
+ * Authors (as stored, "Herbert, Frank"), then works and series blocks in Finnish order. A book series item (it holds the
+ * adaptation links itself) is a series block under its first author, listing every work of it and its sub-series. An
+ * adaptation shared by two or more works of the same book series becomes one series block listing them, and leaves those
+ * works' own rows; a work left with no lines of its own has no row.
  */
-export const groupByAuthor = (works: AdaptationWork[]): AuthorGroup[] => {
-    const byAuthor = new Map<string, AdaptationWork[]>();
-    for (const w of works) {
-        const key = w.author_str ?? "";
-        byAuthor.set(key, [...(byAuthor.get(key) ?? []), w]);
+export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
+    const byAuthor = new Map<string, AdaptationItem[]>();
+    for (const item of items) {
+        const key = (item.owner_kind === "work" ? item.author_str : item.authors[0]) ?? "";
+        byAuthor.set(key, [...(byAuthor.get(key) ?? []), item]);
     }
-    return [...byAuthor.entries()].sort(([a], [b]) => fi(a, b)).map(([sortKey, ws]) => {
+    return [...byAuthor.entries()].sort(([a], [b]) => fi(a, b)).map(([sortKey, group]) => {
+        const ws = group.filter((i): i is AdaptationWork => i.owner_kind === "work");
         // works of a series sharing an adaptation, by "series id|line key"
         const shared = new Map<string, AdaptationWork[]>();
         for (const w of ws) {
@@ -122,7 +139,9 @@ export const groupByAuthor = (works: AdaptationWork[]): AuthorGroup[] => {
                 shared.set(k, [...(shared.get(k) ?? []), w]);
             }
         }
-        const seriesBlocks: SeriesBlock[] = [];
+        const seriesBlocks: SeriesBlock[] = group.flatMap(i => i.owner_kind !== "bookseries" ? [] : [{
+            kind: "series" as const, series: { id: i.id, name: i.name }, lines: i.lines, works: i.works, genres: abbrs(i.genres),
+        }]);
         const taken = new Set<string>();
         for (const [k, sws] of shared) {
             if (sws.length < 2) continue;
@@ -135,7 +154,10 @@ export const groupByAuthor = (works: AdaptationWork[]): AuthorGroup[] => {
             const order = ["tmdb", "wikidata", "imdb"];
             const links = [...new Map(sharedLines.flatMap(l => l.links).map(x => [x.url, x])).values()]
                 .sort((x, y) => order.indexOf(x.source) - order.indexOf(y.source));
-            seriesBlocks.push({ kind: "series", series: sws[0].bookseries!, line: { ...sharedLines[0], links }, works: books });
+            seriesBlocks.push({
+                kind: "series", series: sws[0].bookseries!, lines: [{ ...sharedLines[0], links }], works: books,
+                genres: abbrs(books.flatMap(w => w.genres)),
+            });
         }
         const workBlocks: WorkBlock[] = ws.flatMap(w => {
             const lines = w.lines.filter(l => !(w.bookseries && taken.has(`${w.bookseries.id}|${l.key}`)));
@@ -154,7 +176,7 @@ export const countLines = (groups: AuthorGroup[]) => {
     for (const g of groups) {
         for (const b of g.blocks) {
             if (b.kind === "work") { workIds.add(b.work.id); b.lines.forEach(l => keys.add(l.key)); }
-            else { b.works.forEach(w => workIds.add(w.id)); keys.add(b.line.key); }
+            else { b.works.forEach(w => workIds.add(w.id)); b.lines.forEach(l => keys.add(l.key)); }
         }
     }
     return { works: workIds.size, adaptations: keys.size };

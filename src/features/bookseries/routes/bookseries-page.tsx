@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 
 import { ProgressSpinner } from "primereact/progressspinner";
@@ -24,6 +24,10 @@ import { TagGroup } from "../../tag/components/sftag-group";
 import { Genre } from "../../genre/types";
 import { LoadError } from "@components/load-error";
 import { safeHtml } from "@utils/safe-html";
+import { OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
+import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsDialog } from "../../adaptations/edit-adaptations-dialog";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 
 const baseURL = 'bookseries/';
 
@@ -66,6 +70,12 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
         enabled: queryEnabled
     });
 
+    const adaptationOwner = thisId ? { kind: 'bookseries' as const, id: thisId } : null;
+    const adaptations = useOwnerAdaptations(adaptationOwner);
+    const [addAdaptation, setAddAdaptation] = useState(false);
+    const [editAdaptations, setEditAdaptations] = useState(false);
+    const links = withoutAdaptationLinks(data?.links ?? [], adaptations);
+
     useEffect(() => {
         if (data !== undefined && data !== null)
             setDocumentTitle(data.name);
@@ -93,6 +103,17 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                 }
             }
         },
+        {
+            label: 'Lisää sovitus',
+            icon: 'fa-solid fa-film',
+            command: () => setAddAdaptation(true)
+        },
+        // only with adaptations to edit: Lisää sovitus covers the first one
+        ...(adaptations.length > 0 ? [{
+            label: 'Muokkaa sovituksia',
+            icon: 'fa-solid fa-clapperboard',
+            command: () => setEditAdaptations(true)
+        }] : []),
         {
             label: 'Poista',
             icon: 'pi pi-trash',
@@ -148,6 +169,14 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
             <Toast ref={toast} />
             <ConfirmDialog />
 
+            {isAdmin(user) && adaptationOwner && (
+                <>
+                    <AddAdaptationDialog owner={adaptationOwner} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
+                        onAdded={() => queryClient.invalidateQueries({ queryKey: ['bookseries', thisId] })} />
+                    <EditAdaptationsDialog owner={adaptationOwner} visible={editAdaptations} onHide={() => setEditAdaptations(false)}
+                        onChanged={() => queryClient.invalidateQueries({ queryKey: ['bookseries', thisId] })} />
+                </>
+            )}
             {isAdmin(user) && (
                 <>
                     <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
@@ -251,10 +280,10 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                                 </div>
 
                                 {/* Links section */}
-                                {data.links && data.links.length > 0 && (
+                                {links.length > 0 && (
                                     <div className="mt-4 pt-3 border-top-1 surface-border">
                                         <div className="flex flex-wrap gap-3">
-                                            {data.links.map((link, index) => (
+                                            {links.map((link, index) => (
                                                 <a
                                                     key={index}
                                                     href={link.link}
@@ -280,6 +309,13 @@ export const BookseriesPage = ({ id }: BookseriesPageProps) => {
                                         <WorkList works={data.works} />
                                     </div>
                                 </TabPanel>
+                                {adaptations.length > 0 && (
+                                    <TabPanel header="Sovitukset" leftIcon="pi pi-video">
+                                        <div className="card">
+                                            <OwnerAdaptations lines={adaptations} variant="old" />
+                                        </div>
+                                    </TabPanel>
+                                )}
                             </TabView>
                         </div>
 

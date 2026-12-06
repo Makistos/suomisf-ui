@@ -4,7 +4,8 @@ import { expectAccessible } from '../fixtures/axe';
 
 // Sovitukset (docs/ui-redesign/pages/sovitukset.md). Data: the E2E seed in the backend's tests/scripts/setup_e2e_db.py:
 // Dyyni (works 2949, 2950, 5332 of series 620) share the 1984 film and 5332 has the 2000 series; Hohto has the 1980 film
-// and an IMDb-only link; Linnunradan käsikirja liftareille a 1981 series and a 2005 film; Teemestarin kirja an unread link.
+// and an IMDb-only link; Linnunradan käsikirja liftareille a 1981 series and a 2005 film; Teemestarin kirja an unread link;
+// the book series Spiderwickin kronikat (375) holds the 2008 film itself (its block: tests/admin/adaptation-series.spec.ts).
 // In order, in one worker: the last test changes a work's links, which would show up in the other tests' lists if they
 // ran beside it (the suite is fullyParallel).
 test.describe.configure({ mode: 'serial' });
@@ -30,9 +31,11 @@ test('the Hakemistot menu opens Sovitukset', async ({ page }) => {
 
 test('authors, a series block for a shared adaptation, work rows and their lines', async ({ page }) => {
     await open(page);
-    await expect(page_(page).locator('.sv-count')).toHaveText('6 teosta, 7 sovitusta');
-    await expect(page_(page).locator('h2.sv-author')).toHaveText(['Douglas Adams', 'Frank Herbert', 'Emmi Itäranta', 'Stephen King']);
-    const series = page_(page).locator('.sv-series');
+    // Spiderwick's block counts its eight books
+    await expect(page_(page).locator('.sv-count')).toHaveText('14 teosta, 8 sovitusta');
+    await expect(page_(page).locator('h2.sv-author')).toHaveText(
+        ['Douglas Adams', 'Holly Black & Tony DiTerlizzi', 'Frank Herbert', 'Emmi Itäranta', 'Stephen King']);
+    const series = page_(page).locator('.sv-series').filter({ has: page.locator('a[href="/bookseries/620"]') });
     await expect(series).toHaveCount(1);
     await expect(series.getByRole('link', { name: 'Dyyni', exact: true }).first()).toHaveAttribute('href', '/bookseries/620');
     await expect(series.locator('.sv-line')).toHaveText(/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/);
@@ -73,7 +76,7 @@ test('an IMDb-only link and an unread link; outside links open in a new tab', as
 test('every control filters, is in the URL and survives a reload', async ({ page }) => {
     await open(page);
     const chips = page_(page).getByRole('group', { name: 'Tyyppi' });
-    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*7/, /Elokuvat\s*4/, /Tv-sarjat\s*2/]);
+    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*8/, /Elokuvat\s*5/, /Tv-sarjat\s*2/]);
     await chips.getByRole('button', { name: /Tv-sarjat/ }).click();
     await expect(page).toHaveURL(/tyyppi=tv/);
     await expect(lines(page)).toHaveCount(2);

@@ -6,20 +6,24 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import type { AdaptationLine } from "./types";
+import { ownerPath, type AdaptationLine, type AdaptationOwner } from "./types";
 import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
 
+/** The query key prefix of the owner's page: the page's invalidation after a save refreshes its adaptations too. */
+const PAGE_KEYS = { work: "work", bookseries: "bookseries", story: "short" } as const;
+export const ownerQueryKey = (owner: AdaptationOwner) => [PAGE_KEYS[owner.kind], owner.id];
+
 /**
- * The work's adaptation lines (GET works/:id/adaptations); [] while loading, on error and for none.
- * `workId` is the page's own id (the route's string), so the page's invalidation of ["work", workId] after a save
- * refreshes these lines too.
+ * The owner's adaptation lines (GET works/:id/adaptations, bookseries/:id/adaptations); [] while loading, on error and for
+ * none. `owner.id` is the page's own id (the route's string), so the page's invalidation of [page key, id] after a save
+ * refreshes these lines too. A work's lines include those of its series and their parents (`via`).
  */
-export const useWorkAdaptations = (workId: string | number | undefined): AdaptationLine[] => {
+export const useOwnerAdaptations = (owner: AdaptationOwner | null): AdaptationLine[] => {
     const { data } = useQuery({
-        queryKey: ["work", workId, "adaptations"],
-        queryFn: async (): Promise<AdaptationLine[]> => (await getApiContent(`works/${workId}/adaptations`, getCurrenUser())).data,
-        enabled: !!workId,
+        queryKey: owner ? [...ownerQueryKey(owner), "adaptations"] : ["adaptations", "none"],
+        queryFn: async (): Promise<AdaptationLine[]> => (await getApiContent(`${ownerPath(owner!)}/adaptations`, getCurrenUser())).data,
+        enabled: !!owner?.id,
     });
     return data ?? [];
 };
@@ -31,11 +35,11 @@ export const adaptationCount = (lines: AdaptationLine[]) => {
 };
 
 /**
- * A work's Sovitukset: its lines, the TMDb credit when a line's details came from TMDb, and a link to the Sovitukset page.
- * Nothing for a work without lines. "identity" adds the section heading (new work page); "old" is the old page's tab.
+ * A work's or a series' Sovitukset: its lines (a work's inherited ones say where from), the TMDb credit when a line's
+ * details came from TMDb, and a link to the Sovitukset page. Nothing without lines. "identity" adds the section heading
+ * (new pages); "old" is the old page's tab. `action`: admin controls beside the heading (Muokkaa sovituksia, Lisää sovitus).
  */
-/** `action`: an admin control beside the heading (Lisää sovitus). */
-export const WorkAdaptations = ({ lines, variant, action }: { lines: AdaptationLine[]; variant: "identity" | "old"; action?: ReactNode }) => {
+export const OwnerAdaptations = ({ lines, variant, action }: { lines: AdaptationLine[]; variant: "identity" | "old"; action?: ReactNode }) => {
     if (lines.length === 0) return null;
     return (
         <div className="sv sv-embed">

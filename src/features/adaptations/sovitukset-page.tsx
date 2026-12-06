@@ -13,16 +13,16 @@ import { getCurrenUser } from "@services/auth-service";
 import { thumbUrl } from "@utils/cover-url";
 import { useDocumentTitle } from "../../components/document-title";
 import { CoverGallery, type CoverGalleryHandle, type GalleryItem } from "../work/new/cover-gallery";
-import type { AdaptationWork } from "./types";
+import type { AdaptationItem, AdaptationWork } from "./types";
 import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
 import {
-    countLines, filterWorks, groupByAuthor, readFilters, writeFilters,
+    countLines, filterItems, groupByAuthor, readFilters, writeFilters,
     type AdaptationFilters, type AuthorGroup,
 } from "./utils/adaptation-rows";
 import type { YearRange } from "@features/person/utils/list-state";
 
-const fetchAdaptations = async (): Promise<AdaptationWork[]> =>
+const fetchAdaptations = async (): Promise<AdaptationItem[]> =>
     (await getApiContent("adaptations", getCurrenUser())).data;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -70,14 +70,16 @@ const Filters = ({ f, update, genres }: { f: AdaptationFilters; update: Update; 
     </>
 );
 
-const CoverOrPlaceholder = ({ work, onCover }: { work: AdaptationWork | undefined; onCover: (id: number) => void }) =>
+type Covered = Pick<AdaptationWork, "id" | "title"> & { cover?: AdaptationWork["cover"] };
+
+const CoverOrPlaceholder = ({ work, onCover }: { work: Covered | undefined; onCover: (id: number) => void }) =>
     work?.cover ? (
         <button type="button" className="sv-cover-btn" aria-label={`Suurenna kansikuva: ${work.title}`} onClick={() => onCover(work.id)}>
             <img className="sv-thumb" src={thumbUrl(work.cover)} alt="" loading="lazy" />
         </button>
     ) : <span className="sv-thumb sv-none" />;
 
-const genreAbbrs = (ws: AdaptationWork[]) => [...new Set(ws.flatMap(w => w.genres.map(g => g.abbr)))].join(", ");
+const genreAbbrs = (w: AdaptationWork) => [...new Set(w.genres.map(g => g.abbr))].join(", ");
 
 const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) => void }) => (
     <section className="sv-group" aria-label={group.label}>
@@ -87,17 +89,17 @@ const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) =
                 <CoverOrPlaceholder work={b.work} onCover={onCover} />
                 <div>
                     <div className="sv-wt"><Link to={`/works/${b.work.id}`}>{b.work.title}</Link>{" "}
-                        <span className="sv-meta">{[b.work.pubyear, genreAbbrs([b.work])].filter(Boolean).join(" · ")}</span></div>
+                        <span className="sv-meta">{[b.work.pubyear, genreAbbrs(b.work)].filter(Boolean).join(" · ")}</span></div>
                     {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
                 </div>
             </div>
         ) : (
-            <div className="sv-series" key={`s${b.series.id}-${b.line.key}`}>
+            <div className="sv-series" key={`s${b.series.id}-${b.lines[0].key}`}>
                 <CoverOrPlaceholder work={b.works.find(w => w.cover)} onCover={onCover} />
                 <div>
                     <div className="sv-wt"><Link to={`/bookseries/${b.series.id}`}>{b.series.name}</Link>{" "}
-                        <span className="sv-meta">{["kirjasarja", genreAbbrs(b.works)].filter(Boolean).join(" · ")}</span></div>
-                    <AdaptationLineView line={b.line} />
+                        <span className="sv-meta">{["kirjasarja", b.genres.join(", ")].filter(Boolean).join(" · ")}</span></div>
+                    {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
                     <p className="sv-based">Perustuu teoksiin:{" "}
                         {b.works.map((w, i) => (
                             <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
@@ -124,15 +126,15 @@ export const SovituksetPage = () => {
     const [sheet, setSheet] = useState(false);
     const { data: works = [], isLoading, error } = useQuery({ queryKey: ["adaptations"], queryFn: fetchAdaptations });
 
-    const shown = useMemo(() => filterWorks(works, f), [works, f]);
+    const shown = useMemo(() => filterItems(works, f), [works, f]);
     const groups = useMemo(() => groupByAuthor(shown), [shown]);
     const counts = countLines(groups);
     // chip counts: the other filters on, this kind's adaptations
-    const chipCount = (tyyppi: AdaptationFilters["tyyppi"]) => countLines(groupByAuthor(filterWorks(works, { ...f, tyyppi }))).adaptations;
+    const chipCount = (tyyppi: AdaptationFilters["tyyppi"]) => countLines(groupByAuthor(filterItems(works, { ...f, tyyppi }))).adaptations;
     const genres = useMemo(() => [...new Map(works.flatMap(w => w.genres).map(g => [g.abbr, g])).values()]
         .sort((a, b) => a.name.localeCompare(b.name, "fi")).map(g => ({ label: g.name, value: g.abbr })), [works]);
 
-    const covers: GalleryItem[] = useMemo(() => shown.flatMap(w => (w.cover
+    const covers: GalleryItem[] = useMemo(() => shown.flatMap(w => (w.owner_kind === "work" && w.cover
         ? [{ image: { id: w.id, image_src: w.cover.image_src, thumb_src: w.cover.thumb_src }, caption: w.title }] : [])), [shown]);
     const gallery = useRef<CoverGalleryHandle>(null);
     const onCover = (workId: number) => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.id === workId)));

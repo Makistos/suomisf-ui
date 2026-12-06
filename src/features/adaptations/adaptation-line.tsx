@@ -1,4 +1,6 @@
-import type { AdaptationLine } from "./types";
+import { Link } from "react-router-dom";
+
+import { ownerPath, type AdaptationLine, type AdaptationVia } from "./types";
 import { adaptationLineText } from "./utils/adaptation-rows";
 import { TvIcon } from "./tv-icon";
 
@@ -11,6 +13,13 @@ const Icon = ({ line }: { line: AdaptationLine }) => {
     if (line.kind === "film") return <i className="pi pi-video sv-icon" role="img" aria-label="Elokuva" />;
     return <i className="pi pi-question-circle sv-icon" role="img" aria-label="Ei tietoja" />;
 };
+
+const VIA_LABEL = { bookseries: "Kirjasarjan sovitus:", story: "Novellista:" } as const;
+
+/** "Kirjasarjan sovitus: Siilon saaga" under a work's line that comes from its series (a story: "Novellista: …"). */
+const ViaNote = ({ via }: { via: AdaptationVia }) => (
+    <span className="sv-via">{VIA_LABEL[via.kind]} <Link to={`/${ownerPath(via)}`}>{via.name}</Link></span>
+);
 
 /**
  * One adaptation: icon, "Dyyni (Dune) · David Lynch · 1984" (a series: its channels and years), and its outside links.
@@ -27,6 +36,7 @@ export const AdaptationLineView = ({ line }: { line: AdaptationLine }) => {
                     <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{LINK_LABEL[l.source]}</a>
                 ))}
             </span>
+            {line.via && <ViaNote via={line.via} />}
         </div>
     );
 };

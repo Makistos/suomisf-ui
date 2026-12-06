@@ -47,7 +47,7 @@ import { GenreGroup } from "@features/genre";
 import { AwardList } from "@features/award";
 import { AwardedForm } from "@features/award/components/awarded-form";
 import { AntikvaariProductPicker } from "../components/antikvaari-product-picker";
-import { useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
+import { OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
 import { EditAdaptationsDialog } from "../../adaptations/edit-adaptations-dialog";
@@ -265,7 +265,8 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
         enabled: !!workId, // Add this to prevent the query from running when workId is undefined
     });
 
-    const adaptations = useWorkAdaptations(workId);
+    const adaptationOwner = useMemo(() => (workId ? { kind: 'work' as const, id: workId } : null), [workId]);
+    const adaptations = useOwnerAdaptations(adaptationOwner);
     const [addAdaptation, setAddAdaptation] = useState(false);
     const [editAdaptations, setEditAdaptations] = useState(false);
     const { data: editionPrices } = useQuery<Record<number, EditionPrice>>({
@@ -554,12 +555,12 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
         <main className="work-page">
             <Toast ref={toastRef} />
             <ConfirmDialog />
-            {workId && (
-                <AddAdaptationDialog workId={workId} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
+            {adaptationOwner && (
+                <AddAdaptationDialog owner={adaptationOwner} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
                     onAdded={() => queryClient.invalidateQueries({ queryKey: ['work', workId] })} />
             )}
-            {workId && (
-                <EditAdaptationsDialog workId={workId} visible={editAdaptations} onHide={() => setEditAdaptations(false)}
+            {adaptationOwner && (
+                <EditAdaptationsDialog owner={adaptationOwner} visible={editAdaptations} onHide={() => setEditAdaptations(false)}
                     onChanged={() => queryClient.invalidateQueries({ queryKey: ['work', workId] })} />
             )}
             {/* Add SpeedDial */}
@@ -702,7 +703,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                                 {adaptations.length > 0 && (
                                     <TabPanel header="Sovitukset" leftIcon="pi pi-video">
                                         <div className="card">
-                                            <WorkAdaptations lines={adaptations} variant="old" />
+                                            <OwnerAdaptations lines={adaptations} variant="old" />
                                         </div>
                                     </TabPanel>
                                 )}

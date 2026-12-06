@@ -236,7 +236,7 @@ Muokkaa sovituksia — Dyyni                                            [×]
 - **Stale dialog:** a save or removal of a line the work no longer has (another admin changed it) answers 409 "Sovitus on
   muuttunut, avaa lomake uudelleen" and the dialog reloads.
 
-## Short stories and book series (owner, 2026-12-06; designed, plan `../implementation/2026-12-06-sovitukset-stories-series.md`)
+## Short stories and book series (owner, 2026-12-06; Parts 1 and 2 built 2026-12-06, Part 3 not yet; plan `../implementation/2026-12-06-sovitukset-stories-series.md`)
 
 ### Why
 

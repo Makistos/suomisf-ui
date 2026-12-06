@@ -151,3 +151,7 @@ button.bsr-gbar[aria-pressed="true"] > span:first-child { font-weight: 650; }
 .bsr-subjects dt { font-size: 13px; color: var(--bsr-ink-3, var(--bsr-ink-2)); }
 .bsr-subjects dd { margin: 0; }
 .bsr-subjects dd a { color: var(--bsr-ink); }
+
+/* Sovitukset (the adaptations' own component, sovitukset.css): spaced and headed as the page's other sections. */
+.bsr-adaptations { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--bsr-rule-2); scroll-margin-top: 16px; }
+.bsr-adaptations .sv-embed-h { font: 650 22px/1.2 var(--bsr-serif); }

@@ -7,9 +7,18 @@ import { InputText } from "primereact/inputtext";
 
 import { postApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import type { AdaptationLine } from "./types";
+import { ownerPath, type AdaptationLine, type AdaptationOwner } from "./types";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
+
+/** The owner in the dialogs' sentences: "teoksella", "kirjasarjalle", "tältä novellilta". */
+export const OWNER_WORDS = {
+    work: { on: "teoksella", to: "teokselle", from: "teokselta" },
+    bookseries: { on: "kirjasarjalla", to: "kirjasarjalle", from: "kirjasarjalta" },
+    story: { on: "novellilla", to: "novellille", from: "novellilta" },
+} as const;
+
+export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
 interface AddPreview {
@@ -39,11 +48,13 @@ export const errorText = (e: unknown) => {
 };
 
 /**
- * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the work lacks as a preview, then
- * Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again on save.
+ * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the owner (a work
+ * or a book series) lacks as a preview, then Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again
+ * on save.
  */
-export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
-    { workId: number | string; visible: boolean; onHide: () => void; onAdded: () => void }) => {
+export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
+    { owner: AdaptationOwner; visible: boolean; onHide: () => void; onAdded: () => void }) => {
+    const words = OWNER_WORDS[owner.kind];
     const user = useMemo(() => getCurrenUser(), []);
     const [qid, setQid] = useState("");
     const [preview, setPreview] = useState<AddPreview | null>(null);
@@ -54,7 +65,7 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
         setBusy(true);
         setError(null);
         try {
-            return (await postApiContent(`works/${workId}/adaptations/wikidata`, { qid, save }, user)).response as unknown as AddPreview;
+            return (await postApiContent(`${ownerPath(owner)}/adaptations/wikidata`, { qid, save }, user)).response as unknown as AddPreview;
         } catch (e) {
             setError(errorText(e));
             setPreview(null);
@@ -98,18 +109,18 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
                     <Button type="submit" label="Hae" icon="pi pi-search" outlined disabled={!qid.trim() || busy} loading={busy && !preview} />
                 </div>
                 <p className="sv-add-hint">Elokuvan tai tv-sarjan Wikidata-tunniste tai -osoite, tai sen suomen- tai englanninkielisen
-                    Wikipedia-sivun osoite. Teokselle lisätään suomenkielinen Wikipedia-sivu tai, jos sellaista ei ole,
-                    englanninkielinen.</p>
+                    Wikipedia-sivun osoite. {capital(words.to)} lisätään suomenkielinen Wikipedia-sivu tai, jos sellaista
+                    ei ole, englanninkielinen.</p>
             </form>
             {error && <p className="sv-add-error" role="alert">{error}</p>}
             {preview && (
                 <div className="sv-add-preview">
                     <p className="sv-add-title">{details}</p>
-                    {preview.existing && <p>Sovitus on jo teoksella: lisätään vain puuttuvat linkit.</p>}
+                    {preview.existing && <p>Sovitus on jo {words.on}: lisätään vain puuttuvat linkit.</p>}
                     {preview.links_to_add.length > 0
                         ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_LABEL[l.source]).join(", ")}</p>
-                        : <p>Kaikki linkit ovat jo teoksella.</p>}
-                    {preview.tag_to_add && <p>Teokselle lisätään asiasana {preview.tag_to_add}.</p>}
+                        : <p>Kaikki linkit ovat jo {words.on}.</p>}
+                    {preview.tag_to_add && <p>{capital(words.to)} lisätään asiasana {preview.tag_to_add}.</p>}
                     {nothingToAdd && <p>Ei lisättävää.</p>}
                 </div>
             )}
@@ -117,13 +128,13 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
     );
 };
 
-/** The "Lisää sovitus" button with its dialog; onAdded refreshes the work. */
-export const AddAdaptationButton = ({ workId, onAdded, className }: { workId: number | string; onAdded: () => void; className?: string }) => {
+/** The "Lisää sovitus" button with its dialog; onAdded refreshes the owner's page. */
+export const AddAdaptationButton = ({ owner, onAdded, className }: { owner: AdaptationOwner; onAdded: () => void; className?: string }) => {
     const [open, setOpen] = useState(false);
     return (
         <>
             <Button type="button" label="Lisää sovitus" icon="pi pi-video" size="small" outlined className={className} onClick={() => setOpen(true)} />
-            <AddAdaptationDialog workId={workId} visible={open} onHide={() => setOpen(false)} onAdded={onAdded} />
+            <AddAdaptationDialog owner={owner} visible={open} onHide={() => setOpen(false)} onAdded={onAdded} />
         </>
     );
 };

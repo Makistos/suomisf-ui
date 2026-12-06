@@ -1,5 +1,6 @@
 [
  {
+  "owner_kind": "work",
   "id": 2949,
   "title": "Dyyni. Ensimmäinen osa: Dyyni",
   "pubyear": 1965,
@@ -44,6 +45,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 2950,
   "title": "Dyyni. Toinen osa: Muad'Dib",
   "pubyear": 1965,
@@ -88,6 +90,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 5332,
   "title": "Dyyni",
   "pubyear": 1965,
@@ -153,6 +156,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 3653,
   "title": "Hohto",
   "pubyear": 1977,
@@ -216,6 +220,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 4275,
   "title": "Linnunradan käsikirja liftareille",
   "pubyear": 1979,
@@ -277,6 +282,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 3272,
   "title": "Teemestarin kirja",
   "pubyear": 2012,
@@ -312,6 +318,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 9001,
   "title": "Kuvitteellinen jatko-osa",
   "pubyear": 2010,
@@ -352,6 +359,7 @@
   ]
  },
  {
+  "owner_kind": "work",
   "id": 9002,
   "title": "Romaani ja elokuvaromaani",
   "pubyear": 2011,

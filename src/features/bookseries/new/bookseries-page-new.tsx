@@ -22,6 +22,10 @@ import { BookseriesForm } from "../components/bookseries-form";
 import type { Bookseries } from "../types";
 import { tagsByType } from "../../work/utils/work-facts";
 import type { SfTag } from "../../tag/types";
+import { OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
+import { AddAdaptationButton, AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsButton } from "../../adaptations/edit-adaptations-dialog";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { booksQuery, parseSeriesState, personName, publishedBeforeEarlier, SERIES_SORTS, SeriesState, withSeriesState } from "./bookseries-state";
 
 type Person = { id: number; name: string; alt_name: string | null };
@@ -57,6 +61,9 @@ export const BookseriesPageNew = () => {
     const books = useQuery<IndexPage>({ queryKey: ["bookindex", q], queryFn: () => fetchJson(`bookindex?${q}`), placeholderData: keepPreviousData });
     // the edit form wants the whole series record: loaded only when an admin opens it
     const full = useQuery<Bookseries>({ queryKey: ["bookseries", itemId], queryFn: () => fetchJson(`bookseries/${itemId}`), enabled: form === "edit" });
+    const owner = useMemo(() => ({ kind: "bookseries" as const, id: itemId! }), [itemId]);
+    const adaptations = useOwnerAdaptations(owner);
+    const [addAdaptation, setAddAdaptation] = useState(false);
     const s = summary.data;
     useEffect(() => { if (s?.name) document.title = s.name; }, [s?.name]);
 
@@ -82,6 +89,12 @@ export const BookseriesPageNew = () => {
             toast.current?.show({ severity: "error", summary: "Kirjasarjan poisto ei onnistunut", detail: result.response, life: 6000 });
         }
     };
+    // the adaptations' own query sits under ["bookseries", id]; the summary holds the links they hide
+    const adaptationsChanged = () => {
+        queryClient.invalidateQueries({ queryKey: ["bookseries-summary", itemId] });
+        queryClient.invalidateQueries({ queryKey: ["bookseries", itemId] });
+    };
+    const links = s ? withoutAdaptationLinks(s.links, adaptations) : [];
     const subTotal = s ? s.subseries.reduce((sum, c) => sum + c.works + c.sub_works, 0) : 0;
     const pickedGenre = s?.genres.find(g => g.abbr === state.genre);
 
@@ -95,6 +108,9 @@ export const BookseriesPageNew = () => {
                         model={[
                             { label: "Uusi kirjasarja", icon: "fa-solid fa-circle-plus", command: () => setForm("new") },
                             { label: "Muokkaa", icon: "fa-solid fa-pen-to-square", command: () => setForm("edit") },
+                            // the Sovitukset section holds it once the series has adaptations
+                            ...(adaptations.length === 0
+                                ? [{ label: "Lisää sovitus", icon: "fa-solid fa-film", command: () => setAddAdaptation(true) }] : []),
                             {
                                 // the backend refuses a series that still has works; guarded in the command too, since a disabled item
                                 // still runs it when a click event reaches it
@@ -105,6 +121,7 @@ export const BookseriesPageNew = () => {
                                 }); },
                             },
                         ]} />
+                    <AddAdaptationDialog owner={owner} visible={addAdaptation} onHide={() => setAddAdaptation(false)} onAdded={adaptationsChanged} />
                     <FormDialog visible={form !== null} onHide={closeForm} header={form === "new" ? <FormTitle action="Uusi kirjasarja" /> : <FormTitle action="Muokkaa kirjasarjaa" name={full.data?.name} />}
                         maximizable blockScroll className="w-full xl:w-6">
                         {form === "new" && <BookseriesForm data={null} onSubmitCallback={closeForm} />}
@@ -135,7 +152,7 @@ export const BookseriesPageNew = () => {
                             </p>
                             {s.description && <div className="bsr-desc html-content" dangerouslySetInnerHTML={safeHtml(s.description)} />}
                         </header>
-                        {(s.genres.length > 0 || s.links.length > 0) && (
+                        {(s.genres.length > 0 || links.length > 0) && (
                             <aside className="bsr-side" aria-label="Sarjan genret ja linkit">
                                 {s.genres.length > 0 && (
                                     <div>
@@ -144,10 +161,10 @@ export const BookseriesPageNew = () => {
                                         <GenreBars genres={s.genres} prefix="bsr" picked={state.genre} shown={GENRES_SHOWN} onPick={genre => update({ genre })} />
                                     </div>
                                 )}
-                                {s.links.length > 0 && (
+                                {links.length > 0 && (
                                     <div>
                                         <h2>Linkit</h2>
-                                        <ul>{s.links.map(l => (
+                                        <ul>{links.map(l => (
                                             <li key={l.link}><i className="pi pi-external-link" aria-hidden="true" />
                                                 <a href={l.link} target="_blank" rel="noopener noreferrer">{l.description || l.link}</a></li>
                                         ))}</ul>
@@ -244,6 +261,18 @@ export const BookseriesPageNew = () => {
                                     </span>
                                 </nav>
                             )}
+                        </section>
+                    )}
+
+                    {adaptations.length > 0 && (
+                        <section id="sovitukset" className="bsr-adaptations" aria-labelledby="sovitukset-h">
+                            <OwnerAdaptations lines={adaptations} variant="identity"
+                                action={admin && (
+                                    <span className="sv-ed-actionrow">
+                                        <EditAdaptationsButton owner={owner} onChanged={adaptationsChanged} />
+                                        <AddAdaptationButton owner={owner} onAdded={adaptationsChanged} />
+                                    </span>
+                                )} />
                         </section>
                     )}
                 </>

@@ -8,7 +8,7 @@ import { InputText } from "primereact/inputtext";
 
 import { postApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { ownerPath, type AdaptationLine, type AdaptationOwner } from "./types";
+import { ownerPath, type AdaptationLine, type AdaptationOwner, type AdaptationVia } from "./types";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
@@ -37,6 +37,9 @@ interface AddPreview {
     links_to_add: { source: AdaptationLine["links"][number]["source"]; url: string }[];
     tag_to_add: "elokuva" | "tv-sarja" | null;
     saved: boolean;
+    /** The work already shows the film through its series (or a story), `via`: nothing is added, it is edited there. */
+    inherited?: boolean;
+    via?: AdaptationVia | null;
 }
 
 
@@ -120,10 +123,14 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
             {preview && (
                 <div className="sv-add-preview">
                     <p className="sv-add-title">{details}</p>
-                    {preview.existing && <p>Sovitus on jo {words.on}: lisätään vain puuttuvat linkit.</p>}
+                    {preview.inherited
+                        ? (preview.via?.kind === "story"
+                            ? <p>Sovitus näkyy jo novellin kautta. Muokkaa sitä novellin sivulla.</p>
+                            : <p>Sovitus näkyy jo kirjasarjan kautta. Muokkaa sitä kirjasarjan sivulla.</p>)
+                        : preview.existing && <p>Sovitus on jo {words.on}: lisätään vain puuttuvat linkit.</p>}
                     {preview.links_to_add.length > 0
                         ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_LABEL[l.source]).join(", ")}</p>
-                        : <p>Kaikki linkit ovat jo {words.on}.</p>}
+                        : !preview.inherited && <p>Kaikki linkit ovat jo {words.on}.</p>}
                     {preview.tag_to_add && <p>{capital(words.to)} lisätään asiasana {preview.tag_to_add}.</p>}
                     {nothingToAdd && <p>Ei lisättävää.</p>}
                 </div>

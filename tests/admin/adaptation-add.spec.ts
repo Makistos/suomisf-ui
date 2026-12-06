@@ -61,6 +61,33 @@ test('Lisää sovitus takes a Wikipedia address and lists the article it adds', 
     expect(sent).toEqual([{ qid: article, save: false }]);
 });
 
+test('Lisää sovitus of a film the work shows through its series or a story says where it is edited', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    const answer = { ...PREVIEW, existing: true, links_to_add: [], tag_to_add: null, inherited: true,
+        via: { kind: 'bookseries', id: 375, name: 'Spiderwickin kronikat' } };
+    await page.route('**/api/works/5252/adaptations/wikidata', async (route: Route) => {
+        sent.push(route.request().postDataJSON());
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
+    });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5252');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q114819');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    const preview = dialog(page).locator('.sv-add-preview');
+    await expect(preview).toContainText('Sovitus näkyy jo kirjasarjan kautta. Muokkaa sitä kirjasarjan sivulla.');
+    await expect(preview).not.toContainText('Sovitus on jo');
+    await expect(preview).not.toContainText('Kaikki linkit ovat jo');
+    await expect(dialog(page).getByRole('button', { name: 'Tallenna' })).toBeDisabled();
+    // the same answer for a story's film
+    answer.via = { kind: 'story', id: 935, name: 'Novelli' };
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q114820');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(preview).toContainText('Sovitus näkyy jo novellin kautta. Muokkaa sitä novellin sivulla.');
+    expect(sent).toEqual([{ qid: 'Q114819', save: false }, { qid: 'Q114820', save: false }]);
+});
+
 test('Lisää sovitus shows the error the backend gives, and Tallenna waits for a preview', async ({ adminPage: page }) => {
     const sent: { qid: string; save: boolean }[] = [];
     await answerAdd(page, 5332, sent, 400, { msg: 'Anna Wikidata-tunniste (esim. Q114819).' });

@@ -304,6 +304,11 @@ Each part is usable alone and deployed alone (migration → backend → frontend
   is in it. The work's own links stay (nothing is removed automatically). In the work's Muokkaa sovituksia such a line shows the
   work's own links editable (removable, e.g. Siilo's now redundant Silo links) and the inherited ones greyed with "Muokkaa
   kirjasarjan sivulla" / "Muokkaa novellin sivulla"; details (overrides) are edited where the inherited link lives (my call).
+  A link the work and the series both hold is shown greyed as the series' link, with "Poista teoksen oma linkki" removing only
+  the work's copy; the details are locked whenever the line is the series' (or story's), also when its every series link is
+  the work's too. Lisää sovitus of a film shown through the series says "Sovitus näkyy jo kirjasarjan kautta. Muokkaa sitä
+  kirjasarjan sivulla." ("novellin kautta" / "novellin sivulla") and adds nothing. The series page builds its lines like the
+  series' Sovitukset block: its works' and sub-series' own links join its lines, so one film looks the same in both places.
 - **No tag needed on the inheriting work** (follows from the owner's "every work of the series"): an untagged work of a tagged
   series, or an untagged collection of a tagged story, shows the inherited lines, the section and "N sovitusta ↓". Only the item
   that holds the links needs the tag.

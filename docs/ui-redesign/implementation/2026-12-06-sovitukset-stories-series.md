@@ -47,11 +47,11 @@
 - Produces: table `suomisf.bookseriestag (bookseries_id int FK, tag_id int FK, PK both)` with the app user's grants as `storytag`; ORM `BookseriesTag`, `Bookseries.tags` (`relationship('Tag', secondary='suomisf.bookseriestag')`); `GET /api/bookseries/:id` gains `tags: [{id, name, type}]`; `POST/PUT /api/bookseries` accept `tags` like the story save (`[{id}|{name}]`, new names created as the work save does); `GET /api/tags/:id` gains `bookseries: [{id, name}]`; tag list rows gain `seriescount`.
 - Produces: route `PUT|DELETE /api/bookseries/<id>/tags/<tagid>` (admin) mirroring `/api/story/<id>/tags/<tagid>`, logged with `log_tag_change`.
 
-- [ ] **Step 1: Write failing tests** in `tests/api/test_bookseries_tags.py`: `test_save_series_tags_and_read_back` (PUT with two tags → GET lists both); `test_series_tag_change_logged` (history row for the series); `test_tag_info_lists_series` (`bookseries` contains the series); `test_tag_count_includes_series` (`seriescount == 1`); `test_merge_moves_series_tags` (merge A→B: series has B once, no duplicate when it had both); `test_delete_refused_when_series_use_tag` (400, "Asiasanaa käytetään kirjasarjojen kanssa."); `test_put_delete_series_tag_route`.
-- [ ] **Step 2: Run** `pdm run pytest tests/api/test_bookseries_tags.py -p no:cacheprovider` → FAIL (no table).
-- [ ] **Step 3: Implement** migration, ORM, schema, save, route, tag functions. Reuse `tags_have_changed` and the story save's tag block (`impl_shorts.py` ~520) as the pattern.
-- [ ] **Step 4: Run** the file, then `pdm run pytest tests/api/test_tags.py tests/api/test_bookseriespage.py tests/api/test_tagindex.py -p no:cacheprovider` → PASS. Apply 059 to local `suomisf`, `kill -HUP $(cat /tmp/gunicorn.pid)`, `curl -s localhost:5000/api/bookseries/364 | grep -o '"tags"'`.
-- [ ] **Step 5: Commit** (`Bookseries tags: table, save, tag page, merge, delete`).
+- [x] **Step 1: Write failing tests** in `tests/api/test_bookseries_tags.py`: `test_save_series_tags_and_read_back` (PUT with two tags → GET lists both); `test_series_tag_change_logged` (history row for the series); `test_tag_info_lists_series` (`bookseries` contains the series); `test_tag_count_includes_series` (`seriescount == 1`); `test_merge_moves_series_tags` (merge A→B: series has B once, no duplicate when it had both); `test_delete_refused_when_series_use_tag` (400, "Asiasanaa käytetään kirjasarjojen kanssa."); `test_put_delete_series_tag_route`.
+- [x] **Step 2: Run** `pdm run pytest tests/api/test_bookseries_tags.py -p no:cacheprovider` → FAIL (no table).
+- [x] **Step 3: Implement** migration, ORM, schema, save, route, tag functions. Reuse `tags_have_changed` and the story save's tag block (`impl_shorts.py` ~520) as the pattern.
+- [x] **Step 4: Run** the file, then `pdm run pytest tests/api/test_tags.py tests/api/test_bookseriespage.py tests/api/test_tagindex.py -p no:cacheprovider` → PASS. Apply 059 to local `suomisf`, `kill -HUP $(cat /tmp/gunicorn.pid)`, `curl -s localhost:5000/api/bookseries/364 | grep -o '"tags"'`.
+- [x] **Step 5: Commit** (`Bookseries tags: table, save, tag page, merge, delete`).
 
 ### Task 2: Frontend: series tag field and display, tag page list
 
@@ -62,11 +62,11 @@
 **Interfaces:**
 - Consumes: Task 1 fields `tags`, `bookseries`, `seriescount`.
 
-- [ ] **Step 1: Write failing E2E** `tests/admin/bookseries-tags.spec.ts`: open the series form, add a tag with `FormTagAutoComplete` (as work form ~245: `filter/tags/`, `addNewTag`), save; the series page (old and new) shows it; the tag page (old and new) lists the series under "Kirjasarjat" with a link to `/bookseries/:id`; remove it again. Open the autocomplete's dropdown (every control).
-- [ ] **Step 2: Run** `npx playwright test tests/admin/bookseries-tags.spec.ts --project=chromium` → FAIL.
-- [ ] **Step 3: Implement** the field (section "Asiasanat", same component and props as the work form), tag chips on both series pages as on the matching work page, the "Kirjasarjat" list on both tag pages (after works and stories, sorted by name; hidden when empty), `seriescount` in the tag list counts where works/stories counts show.
-- [ ] **Step 4: Run** `npm run lint && npx tsc --noEmit && npm test` and the spec in both browsers → PASS.
-- [ ] **Step 5: Commit** (`Bookseries tags in the form, series and tag pages`).
+- [x] **Step 1: Write failing E2E** `tests/admin/bookseries-tags.spec.ts`: open the series form, add a tag with `FormTagAutoComplete` (as work form ~245: `filter/tags/`, `addNewTag`), save; the series page (old and new) shows it; the tag page (old and new) lists the series under "Kirjasarjat" with a link to `/bookseries/:id`; remove it again. Open the autocomplete's dropdown (every control).
+- [x] **Step 2: Run** `npx playwright test tests/admin/bookseries-tags.spec.ts --project=chromium` → FAIL.
+- [x] **Step 3: Implement** the field (section "Asiasanat", same component and props as the work form), tag chips on both series pages as on the matching work page, the "Kirjasarjat" list on both tag pages (after works and stories, sorted by name; hidden when empty), `seriescount` in the tag list counts where works/stories counts show.
+- [x] **Step 4: Run** `npm run lint && npx tsc --noEmit && npm test` and the spec in both browsers → PASS.
+- [x] **Step 5: Commit** (`Bookseries tags in the form, series and tag pages`).
 
 ## Part 2: book series adaptations
 
@@ -202,6 +202,12 @@
 - [ ] Backend full suite (2 known snapshot failures only), `pdm run test-cov` + `tests/scripts/endpoint_coverage.py`; frontend lint + tsc + Vitest + adaptation and bookseries-tags specs.
 - [ ] Dev: migrations 059/060 applied, `kill -HUP`, curl `/api/adaptations`, `/api/works/3658/adaptations`, `/api/bookseries/364/adaptations`.
 - [ ] Rollout note per part for the owner (`docs/adaptations-job.md`): migration → backend → frontend; no data conversion needed.
+
+## Part 1 notes (2026-12-06)
+
+- Done: suomisf `da23bfac`, `0ac2a9cf` (tagindex counts series), `a97f562e` (series summary has `tags`), `a9b7dc4e` (tag input validation, docs); ui `b551940`, `2947c47`, `f0e107d`; wiki `8425967`.
+- Deviation: tags are also on `GET /api/bookseries/:id/summary`, so the new series page needs no full-record request.
+- Rollout: migration 059 (its GRANT names role `mep`; confirm the production app role) → backend → frontend.
 
 ## Calls made in this plan (owner may correct)
 

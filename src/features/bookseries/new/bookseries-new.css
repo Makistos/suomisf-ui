@@ -146,3 +146,8 @@ button.bsr-gbar[aria-pressed="true"] > span:first-child { font-weight: 650; }
     .bsr-unit { display: inline; }
     .bsr-gbar { grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 36px; }
 }
+.bsr-subjects { columns: 3 220px; column-gap: 36px; margin: 16px 0 0; font-size: 15px; line-height: 1.45; max-width: 820px; }
+.bsr-subjects > div { break-inside: avoid; margin-bottom: 10px; }
+.bsr-subjects dt { font-size: 13px; color: var(--bsr-ink-3, var(--bsr-ink-2)); }
+.bsr-subjects dd { margin: 0; }
+.bsr-subjects dd a { color: var(--bsr-ink); }

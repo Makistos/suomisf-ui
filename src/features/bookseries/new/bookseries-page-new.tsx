@@ -1,7 +1,7 @@
 import "../../work/bookindex/book-index-new.css";
 import "./bookseries-new.css";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SpeedDial } from "primereact/speeddial";
@@ -20,6 +20,8 @@ import { thumbUrl } from "@utils/cover-url";
 import { IndexPage, WorkRow } from "../../work/bookindex/work-row";
 import { BookseriesForm } from "../components/bookseries-form";
 import type { Bookseries } from "../types";
+import { tagsByType } from "../../work/utils/work-facts";
+import type { SfTag } from "../../tag/types";
 import { booksQuery, parseSeriesState, personName, publishedBeforeEarlier, SERIES_SORTS, SeriesState, withSeriesState } from "./bookseries-state";
 
 type Person = { id: number; name: string; alt_name: string | null };
@@ -27,7 +29,7 @@ interface SubSeries { id: number; name: string; orig_name: string | null; works:
 interface Summary {
     id: number; name: string; orig_name: string | null; description: string | null; links: { link: string; description: string | null }[];
     partof: { id: number; name: string } | null; authors: Person[]; works: number; sub_works: number; first_fi_year: number | null;
-    publishers: { id: number; name: string; works: number }[]; genres: { abbr: string; name: string; works: number }[]; subseries: SubSeries[];
+    tags: SfTag[]; publishers: { id: number; name: string; works: number }[]; genres: { abbr: string; name: string; works: number }[]; subseries: SubSeries[];
 }
 
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
@@ -53,9 +55,8 @@ export const BookseriesPageNew = () => {
     const summary = useQuery<Summary>({ queryKey: ["bookseries-summary", itemId], queryFn: () => fetchJson(`bookseries/${itemId}/summary`) });
     const q = booksQuery(id, state);
     const books = useQuery<IndexPage>({ queryKey: ["bookindex", q], queryFn: () => fetchJson(`bookindex?${q}`), placeholderData: keepPreviousData });
-    // the whole series record: the edit form's data and the tags, which the summary lacks
-    const full = useQuery<Bookseries>({ queryKey: ["bookseries", itemId], queryFn: () => fetchJson(`bookseries/${itemId}`), enabled: true });
-    const tags = full.data?.tags ?? [];
+    // the edit form wants the whole series record: loaded only when an admin opens it
+    const full = useQuery<Bookseries>({ queryKey: ["bookseries", itemId], queryFn: () => fetchJson(`bookseries/${itemId}`), enabled: form === "edit" });
     const s = summary.data;
     useEffect(() => { if (s?.name) document.title = s.name; }, [s?.name]);
 
@@ -132,9 +133,6 @@ export const BookseriesPageNew = () => {
                                 ) : "Sarjassa ei ole vielä kirjoja."}
                                 {s.publishers.length > 0 && <> {s.publishers.map((p, i) => <span key={p.id}>{i > 0 && ", "}<Link to={`/publishers/${p.id}`}>{p.name}</Link></span>)}.</>}
                             </p>
-                            {tags.length > 0 && (
-                                <p className="bsr-facts" aria-label="Asiasanat">Asiasanat: {tags.map((t, i) => <span key={t.id}>{i > 0 && ", "}<Link to={`/tags/${t.id}`}>{t.name}</Link></span>)}</p>
-                            )}
                             {s.description && <div className="bsr-desc html-content" dangerouslySetInnerHTML={safeHtml(s.description)} />}
                         </header>
                         {(s.genres.length > 0 || s.links.length > 0) && (
@@ -158,6 +156,18 @@ export const BookseriesPageNew = () => {
                             </aside>
                         )}
                     </div>
+
+                    {s.tags.length > 0 && (
+                        // the work page's markup: headings grouped by type, each a link
+                        <dl className="bsr-subjects" aria-label="Asiasanat">
+                            {tagsByType(s.tags).map(g => (
+                                <div key={g.label}>
+                                    <dt>{g.label}</dt>
+                                    <dd>{g.tags.map((t, i) => <Fragment key={t.id}>{i > 0 && ", "}<Link to={`/tags/${t.id}`}>{t.name}</Link></Fragment>)}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
 
                     {s.subseries.length > 0 && (
                         <section aria-labelledby="bsr-subs">

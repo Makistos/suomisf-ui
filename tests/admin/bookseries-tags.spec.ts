@@ -46,6 +46,8 @@ test('a series gets tags in its form; the series and tag pages show them, old an
     await page.goto(seriesUrl);
     await expect(page.locator('[data-bookseries-page="uusi"] h1')).toHaveText(name, { timeout: 20000 });
     await expect(page.locator('[data-bookseries-page="uusi"]').getByRole('link', { name: newTag })).toBeVisible();
+    // grouped by tag type with labels, as on the new work page
+    await expect(page.locator('dl[aria-label="Asiasanat"] dt').first()).toBeVisible();
 
     // new tag page
     await page.locator('[data-bookseries-page="uusi"]').getByRole('link', { name: newTag }).click();

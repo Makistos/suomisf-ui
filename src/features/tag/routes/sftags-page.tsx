@@ -5,6 +5,7 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 
 import { getCurrenUser } from '@services/auth-service';
 import { SfTag } from "@features/tag/types";
+import { tagCount } from '@features/tag/utils/tag-count';
 import { useDocumentTitle } from '@components/document-title';
 import { getTags } from '@api/tag/get-tags';
 import { useQuery } from '@tanstack/react-query';
@@ -25,20 +26,6 @@ export const SFTags = () => {
 
     if (isLoading) {
         return <ProgressSpinner />
-    }
-
-    const tagCount = (tag: SfTag) => {
-        let count = 0;
-        if (tag.articlecount) {
-            count += tag.articlecount;
-        }
-        if (tag.storycount) {
-            count += tag.storycount;
-        }
-        if (tag.workcount) {
-            count += tag.workcount
-        }
-        return count;
     }
 
     const renderTags = (tags: SfTag[]) => {

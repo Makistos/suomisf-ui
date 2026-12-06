@@ -9,7 +9,10 @@ const FILM = {
     key: 'tmdb:movie/841', kind: 'film', title_fi: 'Dyyni', orig_title: 'Dune', year_start: 1984, year_end: null, running: false,
     directors: ['David Lynch'], channels: [], read: true, tmdb_data: true, overridden: [],
     target: { source: 'tmdb', source_id: 'movie/841' },
-    links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/movie/841' }, { source: 'imdb', url: 'https://www.imdb.com/title/tt0087182/' }],
+    // the work's own links, as the edit data marks them
+    links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/movie/841', inherited: false, own: true },
+        { source: 'imdb', url: 'https://www.imdb.com/title/tt0087182/', inherited: false, own: true }],
+    via: null,
     source_data: { kind: 'film', title_fi: 'Dyyni', orig_title: 'Dune', directors: ['David Lynch'], channels: [], year_start: 1984,
         year_end: null, running: false },
     overrides: {}, work_count: 3,
@@ -17,7 +20,7 @@ const FILM = {
 const SERIES = {
     ...FILM, key: 'tmdb:tv/19566', kind: 'tv', title_fi: 'Frank Herbertin Dyyni', orig_title: "Frank Herbert's Dune", year_start: 2000,
     year_end: 2000, directors: [], channels: ['Syfy'], target: { source: 'tmdb', source_id: 'tv/19566' },
-    links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/tv/19566' }],
+    links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/tv/19566', inherited: false, own: true }],
     source_data: { kind: 'tv', title_fi: 'Frank Herbertin Dyyni', orig_title: "Frank Herbert's Dune", directors: [], channels: ['Syfy'],
         year_start: 2000, year_end: 2000, running: false },
     work_count: 1,

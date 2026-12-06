@@ -79,11 +79,11 @@
 **Interfaces:**
 - Produces: `OwnerKind = Literal['work', 'bookseries', 'story']`; `owner_object(session, kind: OwnerKind, owner_id: int) -> Any | None`; `_is_tagged(obj)` unchanged (works on any object with `.tags`); `_parsed_links(obj)` unchanged (any object with `.links`); `read_new_adaptations(owner_id: int, *, kind: OwnerKind = 'work', readers=None) -> None` (existing work callers unchanged); `unread_links(session)` also walks tagged series (and stories once Task 8 adds them: write it over a list of owner classes).
 
-- [ ] **Step 1: Write failing tests**: `test_series_save_reads_new_links_when_tagged` (stub readers called once for the series' TMDb link); `test_untagged_series_reads_nothing` (series with a TMDb link and its Wikipedia article, no tag → readers not called; Review Focus 5); `test_series_save_survives_reader_error` (save 200, row has `error`); `test_job_reads_unread_series_links`.
-- [ ] **Step 2: Run** `pdm run pytest tests/api/test_adaptations_owners.py -p no:cacheprovider` → FAIL.
-- [ ] **Step 3: Implement**; call `read_new_adaptations(id, kind='bookseries')` after the series save and the series tag route commit, as `api_works.py` ~193/522 does for works.
-- [ ] **Step 4: Run** the new file and `tests/api/test_adaptations.py tests/test_adaptations_refresh.py` → PASS (existing tests unchanged).
-- [ ] **Step 5: Commit** (`Adaptations: owner kinds, read on series save`).
+- [x] **Step 1: Write failing tests**: `test_series_save_reads_new_links_when_tagged` (stub readers called once for the series' TMDb link); `test_untagged_series_reads_nothing` (series with a TMDb link and its Wikipedia article, no tag → readers not called; Review Focus 5); `test_series_save_survives_reader_error` (save 200, row has `error`); `test_job_reads_unread_series_links`.
+- [x] **Step 2: Run** `pdm run pytest tests/api/test_adaptations_owners.py -p no:cacheprovider` → FAIL.
+- [x] **Step 3: Implement**; call `read_new_adaptations(id, kind='bookseries')` after the series save and the series tag route commit, as `api_works.py` ~193/522 does for works.
+- [x] **Step 4: Run** the new file and `tests/api/test_adaptations.py tests/test_adaptations_refresh.py` → PASS (existing tests unchanged).
+- [x] **Step 5: Commit** (`Adaptations: owner kinds, read on series save`).
 
 ### Task 4: Backend: inheritance into works (one-pass joining, `via`)
 
@@ -96,11 +96,11 @@
 - Produces: `OwnedLink = Tuple[ParsedLink, str, Owner]` with `Owner = Dict` `{kind, id, name}` (`name` = series name or story title; work owner's name unused); `_lines(links: List[OwnedLink], rows) -> List[Dict]` (each link entry keeps its owner in private `_owners`; public lines gain `via: {kind, id, name} | None`); `series_chain(session, work) -> List[Bookseries]` (own series, then parents, stops on a repeat); `owner_lines(session, kind, obj, rows=None, private=False, inherited=True)` — own links (if the owner is tagged) + for a work the series chain's links (each series only if tagged) [+ stories in Task 9]; `work_adaptation_lines` becomes a thin wrapper. **A work needs no tag of its own for inherited lines.** `GET /api/works/:id/adaptations` shape unchanged except `via`.
 - `via` rule: the nearest series among the line's link owners, else a story, else `None`.
 
-- [ ] **Step 1: Write failing tests**: `test_untagged_work_shows_series_adaptation` (via = series 364 name); `test_subseries_work_inherits_parent_series`; `test_same_film_own_and_series_one_line` (work TMDb `tv/125988`, series Wikipedia row of the same item with `tmdb_id` set → one line, two links, via series; Review Focus 2); `test_parent_cycle_terminates` (a→b→a, returns, Review Focus 1); `test_untagged_series_gives_nothing`; `test_existing_work_lines_unchanged` (a work with no series: identical output to before apart from `via: None`).
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement.** Thread the owner through `_add_link`; `_srcs` stays as is for overrides.
-- [ ] **Step 4: Run** the adaptation test files → PASS; full `pdm run pytest tests -m 'not network' -p no:cacheprovider` (2 known snapshot failures only).
-- [ ] **Step 5: Commit** (`Adaptations: series lines inherited by works`).
+- [x] **Step 1: Write failing tests**: `test_untagged_work_shows_series_adaptation` (via = series 364 name); `test_subseries_work_inherits_parent_series`; `test_same_film_own_and_series_one_line` (work TMDb `tv/125988`, series Wikipedia row of the same item with `tmdb_id` set → one line, two links, via series; Review Focus 2); `test_parent_cycle_terminates` (a→b→a, returns, Review Focus 1); `test_untagged_series_gives_nothing`; `test_existing_work_lines_unchanged` (a work with no series: identical output to before apart from `via: None`).
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement.** Thread the owner through `_add_link`; `_srcs` stays as is for overrides.
+- [x] **Step 4: Run** the adaptation test files → PASS; full `pdm run pytest tests -m 'not network' -p no:cacheprovider` (2 known snapshot failures only).
+- [x] **Step 5: Commit** (`Adaptations: series lines inherited by works`).
 
 ### Task 5: Backend: series adaptation routes, work edit with inherited links
 
@@ -114,11 +114,11 @@
 - Edit data: each link of a line gains `inherited: bool` and the line `via`; `work_count` counts every work showing the adaptation (own links, series inheritance; stories in Task 9).
 - Save on a work: the body's `links` replace only the work's **own** links of that line; an inherited link in the body is ignored if unchanged, a body that drops or changes an inherited link → 400 "Kirjasarjan linkkejä muokataan kirjasarjan sivulla." (story: "Novellin linkkejä muokataan novellin sivulla."). Overrides on a line whose target row is reached only through inheritance → 400 with the same message. Remove on a work: removes own links only; a line with no own links → 409.
 
-- [ ] **Step 1: Write failing tests**: series route set (add from Wikidata stub, edit, remove, remove tag); `test_work_edit_marks_inherited_links`; `test_work_remove_keeps_series_links` (Review Focus 3: series links, other work, overrides untouched); `test_work_save_refuses_inherited_link_change` (400); `test_work_count_includes_inheriting_works`; 409 for a stale series line.
-- [ ] **Step 2: Run** → FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** adaptation files + full suite → PASS.
-- [ ] **Step 5: Commit** (`Adaptations: series routes, inherited links in the work editor`).
+- [x] **Step 1: Write failing tests**: series route set (add from Wikidata stub, edit, remove, remove tag); `test_work_edit_marks_inherited_links`; `test_work_remove_keeps_series_links` (Review Focus 3: series links, other work, overrides untouched); `test_work_save_refuses_inherited_link_change` (400); `test_work_count_includes_inheriting_works`; 409 for a stale series line.
+- [x] **Step 2: Run** → FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** adaptation files + full suite → PASS.
+- [x] **Step 5: Commit** (`Adaptations: series routes, inherited links in the work editor`).
 
 ### Task 6: Backend: listing with series owners
 
@@ -130,9 +130,9 @@
 - Produces: `GET /api/adaptations` items gain `owner_kind: 'work' | 'bookseries'` (works keep every current field). A series item: `{owner_kind, id, name, genres (union of its works'), authors: [author_str…] (its works', first = sort author), years: [pubyear…], works: [{id, title, pubyear}] (series and sub-series, series order), lines}`.
 - **No repeats is done here** (plan call, simpler than the spec's frontend pass; same result): each item lists only lines whose `via` is `None` (its own); so a work's line joined with its series' moves to the series item, a sub-series line joined with its parent's moves to the parent, and an item with no own lines is left out.
 
-- [ ] **Step 1: Write failing tests**: `test_listing_series_item` (fields above); `test_listing_work_row_drops_series_film` (Siilo case: work item absent or without the Silo line; Review Focus 2); `test_listing_subseries_dupe_shown_in_parent_only`; `test_listing_query_count_fixed` (as the existing listing test, queries don't grow with owners).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
-- [ ] **Step 5: Commit** (`Adaptations listing: book series items`).
+- [x] **Step 1: Write failing tests**: `test_listing_series_item` (fields above); `test_listing_work_row_drops_series_film` (Siilo case: work item absent or without the Silo line; Review Focus 2); `test_listing_subseries_dupe_shown_in_parent_only`; `test_listing_query_count_fixed` (as the existing listing test, queries don't grow with owners).
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
+- [x] **Step 5: Commit** (`Adaptations listing: book series items`).
 
 ### Task 7: Frontend: owners in the dialogs, series pages, `via`, Sovitukset series blocks
 
@@ -144,12 +144,12 @@
 - Consumes: Tasks 4–6 API.
 - Produces: `type AdaptationOwner = { kind: 'work' | 'bookseries' | 'story'; id: number | string }`; `ownerPath(o: AdaptationOwner): string` (`works/…`, `bookseries/…`, `shorts/…`); `AdaptationLine.via?: { kind: 'bookseries' | 'story'; id: number; name: string } | null`; link entries `inherited?: boolean`; `useOwnerAdaptations(owner)` (query key `[<page key>, id, "adaptations"]`, the page's own key so its invalidation refreshes it); `AddAdaptationDialog`, `AddAdaptationButton`, `EditAdaptationsDialog`, `EditAdaptationsButton` take `owner: AdaptationOwner` instead of `workId`; `WorkAdaptations` renamed `OwnerAdaptations` (export the old name as an alias until the work pages switch in this task). Listing item union `AdaptationItem = AdaptationWork & {owner_kind:'work'} | AdaptationSeries`.
 
-- [ ] **Step 1: Vitest first** in `adaptation-rows.test.ts`: a series item becomes a series block with "Perustuu teoksiin:" listing every work (sub-series included) linked with year; author filter matches any of the series' authors, genre any of its genres, work year any of its years; the block sorts under its first author; the existing two-works-share block still forms. Run `npm test` → FAIL.
-- [ ] **Step 2: Implement** the rows and types → Vitest PASS.
-- [ ] **Step 3: Failing E2E** `tests/admin/adaptation-series.spec.ts` (seed: series with tag + TMDb row, two works, one in a sub-series, one also linking the film itself): series page (old + new) shows the section; Lisää sovitus on the series page (stubbed Wikidata as the existing spec); each work page shows the line once with "Kirjasarjan sovitus: <series>" linking to `/bookseries/:id`; "N sovitusta ↓" counts it; the work's Muokkaa sovituksia shows the inherited link greyed with "Muokkaa kirjasarjan sivulla" and lets the work's own link be removed; Sovitukset page shows the block once; open every control; axe; phone width.
-- [ ] **Step 4: Implement** pages and dialogs; remove the alias once both work pages use `OwnerAdaptations`; `withoutAdaptationLinks` applied to the series page's link list.
-- [ ] **Step 5: Run** `npm run lint && npx tsc --noEmit && npm test`, the three adaptation specs in both browsers → PASS.
-- [ ] **Step 6: Commit** (`Sovitukset: book series adaptations on series and work pages`).
+- [x] **Step 1: Vitest first** in `adaptation-rows.test.ts`: a series item becomes a series block with "Perustuu teoksiin:" listing every work (sub-series included) linked with year; author filter matches any of the series' authors, genre any of its genres, work year any of its years; the block sorts under its first author; the existing two-works-share block still forms. Run `npm test` → FAIL.
+- [x] **Step 2: Implement** the rows and types → Vitest PASS.
+- [x] **Step 3: Failing E2E** `tests/admin/adaptation-series.spec.ts` (seed: series with tag + TMDb row, two works, one in a sub-series, one also linking the film itself): series page (old + new) shows the section; Lisää sovitus on the series page (stubbed Wikidata as the existing spec); each work page shows the line once with "Kirjasarjan sovitus: <series>" linking to `/bookseries/:id`; "N sovitusta ↓" counts it; the work's Muokkaa sovituksia shows the inherited link greyed with "Muokkaa kirjasarjan sivulla" and lets the work's own link be removed; Sovitukset page shows the block once; open every control; axe; phone width.
+- [x] **Step 4: Implement** pages and dialogs; remove the alias once both work pages use `OwnerAdaptations`; `withoutAdaptationLinks` applied to the series page's link list.
+- [x] **Step 5: Run** `npm run lint && npx tsc --noEmit && npm test`, the three adaptation specs in both browsers → PASS.
+- [x] **Step 6: Commit** (`Sovitukset: book series adaptations on series and work pages`).
 
 ## Part 3: short story links and adaptations
 
@@ -208,6 +208,13 @@
 - Done: suomisf `da23bfac`, `0ac2a9cf` (tagindex counts series), `a97f562e` (series summary has `tags`), `a9b7dc4e` (tag input validation, docs); ui `b551940`, `2947c47`, `f0e107d`; wiki `8425967`.
 - Deviation: tags are also on `GET /api/bookseries/:id/summary`, so the new series page needs no full-record request.
 - Rollout: migration 059 (its GRANT names role `mep`; confirm the production app role) → backend → frontend.
+
+## Part 2 notes (2026-12-06)
+
+- Built and reviewed: suomisf `2ae2f41f..165a0a63`, ui `3481996..e40f28a`, wiki `59c8606`, `3aff974`. Not pushed.
+- Deviations (ledger rulings): series items and the series page carry their works' and sub-series' links; a link held by both a work and its series counts as inherited and locks the card; Lisää sovitus says when the film comes through the series.
+- Open before deploy: backend enforcement of the via lock on a save (see ledger, item (d)).
+- Rollout: no migration; backend then frontend right after; production GRANTs for the job role (docs/adaptations-job.md).
 
 ## Calls made in this plan (owner may correct)
 

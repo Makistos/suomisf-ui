@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdaptationLine, AdaptationWork } from '../types';
 import {
-    adaptationTitle, adaptationYears, countLines, emptyFilters, filterWorks, groupByAuthor, readFilters, writeFilters,
+    adaptationLineText, adaptationTitle, adaptationYears, countLines, emptyFilters, filterWorks, groupByAuthor, readFilters, writeFilters,
     type SeriesBlock, type WorkBlock,
 } from './adaptation-rows';
 // Hand-made in the shape of GET /api/adaptations (works 2949, 2950, 5332 Dyyni series 620; Hohto; Linnunradan käsikirja
@@ -12,6 +12,23 @@ const works = fixture as AdaptationWork[];
 const line = (over: Partial<AdaptationLine>): AdaptationLine => ({
     key: 'tmdb:movie/1', kind: 'film', title_fi: null, orig_title: null, year_start: null, year_end: null, running: false,
     directors: [], channels: [], links: [], read: true, tmdb_data: true, ...over,
+});
+
+describe('adaptationLineText', () => {
+    it('title, director or channel, years', () => {
+        expect(adaptationLineText(line({ title_fi: 'Dyyni', orig_title: 'Dune', directors: ['David Lynch'], year_start: 1984 })))
+            .toBe('Dyyni (Dune) · David Lynch · 1984');
+        expect(adaptationLineText(line({ kind: 'tv', orig_title: 'Game of Thrones', channels: ['HBO'], year_start: 2011, year_end: 2019 })))
+            .toBe('Game of Thrones · HBO · 2011–2019');
+    });
+    it('an IMDb-only line and an unread line say so', () => {
+        expect(adaptationLineText(line({ key: 'imdb:tt0087182', kind: null, read: false }))).toBe('IMDb-linkki, ei tietoja');
+        expect(adaptationLineText(line({ read: false }))).toBe('Tietoja ei ole vielä haettu');
+    });
+    it('an IMDb-only line with details typed by hand shows them', () => {
+        expect(adaptationLineText(line({ key: 'imdb:tt0087182', orig_title: 'Dune', year_start: 1984, read: true, overridden: ['orig_title', 'year_start'] })))
+            .toBe('Dune · 1984');
+    });
 });
 
 describe('adaptationTitle and adaptationYears', () => {

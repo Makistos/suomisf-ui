@@ -47,6 +47,20 @@ test('new work page: Lisää sovitus previews the Wikidata item, saves it and re
     await refetch;
 });
 
+test('Lisää sovitus takes a Wikipedia address and lists the article it adds', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    const article = 'https://fi.wikipedia.org/wiki/Dyyni_(vuoden_1984_elokuva)';
+    await answerAdd(page, 5332, sent, 200, { ...PREVIEW, links_to_add: [{ source: 'wikipedia', url: article }] });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5332');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste tai Wikipedia-osoite' }).fill(article);
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(dialog(page).locator('.sv-add-preview')).toContainText('Lisätään linkit: Wikipedia');
+    expect(sent).toEqual([{ qid: article, save: false }]);
+});
+
 test('Lisää sovitus shows the error the backend gives, and Tallenna waits for a preview', async ({ adminPage: page }) => {
     const sent: { qid: string; save: boolean }[] = [];
     await answerAdd(page, 5332, sent, 400, { msg: 'Anna Wikidata-tunniste (esim. Q114819).' });

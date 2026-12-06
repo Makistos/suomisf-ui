@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AdaptationLine } from '../types';
 import { canonicalAdaptationLink, withoutAdaptationLinks } from './adaptation-links';
+// shared with the backend (suomisf tests/fixtures/adaptations/): both sides must give the same address
+import wikipediaVectors from './__fixtures__/wikipedia_canonical_vectors.json';
 
 const line = (urls: string[]): AdaptationLine => ({
     key: 'tmdb:movie/841', kind: 'film', title_fi: null, orig_title: 'Dune', year_start: 1984, year_end: null, running: false,
@@ -26,7 +28,12 @@ describe('canonicalAdaptationLink', () => {
     it('anything else is not one', () => {
         expect(canonicalAdaptationLink('https://www.wikidata.org/wiki/Special:Search')).toBeNull();
         expect(canonicalAdaptationLink('https://www.imdb.com/name/nm0000186/')).toBeNull();
-        expect(canonicalAdaptationLink('https://fi.wikipedia.org/wiki/Dyyni')).toBeNull();
+    });
+});
+
+describe('canonicalAdaptationLink: Wikipedia, as the backend does', () => {
+    it.each(wikipediaVectors.map(v => [v.url, v.canonical] as const))('%s', (url, canonical) => {
+        expect(canonicalAdaptationLink(url)).toBe(canonical);
     });
 });
 
@@ -39,6 +46,14 @@ describe('withoutAdaptationLinks', () => {
         { link: 'https://fi.wikipedia.org/wiki/Dyyni', description: 'Wikipedia' },
         { link: 'https://www.imdb.com/title/tt9999999/', description: 'IMDb, toinen' },
     ];
+    it('leaves out a Wikipedia article on a line, in any spelling; the book article stays', () => {
+        const wp = [
+            { link: 'https://fi.m.wikipedia.org/wiki/Dyyni (vuoden 1984 elokuva)#Juoni', description: 'Wikipedia' },
+            { link: 'https://fi.wikipedia.org/wiki/Dyyni_(romaani)', description: 'Wikipedia, kirja' },
+        ];
+        const lines = [line(['https://fi.wikipedia.org/wiki/Dyyni_(vuoden_1984_elokuva)'])];
+        expect(withoutAdaptationLinks(wp, lines).map(l => l.description)).toEqual(['Wikipedia, kirja']);
+    });
     it('leaves out the TMDb, IMDb and Wikidata links the Sovitukset section shows, keeps the rest', () => {
         const lines = [line(['https://www.themoviedb.org/movie/841', 'https://www.wikidata.org/wiki/Q114819', 'https://www.imdb.com/title/tt0087182/'])];
         // the book's own Wikidata item is not an adaptation line, so it stays

@@ -1,6 +1,7 @@
 /** One adaptation of a work, as GET /api/adaptations and /api/works/:id/adaptations give it. */
 export interface AdaptationLine {
-    /** "tmdb:movie/841", "wikidata:Q114819" or, for an IMDb link matching nothing, "imdb:tt0087182". */
+    /** "tmdb:movie/841", "wikipedia:fi:Dyyni_(vuoden_1984_elokuva)", "wikidata:Q114819" or, for an IMDb link matching
+     * nothing, "imdb:tt0087182". */
     key: string;
     kind: 'film' | 'tv' | null;
     title_fi: string | null;
@@ -10,11 +11,31 @@ export interface AdaptationLine {
     running: boolean;
     directors: string[];
     channels: string[];
-    links: { source: 'tmdb' | 'wikidata' | 'imdb' | 'elonet' | 'archive'; url: string }[];
+    links: { source: AdaptationSource; url: string }[];
     /** False for an item not read yet or whose read failed, and for an IMDb-only line. */
     read: boolean;
     /** The details came from TMDb: show the TMDb credit. */
     tmdb_data: boolean;
+    /** Fields an admin typed by hand over the source's (Muokkaa sovituksia). */
+    overridden?: OverrideField[];
+    /** The row the overrides are stored on. */
+    target?: { source: AdaptationSource; source_id: string };
+}
+
+export type AdaptationSource = 'tmdb' | 'wikipedia' | 'wikidata' | 'imdb' | 'elonet' | 'archive';
+
+/** The fields Muokkaa sovituksia may override (backend OVERRIDE_FIELDS). */
+export type OverrideField = 'kind' | 'title_fi' | 'orig_title' | 'directors' | 'channels' | 'year_start' | 'year_end' | 'running';
+export type Overrides = Partial<Pick<AdaptationLine, OverrideField>>;
+
+/** A line as GET works/:id/adaptations/edit gives it. */
+export interface EditableAdaptationLine extends AdaptationLine {
+    /** The values the sources give, before overrides. */
+    source_data: Required<Overrides>;
+    /** The overrides stored on the line's own row. */
+    overrides: Overrides;
+    /** Works showing this adaptation through that row. */
+    work_count: number;
 }
 
 /** A work on the Sovitukset page. */

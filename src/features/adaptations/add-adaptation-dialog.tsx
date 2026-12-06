@@ -9,6 +9,7 @@ import { postApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import type { AdaptationLine } from "./types";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
+import { LINK_LABEL } from "./adaptation-line";
 
 /** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
 interface AddPreview {
@@ -27,7 +28,6 @@ interface AddPreview {
     saved: boolean;
 }
 
-const LINK_NAME = { tmdb: "TMDb", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive" } as const;
 
 /** postApiContent rejects with { response: the server's answer as JSON text, status }: its data.msg is the reason. */
 const errorText = (e: unknown) => {
@@ -39,7 +39,7 @@ const errorText = (e: unknown) => {
 };
 
 /**
- * Lisää sovitus (sovitukset.md): a Wikidata id in, the item's details and the links the work lacks as a preview, then
+ * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the work lacks as a preview, then
  * Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again on save.
  */
 export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
@@ -90,14 +90,16 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
         <Dialog header="Lisää sovitus" visible={visible} onHide={close} className="w-full md:w-30rem" blockScroll
             footer={<Button type="button" label="Tallenna" icon="pi pi-check" disabled={!preview || nothingToAdd || busy} onClick={save} />}>
             <form className="sv-add" onSubmit={e => { e.preventDefault(); void fetchPreview(); }}>
-                <label htmlFor="sv-add-qid">Wikidata-tunniste</label>
+                <label htmlFor="sv-add-qid">Wikidata-tunniste tai Wikipedia-osoite</label>
                 <div className="sv-add-row">
                     {/* locked while a request runs: the preview and Tallenna are always about the same id */}
-                    <InputText id="sv-add-qid" value={qid} placeholder="Q114819" aria-label="Wikidata-tunniste" disabled={busy}
+                    <InputText id="sv-add-qid" value={qid} placeholder="Q114819 tai https://fi.wikipedia.org/wiki/…" disabled={busy}
                         onChange={e => { setQid(e.target.value); setPreview(null); }} />
                     <Button type="submit" label="Hae" icon="pi pi-search" outlined disabled={!qid.trim() || busy} loading={busy && !preview} />
                 </div>
-                <p className="sv-add-hint">Elokuvan tai tv-sarjan Wikidata-tunniste tai -osoite.</p>
+                <p className="sv-add-hint">Elokuvan tai tv-sarjan Wikidata-tunniste tai -osoite, tai sen suomen- tai englanninkielisen
+                    Wikipedia-sivun osoite. Teokselle lisätään suomenkielinen Wikipedia-sivu tai, jos sellaista ei ole,
+                    englanninkielinen.</p>
             </form>
             {error && <p className="sv-add-error" role="alert">{error}</p>}
             {preview && (
@@ -105,7 +107,7 @@ export const AddAdaptationDialog = ({ workId, visible, onHide, onAdded }:
                     <p className="sv-add-title">{details}</p>
                     {preview.existing && <p>Sovitus on jo teoksella: lisätään vain puuttuvat linkit.</p>}
                     {preview.links_to_add.length > 0
-                        ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_NAME[l.source]).join(", ")}</p>
+                        ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_LABEL[l.source]).join(", ")}</p>
                         : <p>Kaikki linkit ovat jo teoksella.</p>}
                     {preview.tag_to_add && <p>Teokselle lisätään asiasana {preview.tag_to_add}.</p>}
                     {nothingToAdd && <p>Ei lisättävää.</p>}

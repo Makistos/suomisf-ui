@@ -17,6 +17,16 @@ export const adaptationYears = (line: AdaptationLine) => {
     return end && end !== start ? `${start}–${end}` : String(start);
 };
 
+/**
+ * "Dyyni (Dune) · David Lynch · 1984" (a series: its channels and years). An IMDb link matching nothing and a link not read yet
+ * say so, unless an admin typed details for it (then `read` is true).
+ */
+export const adaptationLineText = (line: AdaptationLine) => {
+    if (!line.read) return line.key.startsWith("imdb:") ? "IMDb-linkki, ei tietoja" : "Tietoja ei ole vielä haettu";
+    const who = (line.kind === "tv" ? line.channels : line.directors).join(", ");
+    return [adaptationTitle(line), who, adaptationYears(line)].filter(Boolean).join(" · ");
+};
+
 export type AdaptationFilters = {
     tyyppi: "elokuvat" | "tv" | null;
     kirjailija: string;

@@ -1,8 +1,10 @@
 import type { AdaptationLine } from "./types";
-import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
+import { adaptationLineText } from "./utils/adaptation-rows";
 import { TvIcon } from "./tv-icon";
 
-const LINK_LABEL = { tmdb: "TMDb", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive" } as const;
+export const LINK_LABEL = {
+    tmdb: "TMDb", wikipedia: "Wikipedia", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive",
+} as const;
 
 const Icon = ({ line }: { line: AdaptationLine }) => {
     if (line.kind === "tv") return <TvIcon />;
@@ -15,13 +17,7 @@ const Icon = ({ line }: { line: AdaptationLine }) => {
  * An IMDb link matching nothing and a link not read yet say so instead of the details.
  */
 export const AdaptationLineView = ({ line }: { line: AdaptationLine }) => {
-    let text: string;
-    if (line.key.startsWith("imdb:")) text = "IMDb-linkki, ei tietoja";
-    else if (!line.read) text = "Tietoja ei ole vielä haettu";
-    else {
-        const who = (line.kind === "tv" ? line.channels : line.directors).join(", ");
-        text = [adaptationTitle(line), who, adaptationYears(line)].filter(Boolean).join(" · ");
-    }
+    const text = adaptationLineText(line);
     return (
         <div className="sv-line">
             <Icon line={line} />

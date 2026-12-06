@@ -4,7 +4,7 @@
 
 **Goal:** Lisää sovitus stores the film's or series' Finnish (else English) Wikipedia article instead of its Wikidata item (Wikidata only when there is no article); Wikipedia links become an adaptation source; existing Wikidata links are converted by a script; admins get a "Muokkaa sovituksia" dialog to add, remove and update a work's adaptations, where update covers the links and hand-typed details that override the sources.
 
-**Architecture:** Backend (`~/src/suomisf`): a `wikipedia` link source that counts only when stored with its film or series row (hand input is resolved to its Wikidata item through the Wikipedia API and read with the existing Wikidata reader); the Wikidata reader also returns the item's fi/en sitelinks; `adaptation.overrides` (migration 057) holds hand-typed details merged into the lines; three admin routes (edit data, save a line, remove a line); a one-off conversion script. Frontend (`~/src/suomisf-ui`): Wikipedia label and canonical address, the Lisää sovitus dialog takes Wikipedia addresses, a new `EditAdaptationsDialog` on both work pages.
+**Architecture:** Backend (`~/src/suomisf`): a `wikipedia` link source that counts only when stored with its film or series row (hand input is resolved to its Wikidata item through the Wikipedia API and read with the existing Wikidata reader); the Wikidata reader also returns the item's fi/en sitelinks; `adaptation.overrides` (migration 058; 057 lets `wikipedia` rows in) holds hand-typed details merged into the lines; three admin routes (edit data, save a line, remove a line); a one-off conversion script. Frontend (`~/src/suomisf-ui`): Wikipedia label and canonical address, the Lisää sovitus dialog takes Wikipedia addresses, a new `EditAdaptationsDialog` on both work pages.
 
 **Tech Stack:** Flask, SQLAlchemy, requests, pytest; React, TypeScript, PrimeReact, TanStack Query, Vitest, Playwright.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Work on `master` in both repos (additions to a shipped feature); small commits; owner types `/security-pipeline build` before committing.
-- Migrations 055 and 056 are in production: the schema change is **057** (with the app user's grant as the others). Run migrations before restarting the dev backend.
+- Migrations 055 and 056 are in production: **057** (Task 2, done) allows `source = 'wikipedia'` and widens `source_id` to 300; **058** (Task 4) adds the overrides and the never-read sources. Run migrations before restarting the dev backend.
 - Recognised Wikipedia hosts: `fi.wikipedia.org`, `en.wikipedia.org` (and `fi.m.`, `en.m.`); path `/wiki/<title>`; source id `<lang>:<title>` with spaces as `_`, percent-decoded; fragment and query ignored.
 - Canonical: `https://<lang>.wikipedia.org/wiki/` + title encoded as MediaWiki `wfUrlencode` (keep `A–Z a–z 0–9 - _ . ~ ; @ $ ! * ( ) , / :`). Python `quote(title, safe=";@$!*(),/~:")`; JS `encodeURIComponent` then un-escape the same set. One vector file, copied to both repos' fixtures.
 - Wikipedia API: `https://<lang>.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&redirects=1&titles=<t>&format=json`, the existing `USER_AGENT`, 5 s timeout.
@@ -48,7 +48,7 @@
 - [ ] Capture script keeps `sitelinks.fiwiki` / `enwiki` (title, url) in the Wikidata fixtures and captures Wikipedia pageprops answers: a fi film page, an en-only film, a redirect, a missing page, a fi book page (e.g. the Dune novel). Re-capture; check the diffs are only the added keys.
 - [ ] `read_wikidata` returns `wikipedia` (`fi:Title` or `en:Title` or None) in `ext_ids['wikipedia']`.
 - [ ] `resolve_wikipedia(source_id) -> qid`: pageprops, redirects followed. No page or no item → `NotAnAdaptation`; network error → `AdaptationReadError`. Used only by the hand-input paths (Tasks 3, 4), never on a work save or by the job.
-- [ ] `wikipedia` rows are created only by Lisää sovitus, the edit route and the conversion script: a copy of the item's data, `ext_ids['wikidata'] = qid`. The read-on-save paths and the job (the `('tmdb', 'wikidata')` filters at `impl_adaptations.py` ~100, 135) stay without `wikipedia`; the job's running-series re-read refreshes a `wikipedia` row through its stored QID.
+- [ ] `wikipedia` rows are created only by Lisää sovitus, the edit route and the conversion script: a copy of the item's data, `ext_ids['wikidata'] = qid`. The read-on-save paths and the job (the `('tmdb', 'wikidata')` filters at `impl_adaptations.py` ~100, 135) stay without `wikipedia`; the job's re-read of a stored `wikipedia` row (running series, failed read) goes through the `wikipedia` reader (page lookup, then the item).
 - [ ] Line building (~243 and `_lines`): look up `wikipedia` rows for the work's Wikipedia links; a link with no row is not an adaptation link (no line, stays in the link list). Order `tmdb, wikipedia, wikidata, imdb, elonet, archive`; a Wikipedia row joins as a Wikidata row does (IMDb or TMDb id); a Wikidata link joins a line whose `_ext['wikidata']` is its QID.
 - [ ] Admin "missing adaptation link" filter (`app/impl_works.py` `adaptation_link`, ~1732) also accepts a work link that has a `wikipedia` row (else converted works show as missing); test in `tests/api/` with the filter.
 - [ ] Frontend consequence (Task 6): `withoutAdaptationLinks` already hides only the addresses shown on lines, so a book article stays visible without change.
@@ -65,9 +65,9 @@
 
 ### Task 4: Backend: overrides and the edit routes
 
-**Files:** Create `migrations/057_adaptation_overrides.sql`; Modify `app/orm_decl.py`, `tests/conftest.py` (`_apply_migration_057`), `app/impl_adaptations.py`, `app/api_adaptations.py`, API docs, `TEST_DOCUMENTATION`.
+**Files:** Create `migrations/058_adaptation_overrides.sql`; Modify `app/orm_decl.py`, `tests/conftest.py` (`_apply_migration_058`), `app/impl_adaptations.py`, `app/api_adaptations.py`, API docs, `TEST_DOCUMENTATION`.
 
-- [ ] Migration: `adaptation.overrides JSONB NOT NULL DEFAULT '{}'`. Check `log_changes` can log an `Adaptation` (table name, name field); if not, log override changes on the work as `Sovitus: <title>` and note it.
+- [ ] Migration: `adaptation.overrides JSONB NOT NULL DEFAULT '{}'`; the source check also allows `imdb`, `elonet`, `archive`. Check `log_changes` can log an `Adaptation` (table name, name field); if not, log override changes on the work as `Sovitus: <title>` and note it.
 - [ ] Lines: after `_fill`, apply overrides of every row joined into the line, the key row's last (wins). A line with any override is shown with details (`read` true for display; new field `overridden: [keys]`). Each line gains `target`: `{source, source_id}` of its key row.
 - [ ] Rows for never-read sources (`imdb`, `elonet`, `archive`) are created only to hold overrides (`fetched_at` null) and are never picked by the read paths or the job.
 - [ ] `GET /api/works/:id/adaptations/edit` (admin): the lines plus, per line, `source_data` (the values before overrides), `overrides`, and `work_count` (works whose links reach this adaptation).
@@ -104,8 +104,8 @@
 ### Task 8: Docs and verification
 
 - [ ] Wiki `Ylläpito.md`: Sovitukset section (Wikipedia links, Muokkaa sovituksia, shared overrides).
-- [ ] Backend full suite (2 known snapshot failures only), frontend lint + tsc + Vitest, the two E2E specs; dev backend migrated to 057, `kill -HUP`, curl `/api/adaptations`.
-- [ ] Rollout note for the owner: backend + migration 057 first, then `convert_wikidata_adaptation_links.py` dry run, then `--apply`, then the frontend.
+- [ ] Backend full suite (2 known snapshot failures only), frontend lint + tsc + Vitest, the two E2E specs; dev backend migrated to 058, `kill -HUP`, curl `/api/adaptations`.
+- [ ] Rollout note for the owner: backend + migrations 057 and 058 first, then `convert_wikidata_adaptation_links.py` dry run, then `--apply`, then the frontend.
 
 ## Open points (not blocking)
 

@@ -205,10 +205,10 @@ Muokkaa sovituksia — Dyyni                                            [×]
 │   Linkit   [https://www.themoviedb.org/movie/693134      ] [🗑]      │
 │            [https://fi.wikipedia.org/wiki/Dyyni:_Osa_kaksi] [🗑]      │
 │            [+ Linkki]                                                 │
-│   Tyyppi        [Elokuva ▾]                     Lähde: elokuva        │
+│   Tyyppi        [Elokuva|Tv-sarja|Ei tietoa]    Lähde: elokuva        │
 │   Suomeksi      [Dyyni: Osa kaksi   ]           Lähde: Dyyni: Osa kaksi│
 │   Alkuperäinen  [Dune: Part Two     ]           Lähde: Dune: Part Two │
-│   Ohjaajat      [Denis Villeneuve ×] [        ] Lähde: Denis Villeneuve│
+│   Ohjaajat      [Denis Villeneuve          ]    Lähde: Denis Villeneuve│
 │   Vuodet        [2024] – [    ]  ☐ Käynnissä    Lähde: 2024           │
 │   Muutokset näkyvät kaikilla teoksilla, joilla on tämä sovitus (1).   │
 │   [Poista sovitus]                               [Peruuta] [Tallenna] │
@@ -225,7 +225,9 @@ Muokkaa sovituksia — Dyyni                                            [×]
   them); new items are read as on any save.
 - **Update, details by hand** (owner): type, Finnish title, original title, directors (film) / channels (series), first and last year,
   running. A field left as the source gives it is no override; a changed field is one, with "↺ Palauta lähteen tieto" beside it.
-  Each field shows the source's value ("Lähde: …", or "Lähteessä ei tietoa"). **Overrides are shared**: they belong to the
+  Each field shows the source's value ("Lähde: …", or "Lähteessä ei tietoa"). Built 2026-12-06: the type is three buttons
+  (PrimeReact's Dropdown trigger has no accessible name) and directors / channels one text field, names separated by commas
+  (PrimeReact's Chips fails axe); "Käynnissä" shows for a series only, and leaving Tv-sarja puts it back to the source's value. **Overrides are shared**: they belong to the
   adaptation, not the work, so the card says how many works show it. The monthly re-read never touches them.
   A line with no read data (an IMDb-only line) can get details this way; it then shows them instead of "IMDb-linkki, ei tietoja".
 - **Remove:** "Poista sovitus" removes all the line's links from this work (every stored variant of each address), after a

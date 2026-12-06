@@ -50,6 +50,7 @@ import { AntikvaariProductPicker } from "../components/antikvaari-product-picker
 import { useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsDialog } from "../../adaptations/edit-adaptations-dialog";
 export interface WorkProps {
     work: Work,
     detailLevel?: string,
@@ -266,6 +267,7 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
 
     const adaptations = useWorkAdaptations(workId);
     const [addAdaptation, setAddAdaptation] = useState(false);
+    const [editAdaptations, setEditAdaptations] = useState(false);
     const { data: editionPrices } = useQuery<Record<number, EditionPrice>>({
         queryKey: ['work', workId, 'edition-prices', user?.id],
         queryFn: async () => {
@@ -290,6 +292,12 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
             icon: 'fa-solid fa-film',
             command: () => setAddAdaptation(true)
         },
+        // only with adaptations to edit: Lisää sovitus covers the first one
+        ...(adaptations.length > 0 ? [{
+            label: 'Muokkaa sovituksia',
+            icon: 'fa-solid fa-clapperboard',
+            command: () => setEditAdaptations(true)
+        }] : []),
         {
             label: 'Muokkaa',
             icon: 'fa-solid fa-pen-to-square',
@@ -549,6 +557,10 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
             {workId && (
                 <AddAdaptationDialog workId={workId} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
                     onAdded={() => queryClient.invalidateQueries({ queryKey: ['work', workId] })} />
+            )}
+            {workId && (
+                <EditAdaptationsDialog workId={workId} visible={editAdaptations} onHide={() => setEditAdaptations(false)}
+                    onChanged={() => queryClient.invalidateQueries({ queryKey: ['work', workId] })} />
             )}
             {/* Add SpeedDial */}
             {isAdmin(user) && (

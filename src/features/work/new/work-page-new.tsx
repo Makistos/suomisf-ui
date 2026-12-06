@@ -38,6 +38,7 @@ import { EditionTable } from "./edition-table";
 import { adaptationCount, useWorkAdaptations, WorkAdaptations } from "../../adaptations/work-adaptations";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { AddAdaptationButton } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsButton } from "../../adaptations/edit-adaptations-dialog";
 import { CoverGallery, type CoverGalleryHandle } from "./cover-gallery";
 import { CoverPicker } from "./cover-picker";
 import { useCoverTools } from "./cover-tools";
@@ -452,7 +453,12 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
             {adaptations.length > 0 && (
                 <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
                     <WorkAdaptations lines={adaptations} variant="identity"
-                        action={admin && <AddAdaptationButton workId={workId!} onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />} />
+                        action={admin && (
+                            <span className="sv-ed-actionrow">
+                                <EditAdaptationsButton workId={workId!} onChanged={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                                <AddAdaptationButton workId={workId!} onAdded={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />
+                            </span>
+                        )} />
                 </section>
             )}
 

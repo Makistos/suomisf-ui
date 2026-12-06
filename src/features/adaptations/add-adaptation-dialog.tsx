@@ -30,7 +30,7 @@ interface AddPreview {
 
 
 /** postApiContent rejects with { response: the server's answer as JSON text, status }: its data.msg is the reason. */
-const errorText = (e: unknown) => {
+export const errorText = (e: unknown) => {
     try {
         const msg = JSON.parse((e as { response: string }).response)?.data?.msg;
         if (typeof msg === "string" && msg) return msg;

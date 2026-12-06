@@ -78,3 +78,29 @@
 .sv-add-preview p { margin: 0 0 6px; }
 .sv-add-title { font-weight: 600; }
 .sv-embed-hrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+
+/* Muokkaa sovituksia */
+.sv-ed-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.sv-ed-card { border: 1px solid var(--surface-border, #DADBD4); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+.sv-ed-head { display: flex; align-items: center; gap: 8px; }
+.sv-ed-head .sv-line { flex: 1; min-width: 0; }
+.sv-ed-form { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.sv-ed-links { border: 0; padding: 0; margin: 0; }
+.sv-ed-links legend { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.sv-ed-linkrow { display: flex; gap: 4px; margin-bottom: 4px; }
+.sv-ed-linkrow .p-inputtext { flex: 1; min-width: 0; }
+.sv-ed-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 14rem); gap: 6px 10px; align-items: center; }
+.sv-ed-grid > label, .sv-ed-label { font-weight: 600; font-size: 14px; }
+.sv-ed-grid .p-chips, .sv-ed-grid .p-chips-multiple-container, .sv-ed-grid .p-dropdown { width: 100%; }
+.sv-ed-years { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sv-ed-years .p-inputnumber-input { width: 6rem; }
+.sv-ed-running { display: inline-flex; align-items: center; gap: 6px; }
+.sv-ed-hint { font-size: 13px; opacity: .8; display: flex; align-items: center; gap: 2px; }
+.sv-ed-note { font-size: 13px; opacity: .75; margin: 0; }
+.sv-ed-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sv-ed-spacer { flex: 1; }
+@media (max-width: 640px) {
+    .sv-ed-grid { grid-template-columns: minmax(0, 1fr); }
+    .sv-ed-grid > .sv-ed-hint { margin-bottom: 6px; }
+}
+.sv-ed-actionrow { display: inline-flex; gap: 8px; flex-wrap: wrap; }

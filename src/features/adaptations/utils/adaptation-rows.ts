@@ -119,8 +119,9 @@ const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr
 /**
  * Authors (as stored, "Herbert, Frank"), then works and series blocks in Finnish order. A book series item (it holds the
  * adaptation links itself) is a series block under its first author, listing every work of it and its sub-series. An
- * adaptation shared by two or more works of the same book series becomes one series block listing them, and leaves those
- * works' own rows; a work left with no lines of its own has no row.
+ * adaptation shared by two or more works of the same book series becomes one series block listing them (the series' own
+ * block when it has one: the line is added to it), and leaves those works' own rows; a work left with no lines of its own
+ * has no row.
  */
 export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
     const byAuthor = new Map<string, AdaptationItem[]>();
@@ -154,8 +155,18 @@ export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
             const order = ["tmdb", "wikidata", "imdb"];
             const links = [...new Map(sharedLines.flatMap(l => l.links).map(x => [x.url, x])).values()]
                 .sort((x, y) => order.indexOf(x.source) - order.indexOf(y.source));
+            const sharedLine = { ...sharedLines[0], links };
+            // the series' own item is the block: the shared line and books join it
+            const own = seriesBlocks.find(b => b.series.id === sws[0].bookseries!.id);
+            if (own) {
+                if (!own.lines.some(l => l.key === lineKey)) own.lines = [...own.lines, sharedLine];
+                const byId = new Map(books.map(w => [w.id, w]));
+                own.works = [...own.works.map(w => (byId.has(w.id) ? { ...w, cover: byId.get(w.id)!.cover } : w)),
+                    ...books.filter(w => !own.works.some(x => x.id === w.id))];
+                continue;
+            }
             seriesBlocks.push({
-                kind: "series", series: sws[0].bookseries!, lines: [{ ...sharedLines[0], links }], works: books,
+                kind: "series", series: sws[0].bookseries!, lines: [sharedLine], works: books,
                 genres: abbrs(books.flatMap(w => w.genres)),
             });
         }

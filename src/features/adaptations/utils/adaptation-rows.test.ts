@@ -173,6 +173,22 @@ describe('series items', () => {
         expect(herbert.blocks.filter(b => b.kind === 'series')).toHaveLength(1);
     });
 
+    it('a series item and the shared-works block of the same series are one block', () => {
+        // Dyyni (620) holds a line itself; its books 2949 and 2950 also share the 1984 film
+        const dune: AdaptationSeries = {
+            owner_kind: 'bookseries', id: 620, name: 'Dyyni', genres: [{ abbr: 'SF', name: 'Science fiction' }],
+            authors: ['Herbert, Frank'], years: [1982], works: [{ id: 5332, title: 'Dyyni', pubyear: 1982 }],
+            lines: [line({ key: 'tmdb:tv/90228', kind: 'tv', orig_title: 'Dune: Prophecy', year_start: 2024 })],
+        };
+        const herbert = groupByAuthor([...works, dune]).find(g => g.label === 'Frank Herbert')!;
+        const blocks = herbert.blocks.filter((b): b is SeriesBlock => b.kind === 'series' && b.series.id === 620);
+        expect(blocks).toHaveLength(1);
+        expect(blocks[0].lines.map(l => l.key)).toEqual(['tmdb:tv/90228', 'tmdb:movie/841']);
+        expect(blocks[0].works.map(w => w.id)).toEqual([5332, 2949, 2950]);
+        // the shared works keep their covers in the merged block
+        expect(blocks[0].works.find(w => w.id === 2949)).toHaveProperty('cover');
+    });
+
     it('author: any of the series\' authors, stored or natural', () => {
         const two = { ...SPIDERWICK, authors: ['Black, Holly', 'DiTerlizzi, Tony'] };
         const ids = (kirjailija: string) => filterItems([...works, two], { ...emptyFilters(), kirjailija })

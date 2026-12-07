@@ -256,18 +256,26 @@ test.describe('work pages', () => {
 });
 
 test.describe('Sovitukset page', () => {
-    test('the series is one block under its first author, listing every work of it and its sub-series', async ({ adminPage: page }) => {
+    test('the series is one block under its first author, counting every work of it and its sub-series', async ({ adminPage: page }) => {
         await page.goto('/sovitukset');
         const blocks = page.locator('.sv-series').filter({ has: page.getByRole('link', { name: 'Spiderwickin kronikat', exact: true }) });
         await expect(blocks).toHaveCount(1, { timeout: 20000 });
         const block = blocks.first();
         await expect(block.getByRole('link', { name: 'Spiderwickin kronikat', exact: true })).toHaveAttribute('href', `/bookseries/${SERIES}`);
-        await expect(block.locator('.sv-meta')).toHaveText('kirjasarja · nF');
+        // based on the series as a whole: its eight books (sub-series too) are counted, not listed (followup-1 item 2)
+        await expect(block.locator('.sv-meta')).toHaveText('kirjasarja · 8 teosta · nF');
         await expect(block.locator('.sv-line')).toHaveText([FILM_TEXT]);
-        await expect(block.locator('.sv-based')).toContainText('Haltijakirja 2003');
-        await expect(block.locator('.sv-based')).toContainText('Lammenneidon laulu 2007');
-        await expect(block.locator('.sv-based').getByRole('link')).toHaveCount(8);
-        await expect(block.locator('.sv-based').getByRole('link', { name: 'Lammenneidon laulu' })).toHaveAttribute('href', `/works/${SUB_SERIES_WORK}`);
+        await expect(block.locator('.sv-based')).toHaveCount(0);
+        await expect(block.locator(`a[href="/works/${SUB_SERIES_WORK}"]`)).toHaveCount(0);
+        // the cover of its first book with one: the 2003 books have covers, the lowest id is Haltijakirja (followup-1 item 3)
+        const cover = block.getByRole('button', { name: 'Suurenna kansikuva: Spiderwickin kronikat' });
+        await expect(cover.locator('img')).toHaveAttribute('alt', 'Spiderwickin kronikat');
+        await expect(cover.locator('img')).toHaveAttribute('src', /DiTerlizzi_Black_Haltijakirja_1p/);
+        await expect(block.locator('.sv-none')).toHaveCount(0);
+        await cover.click();
+        await expect(page.locator('.p-galleria-mask .p-galleria img.wn-gallery-img').first())
+            .toHaveAttribute('alt', 'Kansikuva: Spiderwickin kronikat');
+        await page.keyboard.press('Escape');
         // the book linking the film itself has no row of its own: the film is in the series block
         await expect(page.locator('.sv-work').filter({ hasText: 'Haltijakirja' })).toHaveCount(0);
         const group = page.locator('section.sv-group').filter({ has: block });

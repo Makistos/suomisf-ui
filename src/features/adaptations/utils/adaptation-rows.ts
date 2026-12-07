@@ -116,10 +116,16 @@ export const filterItems = <T extends AdaptationItem>(items: T[], f: AdaptationF
 };
 
 export type WorkBlock = { kind: "work"; work: AdaptationWork; lines: AdaptationLine[] };
-/** A book series with its adaptations and "Perustuu teoksiin:" (the works; a work of the shared-works block has its cover). */
+type BlockWork = { id: number; title: string; pubyear: number | null; cover?: AdaptationWork["cover"] };
+/**
+ * A book series with its adaptations. `works`: every work it covers (the counts); `based`: the books listed under "Perustuu
+ * teoksiin:", only those sharing a film of their own (the shared-works block; a series item lists none, being based on the
+ * series as a whole); `workCount`: a series item's works with its sub-series' ("kirjasarja · 8 teosta"), null for a
+ * shared-works block; `cover`: the series item's, else the first listed book's that has one.
+ */
 export type SeriesBlock = {
     kind: "series"; series: { id: number; name: string }; lines: AdaptationLine[];
-    works: { id: number; title: string; pubyear: number | null; cover?: AdaptationWork["cover"] }[]; genres: string[];
+    works: BlockWork[]; based: BlockWork[]; workCount: number | null; cover: AdaptationWork["cover"]; genres: string[];
 };
 /** A short story with its adaptations and "Kokoelmissa:" (the collections containing it). */
 export type StoryBlock = { kind: "story"; story: AdaptationStory; lines: AdaptationLine[] };
@@ -136,7 +142,7 @@ const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr
 
 /**
  * Authors (as stored, "Herbert, Frank"), then works and series blocks in Finnish order. A book series item (it holds the
- * adaptation links itself) is a series block under its first author, listing every work of it and its sub-series. An
+ * adaptation links itself) is a series block under its first author, counting every work of it and its sub-series. An
  * adaptation shared by two or more works of the same book series becomes one series block listing them (the series' own
  * block when it has one: the line is added to it), and leaves those works' own rows; a work left with no lines of its own
  * has no row. A story item is a story row among the works, by title.
@@ -159,7 +165,8 @@ export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
             }
         }
         const seriesBlocks: SeriesBlock[] = group.flatMap(i => i.owner_kind !== "bookseries" ? [] : [{
-            kind: "series" as const, series: { id: i.id, name: i.name }, lines: i.lines, works: i.works, genres: abbrs(i.genres),
+            kind: "series" as const, series: { id: i.id, name: i.name }, lines: i.lines, works: i.works, based: [],
+            workCount: i.works.length, cover: i.cover ?? null, genres: abbrs(i.genres),
         }]);
         const taken = new Set<string>();
         for (const [k, sws] of shared) {
@@ -181,11 +188,14 @@ export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
                 const byId = new Map(books.map(w => [w.id, w]));
                 own.works = [...own.works.map(w => (byId.has(w.id) ? { ...w, cover: byId.get(w.id)!.cover } : w)),
                     ...books.filter(w => !own.works.some(x => x.id === w.id))];
+                // the shared books have a film of their own: they are listed, with their links
+                own.based = [...own.based, ...books.filter(w => !own.based.some(x => x.id === w.id))];
+                own.cover ??= books.find(w => w.cover)?.cover ?? null;
                 continue;
             }
             seriesBlocks.push({
-                kind: "series", series: sws[0].bookseries!, lines: [sharedLine], works: books,
-                genres: abbrs(books.flatMap(w => w.genres)),
+                kind: "series", series: sws[0].bookseries!, lines: [sharedLine], works: books, based: books, workCount: null,
+                cover: books.find(w => w.cover)?.cover ?? null, genres: abbrs(books.flatMap(w => w.genres)),
             });
         }
         const workBlocks: WorkBlock[] = ws.flatMap(w => {

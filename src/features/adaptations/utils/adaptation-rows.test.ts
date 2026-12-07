@@ -134,6 +134,7 @@ const SPIDERWICK: AdaptationSeries = {
         { id: 5253, title: 'Lucindan salaisuus', pubyear: 2003 },
         { id: 5252, title: 'Lammenneidon laulu', pubyear: 2007 },
     ],
+    cover: null,
     lines: [line({
         key: 'tmdb:movie/8204', title_fi: 'Spiderwickin kronikat', orig_title: 'The Spiderwick Chronicles', year_start: 2008,
         directors: ['Mark Waters'], links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/movie/8204' }],
@@ -174,10 +175,10 @@ describe('series items', () => {
     });
 
     it('a series item and the shared-works block of the same series are one block', () => {
-        // Dyyni (620) holds a line itself; its books 2949 and 2950 also share the 1984 film
+        // Dyyni (620) holds a line itself; its books 5332, 2949 and 2950 also share the 1984 film
         const dune: AdaptationSeries = {
             owner_kind: 'bookseries', id: 620, name: 'Dyyni', genres: [{ abbr: 'SF', name: 'Science fiction' }],
-            authors: ['Herbert, Frank'], years: [1982], works: [{ id: 5332, title: 'Dyyni', pubyear: 1982 }],
+            authors: ['Herbert, Frank'], years: [1982], works: [{ id: 5332, title: 'Dyyni', pubyear: 1982 }], cover: null,
             lines: [line({ key: 'tmdb:tv/90228', kind: 'tv', orig_title: 'Dune: Prophecy', year_start: 2024 })],
         };
         const herbert = groupByAuthor([...works, dune]).find(g => g.label === 'Frank Herbert')!;
@@ -187,6 +188,45 @@ describe('series items', () => {
         expect(blocks[0].works.map(w => w.id)).toEqual([5332, 2949, 2950]);
         // the shared works keep their covers in the merged block
         expect(blocks[0].works.find(w => w.id === 2949)).toHaveProperty('cover');
+        // "Perustuu teoksiin" lists only the shared works (followup-1 item 2); the heading counts the series' own works
+        expect(blocks[0].based.map(w => w.id)).toEqual([5332, 2949, 2950]);
+        expect(blocks[0].workCount).toBe(1);
+    });
+
+    it('a series item block lists no books: its heading counts them (followup-1 item 2)', () => {
+        const b = block(groups)!;
+        expect(b.based).toEqual([]);
+        expect(b.workCount).toBe(3);
+    });
+
+    it('the shared-works block keeps its list and has no count', () => {
+        const herbert = groups.find(g => g.label === 'Frank Herbert')!;
+        const shared = herbert.blocks.find((b): b is SeriesBlock => b.kind === 'series')!;
+        expect(shared.based.map(w => w.id)).toEqual([5332, 2949, 2950]);
+        expect(shared.workCount).toBeNull();
+    });
+
+    it('a series item block has the series cover (followup-1 item 3); none without one', () => {
+        const cover = { image_src: '/images/books/haltijakirja.jpg', thumb_src: '/images/books/thumbs/haltijakirja.jpg' };
+        expect(block(groupByAuthor([{ ...SPIDERWICK, cover }]))!.cover).toEqual(cover);
+        expect(block(groupByAuthor([{ ...SPIDERWICK, cover: null }]))!.cover).toBeNull();
+    });
+
+    it('a shared-works block\'s cover is its first book\'s that has one; a merged block prefers the series cover', () => {
+        const ofPart = { image_src: '/images/books/osa.jpg', thumb_src: '/images/books/thumbs/osa.jpg' };
+        const withCover = works.map(w => (w.id === 2949 ? { ...w, cover: ofPart } : w));
+        const sharedOf = (items: AdaptationItem[]) => groupByAuthor(items).find(g => g.label === 'Frank Herbert')!
+            .blocks.find((b): b is SeriesBlock => b.kind === 'series')!;
+        expect(sharedOf(works).cover).toBeNull();
+        expect(sharedOf(withCover).cover).toEqual(ofPart);
+        const cover = { image_src: '/images/books/dyyni.jpg', thumb_src: '/images/books/thumbs/dyyni.jpg' };
+        const dune: AdaptationSeries = {
+            owner_kind: 'bookseries', id: 620, name: 'Dyyni', genres: [], authors: ['Herbert, Frank'], years: [1982],
+            works: [{ id: 5332, title: 'Dyyni', pubyear: 1982 }], cover, lines: [line({ key: 'tmdb:tv/90228', kind: 'tv' })],
+        };
+        const merged = groupByAuthor([...works, dune]).find(g => g.label === 'Frank Herbert')!
+            .blocks.find((b): b is SeriesBlock => b.kind === 'series')!;
+        expect(merged.cover).toEqual(cover);
     });
 
     it('author: any of the series\' authors, stored or natural', () => {

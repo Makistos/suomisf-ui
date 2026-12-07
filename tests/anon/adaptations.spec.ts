@@ -41,6 +41,8 @@ test('authors, a series block for a shared adaptation, work rows and their lines
     await expect(series.locator('.sv-line')).toHaveText(/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/);
     // the links of every book: 2949 has the IMDb link too
     await expect(series.locator('.sv-line').getByRole('link')).toHaveText(['TMDb', 'IMDb']);
+    // a shared-works block (no series item) lists its books and counts none in its heading (followup-1 item 2)
+    await expect(series.locator('.sv-meta')).not.toContainText('teos');
     const based = series.locator('.sv-based');
     await expect(based).toContainText('Perustuu teoksiin:');
     expect(await based.getByRole('link').evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['/works/5332', '/works/2949', '/works/2950']);

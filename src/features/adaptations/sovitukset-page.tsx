@@ -70,12 +70,15 @@ const Filters = ({ f, update, genres }: { f: AdaptationFilters; update: Update; 
     </>
 );
 
-type Covered = Pick<AdaptationWork, "id" | "title"> & { cover?: AdaptationWork["cover"] };
+/** Opens the cover gallery at the image. */
+type OnCover = (imageSrc: string) => void;
 
-const CoverOrPlaceholder = ({ work, onCover }: { work: Covered | undefined; onCover: (id: number) => void }) =>
-    work?.cover ? (
-        <button type="button" className="sv-cover-btn" aria-label={`Suurenna kansikuva: ${work.title}`} onClick={() => onCover(work.id)}>
-            <img className="sv-thumb" src={thumbUrl(work.cover)} alt="" loading="lazy" />
+/** A work's or series' cover opening the gallery; the grey box when there is none. A series cover's alt text is its name. */
+const CoverOrPlaceholder = ({ title, cover, alt = "", onCover }:
+    { title: string; cover: AdaptationWork["cover"] | undefined; alt?: string; onCover: OnCover }) =>
+    cover ? (
+        <button type="button" className="sv-cover-btn" aria-label={`Suurenna kansikuva: ${title}`} onClick={() => onCover(cover.image_src)}>
+            <img className="sv-thumb" src={thumbUrl(cover)} alt={alt} loading="lazy" />
         </button>
     ) : <span className="sv-thumb sv-none" />;
 
@@ -90,7 +93,7 @@ const Collections = ({ story }: { story: StoryBlock["story"] }) => story.collect
     </p>
 );
 
-const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) => void }) => (
+const Group = ({ group, onCover }: { group: AuthorGroup; onCover: OnCover }) => (
     <section className="sv-group" aria-label={group.label}>
         <h2 className="sv-author">{group.label}</h2>
         {group.blocks.map(b => b.kind === "story" ? (
@@ -105,7 +108,7 @@ const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) =
             </div>
         ) : b.kind === "work" ? (
             <div className="sv-work" key={`w${b.work.id}`}>
-                <CoverOrPlaceholder work={b.work} onCover={onCover} />
+                <CoverOrPlaceholder title={b.work.title} cover={b.work.cover} onCover={onCover} />
                 <div>
                     <div className="sv-wt"><Link to={`/works/${b.work.id}`}>{b.work.title}</Link>{" "}
                         <span className="sv-meta">{[b.work.pubyear, genreAbbrs(b.work)].filter(Boolean).join(" · ")}</span></div>
@@ -114,16 +117,20 @@ const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) =
             </div>
         ) : (
             <div className="sv-series" key={`s${b.series.id}-${b.lines[0].key}`}>
-                <CoverOrPlaceholder work={b.works.find(w => w.cover)} onCover={onCover} />
+                <CoverOrPlaceholder title={b.series.name} cover={b.cover} alt={b.series.name} onCover={onCover} />
                 <div>
                     <div className="sv-wt"><Link to={`/bookseries/${b.series.id}`}>{b.series.name}</Link>{" "}
-                        <span className="sv-meta">{["kirjasarja", b.genres.join(", ")].filter(Boolean).join(" · ")}</span></div>
+                        <span className="sv-meta">{["kirjasarja", b.workCount === null ? "" : plural(b.workCount, "teos", "teosta"),
+                            b.genres.join(", ")].filter(Boolean).join(" · ")}</span></div>
                     {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
-                    <p className="sv-based">Perustuu teoksiin:{" "}
-                        {b.works.map((w, i) => (
-                            <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
-                        ))}
-                    </p>
+                    {/* a series item is based on the series as a whole: only books sharing a film of their own are listed */}
+                    {b.based.length > 0 && (
+                        <p className="sv-based">Perustuu teoksiin:{" "}
+                            {b.based.map((w, i) => (
+                                <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
+                            ))}
+                        </p>
+                    )}
                 </div>
             </div>
         ))}
@@ -153,10 +160,15 @@ export const SovituksetPage = () => {
     const genres = useMemo(() => [...new Map(works.flatMap(w => w.genres).map(g => [g.abbr, g])).values()]
         .sort((a, b) => a.name.localeCompare(b.name, "fi")).map(g => ({ label: g.name, value: g.abbr })), [works]);
 
-    const covers: GalleryItem[] = useMemo(() => shown.flatMap(w => (w.owner_kind === "work" && w.cover
-        ? [{ image: { id: w.id, image_src: w.cover.image_src, thumb_src: w.cover.thumb_src }, caption: w.title }] : [])), [shown]);
+    // works' and series items' covers; a series' image id is negative so it never clashes with a work's in the gallery
+    const covers: GalleryItem[] = useMemo(() => shown.flatMap(w => {
+        if (w.owner_kind === "story" || !w.cover) return [];
+        const [id, caption] = w.owner_kind === "work" ? [w.id, w.title] : [-w.id, w.name];
+        return [{ image: { id, image_src: w.cover.image_src, thumb_src: w.cover.thumb_src }, caption }];
+    }), [shown]);
     const gallery = useRef<CoverGalleryHandle>(null);
-    const onCover = (workId: number) => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.id === workId)));
+    // by the image: a series block may show the series' cover or a shared book's
+    const onCover: OnCover = src => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.image_src === src)));
 
     const chips: [AdaptationFilters["tyyppi"], string][] = [[null, "Kaikki"], ["elokuvat", "Elokuvat"], ["tv", "Tv-sarjat"]];
     // what the adaptation is based on: works and book series are books

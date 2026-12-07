@@ -72,6 +72,8 @@ export interface AdaptationSeries {
     years: number[];
     /** Every work of the series and its sub-series, in series order. */
     works: { id: number; title: string; pubyear: number | null }[];
+    /** The cover of its first book that has one (lowest year, then series order), as a work's; null when none has one. */
+    cover: { image_src: string; thumb_src: string } | null;
     lines: AdaptationLine[];
 }
 

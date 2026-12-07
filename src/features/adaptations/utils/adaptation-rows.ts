@@ -1,6 +1,6 @@
 import type { YearRange } from "@features/person/utils/list-state";
 import { naturalName } from "@features/person/new/person-lists";
-import type { AdaptationItem, AdaptationLine, AdaptationWork } from "../types";
+import type { AdaptationItem, AdaptationLine, AdaptationStory, AdaptationWork } from "../types";
 
 /** "Dyyni: Osa kaksi (Dune: Part Two)": the Finnish title with the original in brackets, as works are shown. */
 export const adaptationTitle = (line: AdaptationLine) => {
@@ -29,6 +29,8 @@ export const adaptationLineText = (line: AdaptationLine) => {
 
 export type AdaptationFilters = {
     tyyppi: "elokuvat" | "tv" | null;
+    /** What the adaptation is based on: books (works and series) or short stories; null for both. */
+    pohja: "kirjat" | "novellit" | null;
     kirjailija: string;
     ohjaaja: string;
     genre: string | null;
@@ -37,7 +39,7 @@ export type AdaptationFilters = {
 };
 
 export const emptyFilters = (): AdaptationFilters =>
-    ({ tyyppi: null, kirjailija: "", ohjaaja: "", genre: null, teosvuosi: null, sovitusvuosi: null });
+    ({ tyyppi: null, pohja: null, kirjailija: "", ohjaaja: "", genre: null, teosvuosi: null, sovitusvuosi: null });
 
 const readRange = (value: string | null): YearRange | null => {
     const m = value?.match(/^(\d{1,4})-(\d{1,4})$/);
@@ -46,8 +48,10 @@ const readRange = (value: string | null): YearRange | null => {
 
 export const readFilters = (params: URLSearchParams): AdaptationFilters => {
     const tyyppi = params.get("tyyppi");
+    const pohja = params.get("pohja");
     return {
         tyyppi: tyyppi === "elokuvat" || tyyppi === "tv" ? tyyppi : null,
+        pohja: pohja === "kirjat" || pohja === "novellit" ? pohja : null,
         kirjailija: params.get("kirjailija") ?? "",
         ohjaaja: params.get("ohjaaja") ?? "",
         genre: params.get("genre") || null,
@@ -59,6 +63,7 @@ export const readFilters = (params: URLSearchParams): AdaptationFilters => {
 export const writeFilters = (f: AdaptationFilters): URLSearchParams => {
     const params = new URLSearchParams();
     if (f.tyyppi) params.set("tyyppi", f.tyyppi);
+    if (f.pohja) params.set("pohja", f.pohja);
     if (f.kirjailija) params.set("kirjailija", f.kirjailija);
     if (f.ohjaaja) params.set("ohjaaja", f.ohjaaja);
     if (f.genre) params.set("genre", f.genre);
@@ -84,11 +89,18 @@ const lineMatches = (line: AdaptationLine, f: AdaptationFilters) =>
 
 const authorMatches = (stored: string | null, q: string) => has(stored, q) || has(naturalName(stored), q);
 
+/** Its authors and years for the filters: a series' works' authors and years; a story's own. */
+const authorsAndYears = (item: AdaptationItem): [(string | null)[], (number | null)[]] => {
+    if (item.owner_kind === "work") return [[item.author_str], [item.pubyear]];
+    if (item.owner_kind === "story") return [item.authors, [item.pubyear]];
+    return [item.authors, item.years];
+};
+
 /** Whether the item passes the work filters: a series by any of its works' authors, genres and years. */
 const itemMatches = (item: AdaptationItem, f: AdaptationFilters, author: string) => {
-    const authors = item.owner_kind === "work" ? [item.author_str] : item.authors;
-    const years = item.owner_kind === "work" ? [item.pubyear] : item.years;
-    return (!author || authors.some(a => authorMatches(a, author)))
+    const [authors, years] = authorsAndYears(item);
+    return (!f.pohja || (item.owner_kind === "story") === (f.pohja === "novellit"))
+        && (!author || authors.some(a => authorMatches(a, author)))
         && (!f.genre || item.genres.some(g => g.abbr === f.genre))
         && (!f.teosvuosi || years.some(y => inRange(y, f.teosvuosi!)));
 };
@@ -109,10 +121,16 @@ export type SeriesBlock = {
     kind: "series"; series: { id: number; name: string }; lines: AdaptationLine[];
     works: { id: number; title: string; pubyear: number | null; cover?: AdaptationWork["cover"] }[]; genres: string[];
 };
-export type AuthorGroup = { sortKey: string; label: string; blocks: (WorkBlock | SeriesBlock)[] };
+/** A short story with its adaptations and "Kokoelmissa:" (the collections containing it). */
+export type StoryBlock = { kind: "story"; story: AdaptationStory; lines: AdaptationLine[] };
+export type Block = WorkBlock | SeriesBlock | StoryBlock;
+export type AuthorGroup = { sortKey: string; label: string; blocks: Block[] };
 
 const fi = (a: string, b: string) => a.localeCompare(b, "fi");
-const blockName = (b: WorkBlock | SeriesBlock) => (b.kind === "work" ? b.work.title : b.series.name);
+const blockName = (b: Block) => (b.kind === "work" ? b.work.title : b.kind === "story" ? b.story.title : b.series.name);
+const KIND_ORDER = { work: 0, story: 1, series: 2 } as const;
+/** The heading an item goes under: a work's or story's authors as stored, a series' first author. */
+const authorKey = (item: AdaptationItem) => (item.owner_kind === "bookseries" ? item.authors[0] : item.author_str) ?? "";
 
 const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr))];
 
@@ -121,12 +139,12 @@ const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr
  * adaptation links itself) is a series block under its first author, listing every work of it and its sub-series. An
  * adaptation shared by two or more works of the same book series becomes one series block listing them (the series' own
  * block when it has one: the line is added to it), and leaves those works' own rows; a work left with no lines of its own
- * has no row.
+ * has no row. A story item is a story row among the works, by title.
  */
 export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
     const byAuthor = new Map<string, AdaptationItem[]>();
     for (const item of items) {
-        const key = (item.owner_kind === "work" ? item.author_str : item.authors[0]) ?? "";
+        const key = authorKey(item);
         byAuthor.set(key, [...(byAuthor.get(key) ?? []), item]);
     }
     return [...byAuthor.entries()].sort(([a], [b]) => fi(a, b)).map(([sortKey, group]) => {
@@ -174,21 +192,25 @@ export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
             const lines = w.lines.filter(l => !(w.bookseries && taken.has(`${w.bookseries.id}|${l.key}`)));
             return lines.length ? [{ kind: "work" as const, work: w, lines }] : [];
         });
-        const blocks = [...workBlocks, ...seriesBlocks].sort((a, b) => fi(blockName(a), blockName(b))
-            || (a.kind === b.kind ? 0 : a.kind === "work" ? -1 : 1));
+        const storyBlocks: StoryBlock[] = group.flatMap(i => i.owner_kind !== "story" ? [] : [{ kind: "story" as const, story: i, lines: i.lines }]);
+        const blocks = [...workBlocks, ...storyBlocks, ...seriesBlocks].sort((a, b) => fi(blockName(a), blockName(b))
+            || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
         return { sortKey, label: naturalName(sortKey), blocks };
     });
 };
 
-/** Works shown and adaptations, each adaptation once however many works share it. */
+/** Works and stories shown and adaptations, each adaptation once however many works share it. */
 export const countLines = (groups: AuthorGroup[]) => {
     const workIds = new Set<number>();
+    const storyIds = new Set<number>();
     const keys = new Set<string>();
     for (const g of groups) {
         for (const b of g.blocks) {
-            if (b.kind === "work") { workIds.add(b.work.id); b.lines.forEach(l => keys.add(l.key)); }
-            else { b.works.forEach(w => workIds.add(w.id)); b.lines.forEach(l => keys.add(l.key)); }
+            if (b.kind === "work") workIds.add(b.work.id);
+            else if (b.kind === "story") storyIds.add(b.story.id);
+            else b.works.forEach(w => workIds.add(w.id));
+            b.lines.forEach(l => keys.add(l.key));
         }
     }
-    return { works: workIds.size, adaptations: keys.size };
+    return { works: workIds.size, stories: storyIds.size, adaptations: keys.size };
 };

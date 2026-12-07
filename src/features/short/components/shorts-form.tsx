@@ -22,6 +22,9 @@ import { ContributorField } from '../../../components/forms/contributor-field';
 import { Contribution } from '../../../types/contribution';
 import { emptyContributor } from '../../../components/forms/contributor-field';
 import { removeDuplicateContributions } from '../../../utils';
+import { LinksField } from '../../../components/forms/links-field';
+
+const emptyLinks = () => [{ link: '', description: '' }];
 
 // import { shortIsSf } from '../utils';
 
@@ -61,7 +64,9 @@ export const ShortsForm = (props: ShortFormProps) => {
         notes: short.notes ?? '',
         genres: short.genres,
         contributors: makeBriefContributor(contributors),
-        tags: short.tags
+        tags: short.tags,
+        links: short.links && short.links.length > 0
+            ? short.links.map(l => ({ link: l.link, description: l.description ?? '' })) : emptyLinks(),
     });
 
     const defaultValues: ShortForm = {
@@ -74,7 +79,8 @@ export const ShortsForm = (props: ShortFormProps) => {
         notes: '',
         genres: [],
         contributors: contributors,
-        tags: []
+        tags: [],
+        links: emptyLinks(),
     }
     const formData = props.short ? convToForm(props.short) : defaultValues;
 
@@ -200,6 +206,10 @@ const FormObject = ({ onSubmit, saving, methods }: FormObjectProps) => {
                                         forceSelection={false} multiple={true} placeholder='Lisää asiasana…' disabled={disabled} />
                                 </div>
                             </div>
+                        </FormSection>
+                        {/* adaptation links (TMDb, Wikipedia, …) too: with the elokuva / tv-sarja tag they show in Sovitukset */}
+                        <FormSection id="short-links" title="Linkit">
+                            <LinksField id={"links"} disabled={disabled} linkType="story" hideLabel />
                         </FormSection>
                         <FormSection id="short-notes" title="Muistiinpanot">
                             <FormEditor label="Muistiinpanot" hideLabel name="notes" methods={methods} style={{ height: '150px' }} disabled={disabled} />

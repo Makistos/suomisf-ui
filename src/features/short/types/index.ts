@@ -26,6 +26,13 @@ export interface Short {
     contributors: Contribution[];
     tags: SfTag[];
     awards: Awarded[];
+    /** Its links; the adaptation links among them show in Sovitukset, not in the link list. */
+    links?: ShortLink[];
+}
+
+export interface ShortLink {
+    link: string;
+    description: string | null;
 }
 
 export interface ShortForm {
@@ -38,5 +45,6 @@ export interface ShortForm {
     notes: string,
     genres: Genre[],
     contributors: Contribution[],
-    tags: Pick<SfTag, "id" | "name" | "type">[]
+    tags: Pick<SfTag, "id" | "name" | "type">[],
+    links: ShortLink[]
 }

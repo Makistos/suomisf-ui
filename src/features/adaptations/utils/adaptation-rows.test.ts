@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { AdaptationItem, AdaptationLine, AdaptationSeries } from '../types';
+import type { AdaptationItem, AdaptationLine, AdaptationSeries, AdaptationStory } from '../types';
 import {
     adaptationLineText, adaptationTitle, adaptationYears, countLines, emptyFilters, filterItems, groupByAuthor, readFilters, writeFilters,
-    type SeriesBlock, type WorkBlock,
+    type SeriesBlock, type StoryBlock, type WorkBlock,
 } from './adaptation-rows';
 // Hand-made in the shape of GET /api/adaptations (works 2949, 2950, 5332 Dyyni series 620; Hohto; Linnunradan käsikirja
 // liftareille; Teemestarin kirja unread; two made-up works of different series sharing House of the Dragon).
@@ -85,7 +85,7 @@ describe('groupByAuthor', () => {
 
     it('blocks in Finnish title order, series by their name', () => {
         const herbert = groups.find(g => g.label === 'Frank Herbert')!;
-        expect(herbert.blocks.map(b => (b.kind === 'series' ? `S:${b.series.name}` : b.work.title))).toEqual(['Dyyni', 'S:Dyyni']);
+        expect(herbert.blocks.map(b => (b.kind === 'series' ? `S:${b.series.name}` : b.kind === 'work' ? b.work.title : b.story.title))).toEqual(['Dyyni', 'S:Dyyni']);
     });
 });
 
@@ -212,13 +212,82 @@ describe('series items', () => {
     });
 
     it('counts its works and lines', () => {
-        expect(countLines(groupByAuthor([SPIDERWICK]))).toEqual({ works: 3, adaptations: 1 });
+        expect(countLines(groupByAuthor([SPIDERWICK]))).toEqual({ works: 3, stories: 0, adaptations: 1 });
     });
 });
 
 describe('countLines', () => {
     it('counts works shown and each adaptation once', () => {
         // works: 8; adaptations: Dune, FHD, Shining, IMDb-only, Hitchhiker TV, film, unread, House of the Dragon
-        expect(countLines(groupByAuthor(works))).toEqual({ works: 8, adaptations: 8 });
+        expect(countLines(groupByAuthor(works))).toEqual({ works: 8, stories: 0, adaptations: 8 });
+    });
+});
+
+// A story item as GET /api/adaptations gives it (owner_kind story): Rita Hayworth ja Shawshankin vankila (935) in Kauhun
+// vuodenajat (3658), as in the backend's E2E seed; the author as on King's works.
+const RITA: AdaptationStory = {
+    owner_kind: 'story', id: 935, title: 'Rita Hayworth ja Shawshankin vankila', pubyear: 1982,
+    authors: ['King, Stephen'], author_str: 'King, Stephen',
+    genres: [{ abbr: 'K', name: 'Kauhu' }],
+    collections: [{ id: 3658, title: 'Kauhun vuodenajat', pubyear: 1982 }],
+    lines: [line({
+        key: 'tmdb:movie/278', title_fi: 'Rita Hayworth – avain pakoon', orig_title: 'The Shawshank Redemption',
+        year_start: 1994, directors: ['Frank Darabont'], links: [{ source: 'tmdb', url: 'https://www.themoviedb.org/movie/278' }],
+    })],
+};
+
+describe('story items', () => {
+    const all = [...works, SPIDERWICK, RITA];
+    const king = (items: AdaptationItem[]) => groupByAuthor(items).find(g => g.label === 'Stephen King')!;
+
+    it('a story item is a story row under its author, sorted with the works by title', () => {
+        const blocks = king(all).blocks;
+        expect(blocks.map(b => b.kind)).toEqual(['work', 'story']);
+        const story = blocks[1] as StoryBlock;
+        expect(story.story.id).toBe(935);
+        expect(story.story.collections).toEqual([{ id: 3658, title: 'Kauhun vuodenajat', pubyear: 1982 }]);
+        expect(story.lines.map(l => l.key)).toEqual(['tmdb:movie/278']);
+        // "Aakkoset" sorts before "Hohto"
+        const first = { ...RITA, title: 'Aakkoset' };
+        expect(king([...works, first]).blocks.map(b => b.kind)).toEqual(['story', 'work']);
+    });
+
+    it('groups by author_str, as works (two authors: their own heading, as a work by both)', () => {
+        const two = { ...RITA, authors: ['King, Stephen', 'Straub, Peter'], author_str: 'King, Stephen & Straub, Peter' };
+        expect(groupByAuthor([two]).map(g => g.sortKey)).toEqual(['King, Stephen & Straub, Peter']);
+    });
+
+    it('Kirjat keeps works and series, Novellit keeps stories; counts as the type chips', () => {
+        const kinds = (pohja: 'kirjat' | 'novellit' | null) =>
+            [...new Set(filterItems(all, { ...emptyFilters(), pohja }).map(i => i.owner_kind))].sort();
+        expect(kinds(null)).toEqual(['bookseries', 'story', 'work']);
+        expect(kinds('kirjat')).toEqual(['bookseries', 'work']);
+        expect(kinds('novellit')).toEqual(['story']);
+        const count = (pohja: 'kirjat' | 'novellit' | null) =>
+            countLines(groupByAuthor(filterItems(all, { ...emptyFilters(), pohja })));
+        expect(count('novellit')).toEqual({ works: 0, stories: 1, adaptations: 1 });
+        expect(count('kirjat')).toEqual({ works: 11, stories: 0, adaptations: 9 });
+        expect(count(null)).toEqual({ works: 11, stories: 1, adaptations: 10 });
+    });
+
+    it('pohja in the URL; Kaikki leaves it out', () => {
+        expect(writeFilters({ ...emptyFilters(), pohja: 'novellit' }).toString()).toBe('pohja=novellit');
+        expect(readFilters(new URLSearchParams('pohja=kirjat')).pohja).toBe('kirjat');
+        expect(readFilters(new URLSearchParams('pohja=x')).pohja).toBeNull();
+        expect(writeFilters(emptyFilters()).toString()).toBe('');
+    });
+
+    it('story filters use its own authors, genres and year', () => {
+        const ids = (f: Partial<ReturnType<typeof emptyFilters>>) =>
+            filterItems([RITA, { ...RITA, id: 1, authors: ['Straub, Peter'], author_str: 'Straub, Peter' }],
+                { ...emptyFilters(), ...f }).map(i => i.id);
+        expect(ids({ kirjailija: 'stephen king' })).toEqual([935]);
+        expect(ids({ kirjailija: 'straub' })).toEqual([1]);
+        expect(ids({ genre: 'K' })).toEqual([935, 1]);
+        expect(ids({ genre: 'SF' })).toEqual([]);
+        expect(ids({ teosvuosi: { from: 1982, to: 1982 } })).toEqual([935, 1]);
+        expect(ids({ teosvuosi: { from: 1990, to: 2000 } })).toEqual([]);
+        expect(ids({ ohjaaja: 'darabont' })).toEqual([935, 1]);
+        expect(ids({ tyyppi: 'tv' })).toEqual([]);
     });
 });

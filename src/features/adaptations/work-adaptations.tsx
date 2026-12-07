@@ -12,7 +12,7 @@ import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
 
 /**
- * The owner's adaptation lines (GET works/:id/adaptations, bookseries/:id/adaptations); [] while loading, on error and for
+ * The owner's adaptation lines (GET works/:id/adaptations, bookseries/:id/adaptations, shorts/:id/adaptations); [] while loading, on error and for
  * none. `owner.id` is the page's own id (the route's string), so the page's invalidation of [page key, id] after a save
  * refreshes these lines too. A work's lines include those of its series and their parents (`via`).
  */
@@ -32,7 +32,7 @@ export const adaptationCount = (lines: AdaptationLine[]) => {
 };
 
 /**
- * A work's or a series' Sovitukset: its lines (a work's inherited ones say where from), the TMDb credit when a line's
+ * A work's, a series' or a story's Sovitukset: its lines (a work's inherited ones say where from), the TMDb credit when a line's
  * details came from TMDb, and a link to the Sovitukset page. Nothing without lines. "identity" adds the section heading
  * (new pages); "old" is the old page's tab. `action`: admin controls beside the heading (Muokkaa sovituksia, Lisää sovitus).
  */

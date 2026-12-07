@@ -42,6 +42,8 @@
 .sv-wt a { color: var(--sv-ink) !important; }
 .sv-meta { font: 400 13.5px var(--sv-sans); color: var(--sv-ink-3); margin-left: 4px; }
 .sv-based { font-size: 13.5px; color: var(--sv-ink-2); margin: 4px 0 0 26px; }
+/* a story's collections come under its title, before its lines */
+.sv-based.sv-coll { margin: 2px 0 4px; }
 
 .sv-line { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 14.5px; padding: 2px 0; }
 .sv-icon { color: var(--sv-ink-2); font-size: 14px; position: relative; top: 2px; }

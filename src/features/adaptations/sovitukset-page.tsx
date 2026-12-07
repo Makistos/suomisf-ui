@@ -18,7 +18,7 @@ import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
 import {
     countLines, filterItems, groupByAuthor, readFilters, writeFilters,
-    type AdaptationFilters, type AuthorGroup,
+    type AdaptationFilters, type AuthorGroup, type StoryBlock,
 } from "./utils/adaptation-rows";
 import type { YearRange } from "@features/person/utils/list-state";
 
@@ -79,12 +79,31 @@ const CoverOrPlaceholder = ({ work, onCover }: { work: Covered | undefined; onCo
         </button>
     ) : <span className="sv-thumb sv-none" />;
 
-const genreAbbrs = (w: AdaptationWork) => [...new Set(w.genres.map(g => g.abbr))].join(", ");
+const genreAbbrs = (w: Pick<AdaptationWork, "genres">) => [...new Set(w.genres.map(g => g.abbr))].join(", ");
+
+/** "Kokoelmissa: Kauhun vuodenajat 1982, …": a story row's collections, each linked, with its year. */
+const Collections = ({ story }: { story: StoryBlock["story"] }) => story.collections.length === 0 ? null : (
+    <p className="sv-based sv-coll">Kokoelmissa:{" "}
+        {story.collections.map((w, i) => (
+            <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
+        ))}
+    </p>
+);
 
 const Group = ({ group, onCover }: { group: AuthorGroup; onCover: (id: number) => void }) => (
     <section className="sv-group" aria-label={group.label}>
         <h2 className="sv-author">{group.label}</h2>
-        {group.blocks.map(b => b.kind === "work" ? (
+        {group.blocks.map(b => b.kind === "story" ? (
+            <div className="sv-work sv-story" key={`n${b.story.id}`}>
+                <span className="sv-thumb sv-none" />
+                <div>
+                    <div className="sv-wt"><Link to={`/shorts/${b.story.id}`}>{b.story.title}</Link>{" "}
+                        <span className="sv-meta">{[b.story.pubyear, "novelli", genreAbbrs(b.story)].filter(Boolean).join(" · ")}</span></div>
+                    <Collections story={b.story} />
+                    {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
+                </div>
+            </div>
+        ) : b.kind === "work" ? (
             <div className="sv-work" key={`w${b.work.id}`}>
                 <CoverOrPlaceholder work={b.work} onCover={onCover} />
                 <div>
@@ -130,7 +149,7 @@ export const SovituksetPage = () => {
     const groups = useMemo(() => groupByAuthor(shown), [shown]);
     const counts = countLines(groups);
     // chip counts: the other filters on, this kind's adaptations
-    const chipCount = (tyyppi: AdaptationFilters["tyyppi"]) => countLines(groupByAuthor(filterItems(works, { ...f, tyyppi }))).adaptations;
+    const chipCount = (changes: Partial<AdaptationFilters>) => countLines(groupByAuthor(filterItems(works, { ...f, ...changes }))).adaptations;
     const genres = useMemo(() => [...new Map(works.flatMap(w => w.genres).map(g => [g.abbr, g])).values()]
         .sort((a, b) => a.name.localeCompare(b.name, "fi")).map(g => ({ label: g.name, value: g.abbr })), [works]);
 
@@ -140,12 +159,20 @@ export const SovituksetPage = () => {
     const onCover = (workId: number) => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.id === workId)));
 
     const chips: [AdaptationFilters["tyyppi"], string][] = [[null, "Kaikki"], ["elokuvat", "Elokuvat"], ["tv", "Tv-sarjat"]];
+    // what the adaptation is based on: works and book series are books
+    const baseChips: [AdaptationFilters["pohja"], string][] = [[null, "Kaikki"], ["kirjat", "Kirjat"], ["novellit", "Novellit"]];
+    // "1 novelli" only when stories are shown, "teosta" unless only stories are
+    const shownCounts = [
+        ...(counts.works > 0 || counts.stories === 0 ? [plural(counts.works, "teos", "teosta")] : []),
+        ...(counts.stories > 0 ? [plural(counts.stories, "novelli", "novellia")] : []),
+        plural(counts.adaptations, "sovitus", "sovitusta"),
+    ];
     let body: ReactNode;
     if (isLoading) body = <p className="sv-loading" aria-busy="true">Ladataan…</p>;
     else if (error) body = <p role="alert">Sovituksia ei saatu haettua.</p>;
     else body = (
         <>
-            <p className="sv-count">{plural(counts.works, "teos", "teosta")}, {plural(counts.adaptations, "sovitus", "sovitusta")}</p>
+            <p className="sv-count">{shownCounts.join(", ")}</p>
             {groups.map(g => <Group key={g.sortKey} group={g} onCover={onCover} />)}
             {groups.length === 0 && <p className="sv-empty">Ei sovituksia näillä rajauksilla.</p>}
             {works.some(w => w.lines.some(l => l.tmdb_data)) && <TmdbCredit />}
@@ -159,7 +186,14 @@ export const SovituksetPage = () => {
             <div className="sv-chips" role="group" aria-label="Tyyppi">
                 {chips.map(([value, label]) => (
                     <button key={label} type="button" aria-pressed={f.tyyppi === value} onClick={() => update({ tyyppi: value })}>
-                        {label}<small>{chipCount(value)}</small>
+                        {label}<small>{chipCount({ tyyppi: value })}</small>
+                    </button>
+                ))}
+            </div>
+            <div className="sv-chips" role="group" aria-label="Pohja">
+                {baseChips.map(([value, label]) => (
+                    <button key={label} type="button" aria-pressed={f.pohja === value} onClick={() => update({ pohja: value })}>
+                        {label}<small>{chipCount({ pohja: value })}</small>
                     </button>
                 ))}
             </div>

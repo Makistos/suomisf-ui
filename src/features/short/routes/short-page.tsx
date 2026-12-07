@@ -31,6 +31,10 @@ import { appearsIn } from "@utils/appears-in"
 import { removeDuplicateContributions } from "@utils/remove-duplicate-contributions"
 import { LoadError } from "@components/load-error";
 import { safeHtml } from "@utils/safe-html";
+import { OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
+import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsDialog } from "../../adaptations/edit-adaptations-dialog";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 
 interface ShortPageProps {
     id: string | null
@@ -67,6 +71,14 @@ export const ShortPage = (props: ShortPageProps) => {
         queryFn: () => fetchShort(thisId, user),
         enabled: queryEnabled
     })
+
+    const adaptationOwner = useMemo(() => (thisId ? { kind: 'story' as const, id: thisId } : null), [thisId]);
+    const adaptations = useOwnerAdaptations(adaptationOwner);
+    const [addAdaptation, setAddAdaptation] = useState(false);
+    const [editAdaptations, setEditAdaptations] = useState(false);
+    // the adaptation links show in the Sovitukset tab, not among the links
+    const links = withoutAdaptationLinks((data?.links ?? []).filter(l => l.link?.trim()), adaptations);
+    const adaptationsChanged = () => queryClient.invalidateQueries({ queryKey: ['short', thisId] });
 
     useEffect(() => {
         if (data !== undefined && data !== null) {
@@ -114,6 +126,17 @@ export const ShortPage = (props: ShortPageProps) => {
 
             }
         },
+        {
+            label: 'Lisää sovitus',
+            icon: 'fa-solid fa-film',
+            command: () => setAddAdaptation(true)
+        },
+        // only with adaptations to edit: Lisää sovitus covers the first one
+        ...(adaptations.length > 0 ? [{
+            label: 'Muokkaa sovituksia',
+            icon: 'fa-solid fa-clapperboard',
+            command: () => setEditAdaptations(true)
+        }] : []),
         {
             label: "Poista",
             icon: 'fa-solid fa-trash',
@@ -174,6 +197,14 @@ export const ShortPage = (props: ShortPageProps) => {
         <main className="person-page">
             <Toast ref={toastRef} />
             <ConfirmDialog />
+            {isAdmin(user) && adaptationOwner && (
+                <>
+                    <AddAdaptationDialog owner={adaptationOwner} visible={addAdaptation} onHide={() => setAddAdaptation(false)}
+                        onAdded={adaptationsChanged} />
+                    <EditAdaptationsDialog owner={adaptationOwner} visible={editAdaptations} onHide={() => setEditAdaptations(false)}
+                        onChanged={adaptationsChanged} />
+                </>
+            )}
             {isAdmin(user) && (
                 <>
                     <Tooltip position="left" target=".fixed-dial .p-speeddial-action" />
@@ -233,6 +264,14 @@ export const ShortPage = (props: ShortPageProps) => {
                                                 />
                                             </div>
                                         )}
+                                        {links.length > 0 && (
+                                            <div className="flex flex-column gap-2">
+                                                <h3 className="text-sm uppercase text-600 m-0">Linkit</h3>
+                                                {links.map(l => (
+                                                    <a key={l.link} href={l.link} target="_blank" rel="noopener noreferrer">{l.description || l.link}</a>
+                                                ))}
+                                            </div>
+                                        )}
                                         {appearsIn(data.contributors) && (
                                             <div className="flex flex-column gap-2">
                                                 <h3 className="text-sm uppercase text-600 m-0">Henkilöt</h3>
@@ -288,6 +327,13 @@ export const ShortPage = (props: ShortPageProps) => {
                                 <TabPanel header="Palkinnot" leftIcon="pi pi-trophy">
                                     <div className="card">
                                         <AwardList awards={data.awards} />
+                                    </div>
+                                </TabPanel>
+                            )}
+                            {adaptations.length > 0 && (
+                                <TabPanel header="Sovitukset" leftIcon="pi pi-video">
+                                    <div className="card">
+                                        <OwnerAdaptations lines={adaptations} variant="old" />
                                     </div>
                                 </TabPanel>
                             )}

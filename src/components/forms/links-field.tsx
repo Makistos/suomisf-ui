@@ -18,7 +18,8 @@ export type LinkOwnerType =
   | "publisher"
   | "bookseries"
   | "pubseries"
-  | "award";
+  | "award"
+  | "story";
 
 interface LinksFieldProps {
   id: string,

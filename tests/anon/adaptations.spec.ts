@@ -31,8 +31,8 @@ test('the Hakemistot menu opens Sovitukset', async ({ page }) => {
 
 test('authors, a series block for a shared adaptation, work rows and their lines', async ({ page }) => {
     await open(page);
-    // Spiderwick's block counts its eight books
-    await expect(page_(page).locator('.sv-count')).toHaveText('14 teosta, 8 sovitusta');
+    // Spiderwick's block counts its eight books; Rita Hayworth (935) is the seed's story row
+    await expect(page_(page).locator('.sv-count')).toHaveText('14 teosta, 1 novelli, 9 sovitusta');
     await expect(page_(page).locator('h2.sv-author')).toHaveText(
         ['Douglas Adams', 'Holly Black & Tony DiTerlizzi', 'Frank Herbert', 'Emmi Itäranta', 'Stephen King']);
     const series = page_(page).locator('.sv-series').filter({ has: page.locator('a[href="/bookseries/620"]') });
@@ -76,7 +76,7 @@ test('an IMDb-only link and an unread link; outside links open in a new tab', as
 test('every control filters, is in the URL and survives a reload', async ({ page }) => {
     await open(page);
     const chips = page_(page).getByRole('group', { name: 'Tyyppi' });
-    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*8/, /Elokuvat\s*5/, /Tv-sarjat\s*2/]);
+    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*9/, /Elokuvat\s*6/, /Tv-sarjat\s*2/]);
     await chips.getByRole('button', { name: /Tv-sarjat/ }).click();
     await expect(page).toHaveURL(/tyyppi=tv/);
     await expect(lines(page)).toHaveCount(2);

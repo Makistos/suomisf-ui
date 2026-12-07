@@ -2,7 +2,7 @@ import "./short-new.css";
 
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "primereact/dialog";
 import { ProgressSpinner } from "primereact/progressspinner";
 
@@ -24,6 +24,11 @@ import { useSimilarShorts } from "../hooks/use-similar-shorts";
 import { Short } from "../types";
 import { origYearMismatch, publicationRows, publishedCount, type PublicationRow, translationRows } from "../utils/short-facts";
 import { ShortAdminTools } from "./short-admin-tools";
+import { adaptationCount, OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-adaptations";
+import { AddAdaptationButton } from "../../adaptations/add-adaptation-dialog";
+import { EditAdaptationsButton } from "../../adaptations/edit-adaptations-dialog";
+import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
+import type { AdaptationOwner } from "../../adaptations/types";
 
 const FINNISH = 7;
 type Brief = { id: number; name: string; alt_name?: string | null };
@@ -91,6 +96,11 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
         enabled: !!shortId && !formOpen,
     });
     const { data: similar, loading: similarLoading } = useSimilarShorts(shortId, user);
+    const queryClient = useQueryClient();
+    const owner = useMemo<AdaptationOwner | null>(() => (shortId ? { kind: "story", id: shortId } : null), [shortId]);
+    const adaptations = useOwnerAdaptations(owner);
+    // the adaptations' own query sits under ["short", id]
+    const adaptationsChanged = () => queryClient.invalidateQueries({ queryKey: ["short", shortId] });
 
     useEffect(() => { if (short) document.title = short.title; }, [short]);
 
@@ -109,6 +119,8 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
     const count = publishedCount(rows);
     const translations = translationRows(short, similar);
     const years = admin ? origYearMismatch(short, similar) : null;
+    // the adaptation links Sovitukset shows aren't repeated here
+    const links = withoutAdaptationLinks((short.links ?? []).filter(l => l.link?.trim()), adaptations);
 
     return (
         <main className="sn" data-short-page="uusi">
@@ -156,6 +168,15 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
                             </dd>
                         </>
                     )}
+                    {adaptations.length > 0 && <><dt>Sovitukset</dt><dd><a href="#sovitukset">{adaptationCount(adaptations)} ↓</a></dd></>}
+                    {links.length > 0 && (
+                        <>
+                            <dt>Linkit</dt>
+                            <dd><ul className="sn-links">{links.map(l => (
+                                <li key={l.link}><a href={l.link} target="_blank" rel="noopener noreferrer">{l.description || l.link}</a></li>
+                            ))}</ul></dd>
+                        </>
+                    )}
                     {people && people.length > 0 && <><dt>Henkilöt</dt><dd><PeopleLinks people={people.map(c => c.person as Brief)} /></dd></>}
                     {subjects.map(g => (
                         <Fragment key={g.label}>
@@ -176,6 +197,18 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
                     ? <ul className="sn-rows">{rows.map(r => <PublicationRowView key={r.key} row={r} user={user} />)}</ul>
                     : <p className="sn-empty">Julkaisutietoja ei ole vielä lisätty.</p>}
             </section>
+
+            {adaptations.length > 0 && owner && (
+                <section id="sovitukset" className="sn-adaptations" aria-labelledby="sovitukset-h">
+                    <OwnerAdaptations lines={adaptations} variant="identity"
+                        action={admin && (
+                            <span className="sv-ed-actionrow">
+                                <EditAdaptationsButton owner={owner} onChanged={adaptationsChanged} />
+                                <AddAdaptationButton owner={owner} onAdded={adaptationsChanged} />
+                            </span>
+                        )} />
+                </section>
+            )}
 
             {!similarLoading && translations.length > 0 && (
                 <section className="sn-sec" aria-labelledby="sn-tr-h">
@@ -212,7 +245,7 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
             <Dialog header="Palkinnot" visible={awardsVisible} onHide={() => setAwardsVisible(false)} className="w-full lg:w-6" blockScroll>
                 {awardsVisible && <AwardList awards={short.awards} />}
             </Dialog>
-            {admin && <ShortAdminTools short={short} shortId={shortId} onFormOpen={setFormOpen} />}
+            {admin && <ShortAdminTools short={short} shortId={shortId} onFormOpen={setFormOpen} addAdaptation={adaptations.length === 0} />}
         </main>
     );
 };

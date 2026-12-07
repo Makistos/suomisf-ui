@@ -199,7 +199,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
 };
 
 /**
- * Muokkaa sovituksia (sovitukset.md): the owner's adaptations (a work's or a book series'), each with its links and details typed
+ * Muokkaa sovituksia (sovitukset.md): the owner's adaptations (a work's, a book series' or a short story's), each with its links and details typed
  * by hand; Lisää sovitus and adding by link on top; removing asks first (and, for the last one, whether the elokuva / tv-sarja tag
  * goes too). On a work, a line that comes only from its series is listed greyed with a link to the series page.
  */

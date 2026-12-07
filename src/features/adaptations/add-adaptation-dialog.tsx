@@ -45,8 +45,8 @@ export const errorText = (e: unknown) => {
 };
 
 /**
- * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the owner (a work
- * or a book series) lacks as a preview, then Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again
+ * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the owner (a work,
+ * a book series or a short story) lacks as a preview, then Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again
  * on save.
  */
 export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:

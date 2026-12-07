@@ -23,7 +23,7 @@ export const OWNER_WORDS = {
     },
     story: {
         on: "novellilla", to: "novellille", from: "novellilta",
-        removed: "Muut teokset eivät muutu.",
+        removed: "Kokoelmat eivät enää näytä sitä, ellei kokoelmalla ole omaa linkkiä siihen.",
     },
 } as const;
 

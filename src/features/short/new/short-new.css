@@ -109,3 +109,9 @@ table.sn-tr { width: 100%; border-collapse: collapse; font-size: 15px; }
     .sn-this-tag { display: inline-block; margin: 0 0 0 10px; }
     .sn-tr td:not(:first-child)::before { content: attr(data-label) " "; color: var(--sn-ink-3); font-size: 13.5px; margin-right: 6px; }
 }
+
+.sn-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font: 15px var(--sn-sans); }
+
+/* Sovitukset (the adaptations' own component, sovitukset.css): spaced and headed as the page's other sections. */
+.sn-adaptations { margin-top: 48px; padding-top: 18px; border-top: 2px solid var(--sn-ink); scroll-margin-top: 16px; }
+.sn-adaptations .sv-embed-h { font: 600 28px/1.15 var(--sn-serif); margin: 0; }

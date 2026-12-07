@@ -75,5 +75,21 @@ export interface AdaptationSeries {
     lines: AdaptationLine[];
 }
 
+/** A short story on the Sovitukset page: its own lines; filters use its own authors, genres and year. */
+export interface AdaptationStory {
+    owner_kind: 'story';
+    id: number;
+    title: string;
+    pubyear: number | null;
+    /** Its authors as stored ("King, Stephen"), for the author filter. */
+    authors: string[];
+    /** The authors joined as a work's author_str ("King, Stephen & Straub, Peter"): its author heading. */
+    author_str: string;
+    genres: { abbr: string; name: string }[];
+    /** The collections containing it, by year. */
+    collections: { id: number; title: string; pubyear: number | null }[];
+    lines: AdaptationLine[];
+}
+
 /** An item of GET /api/adaptations. */
-export type AdaptationItem = AdaptationWork | AdaptationSeries;
+export type AdaptationItem = AdaptationWork | AdaptationSeries | AdaptationStory;

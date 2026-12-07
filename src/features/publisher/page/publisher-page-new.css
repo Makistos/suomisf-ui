@@ -21,7 +21,7 @@
 .pp a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .pp :focus-visible { outline: 2px solid var(--pp-blue); outline-offset: 2px; border-radius: 2px; }
 .pp h1 { color: var(--pp-ink); }
-.pp button { font: inherit; color: inherit; }
+.pp button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .pp button.pp-link { border: 0; background: none; padding: 0; color: var(--pp-blue); cursor: pointer; }
 .pp button.pp-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pp input, .pp select { font: 15px var(--pp-sans); color: var(--pp-ink); background: var(--pp-sheet); border: 1px solid var(--pp-rule-2);

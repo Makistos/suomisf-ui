@@ -19,7 +19,6 @@ export const WorkStatsPanel = ({ works }: WorksProps) => {
             <Button
                 type="button"
                 label="Tilastoja"
-                className="p-button-secondary"
                 icon="fa-solid fa-chart-line"
                 onClick={(e) => op.current?.toggle(e)}
                 aria-haspopup

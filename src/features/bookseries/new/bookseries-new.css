@@ -20,7 +20,7 @@
 .bsr a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .bsr :focus-visible { outline: 2px solid var(--bsr-blue); outline-offset: 2px; border-radius: 2px; }
 .bsr h1, .bsr h2, .bsr h3 { color: var(--bsr-ink); }
-.bsr button { font: inherit; color: inherit; }
+.bsr button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .bsr button.bsr-link { border: 0; background: none; padding: 0; color: var(--bsr-blue); cursor: pointer; }
 .bsr button.bsr-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bsr input, .bsr select { font: 15px var(--bsr-sans); color: var(--bsr-ink); background: var(--bsr-sheet); border: 1px solid var(--bsr-rule-2);

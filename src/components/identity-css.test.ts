@@ -28,6 +28,15 @@ describe("identity stylesheets", () => {
         expect(plain, `write the page's link rules as \`.${root} a:where(:not(.p-speeddial-action))\``).toEqual([]);
     });
 
+    it.each(identity.map(f => [relative(root, f), f]))("%s leaves PrimeReact buttons alone", (_name, file) => {
+        const css = readFileSync(file, "utf8");
+        // a reset like `.mg button { color: inherit }` reaches the SpeedDial's main button: its white icon turned page ink
+        // on the issue, publisher and book series trials (2026-12-07)
+        const root = css.match(/^\.([\w-]+)\s*\{[^}]*--[\w-]+:/m)?.[1];
+        const plain = css.match(new RegExp(`^\\s*\\.${root} button(:hover|:focus-visible)?\\s*(,|\\{)`, "gm")) ?? [];
+        expect(plain, `write the page's button rules as \`.${root} button:where(:not(.p-button))\``).toEqual([]);
+    });
+
     it.each(identity.map(f => [relative(root, f), f]))("%s sizes the admin SpeedDial where it places it", (_name, file) => {
         const css = readFileSync(file, "utf8");
         if (!/\.fixed-dial\s*\{[^}]*position:\s*fixed/.test(css)) return;

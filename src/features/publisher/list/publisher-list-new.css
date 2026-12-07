@@ -20,7 +20,7 @@
 .pl a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl :focus-visible { outline: 2px solid var(--pl-blue); outline-offset: 2px; border-radius: 2px; }
 .pl h1 { color: var(--pl-ink); }
-.pl button { font: inherit; color: inherit; }
+.pl button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .pl button.pl-link { border: 0; background: none; padding: 0; color: var(--pl-blue); cursor: pointer; }
 .pl button.pl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pl input { font: 15px var(--pl-sans); color: var(--pl-ink); background: var(--pl-sheet); border: 1px solid var(--pl-rule-2);

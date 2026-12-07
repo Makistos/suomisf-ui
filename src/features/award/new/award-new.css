@@ -19,7 +19,7 @@
 .aw a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .aw :focus-visible { outline: 2px solid var(--aw-blue); outline-offset: 2px; border-radius: 2px; }
 .aw h1, .aw h2, .aw h3 { color: var(--aw-ink); }
-.aw button { font: inherit; color: inherit; }
+.aw button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .aw button.aw-link { border: 0; background: none; padding: 0; color: var(--aw-blue); cursor: pointer; }
 .aw button.aw-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .aw input, .aw select { font: 15px var(--aw-sans); color: var(--aw-ink); background: var(--aw-sheet); border: 1px solid var(--aw-rule-2);

@@ -20,7 +20,7 @@
 .tg a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .tg :focus-visible { outline: 2px solid var(--tg-blue); outline-offset: 2px; border-radius: 2px; }
 .tg h1, .tg h2 { color: var(--tg-ink); }
-.tg button { font: inherit; color: inherit; }
+.tg button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .tg button.tg-link { border: 0; background: none; padding: 0; color: var(--tg-blue); cursor: pointer; }
 .tg button.tg-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tg input, .tg select { font: 15px var(--tg-sans); color: var(--tg-ink); background: var(--tg-sheet); border: 1px solid var(--tg-rule-2);

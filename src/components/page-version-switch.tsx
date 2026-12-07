@@ -57,7 +57,7 @@ export const PageVersionSwitch = ({ storageKey, pageName, current, next }: PageV
                 </Suspense>
             ) : current}
             {admin && (
-                <Button type="button" size="small" severity="secondary" raised
+                <Button type="button" size="small" raised
                     icon={showNew ? "pi pi-undo" : "pi pi-eye"}
                     label={showNew ? `Nykyinen ${pageName}` : `Uusi ${pageName}`}
                     aria-keyshortcuts={PAGE_VERSION_HOTKEY}

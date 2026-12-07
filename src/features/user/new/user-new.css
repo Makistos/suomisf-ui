@@ -19,7 +19,7 @@
 .usr a:where(:not(.p-speeddial-action)):hover { text-decoration: underline; text-underline-offset: 3px; }
 .usr :focus-visible { outline: 2px solid var(--usr-blue); outline-offset: 2px; border-radius: 2px; }
 .usr h1, .usr h2, .usr h3 { color: var(--usr-ink); }
-.usr button { font: inherit; color: inherit; }
+.usr button:where(:not(.p-button)) { font: inherit; color: inherit; }
 .usr button.usr-link { border: 0; background: none; padding: 0; color: var(--usr-blue); cursor: pointer; }
 .usr button.usr-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* the admin tools keep their PrimeReact fields (the icon padding of a search field) */

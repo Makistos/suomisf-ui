@@ -102,6 +102,45 @@ test('Lisää sovitus shows the error the backend gives, and Tallenna waits for 
     await expect(dialog(page).getByRole('button', { name: 'Tallenna' })).toBeDisabled();
 });
 
+test('Lisää sovitus given a book item offers its films and series; without any only the refusal', async ({ adminPage: page }) => {
+    const sent: { qid: string; save: boolean }[] = [];
+    const refusals: Record<string, object> = {
+        Q190192: { msg: 'Dyyni (Q190192) ei ole elokuva eikä sarja. Siihen perustuvat:', suggestions: [
+            { qid: 'Q114819', label: 'Dyyni', year: 1984, kind: 'elokuva' },
+            { qid: 'Q987305', label: "Frank Herbert's Dune", year: null, kind: 'tv-sarja' },
+        ] },
+        Q1: { msg: 'Kirja (Q1) ei ole elokuva eikä sarja.', suggestions: [] },
+    };
+    await page.route('**/api/works/5332/adaptations/wikidata', async (route: Route) => {
+        const data = route.request().postDataJSON();
+        sent.push(data);
+        const refusal = refusals[data.qid];
+        await route.fulfill({ status: refusal ? 400 : 200, contentType: 'application/json',
+            body: JSON.stringify(refusal ?? { ...PREVIEW, saved: !!data.save }) });
+    });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/5332');
+    await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    const input = dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' });
+    const offered = dialog(page).getByRole('group', { name: 'Siihen perustuvat' }).getByRole('button');
+    await input.fill('Q1');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(dialog(page).getByRole('alert')).toHaveText('Kirja (Q1) ei ole elokuva eikä sarja.');
+    await expect(offered).toHaveCount(0);
+    await input.fill('Q190192');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    await expect(offered).toHaveText(['Dyyni (1984, elokuva)', "Frank Herbert's Dune (tv-sarja)"]);
+    await offered.first().click();
+    await expect(input).toHaveValue('Q114819');
+    await expect(dialog(page).locator('.sv-add-preview')).toContainText('Dyyni (Dune)');
+    // Tallenna saves the item the button chose
+    await dialog(page).getByRole('button', { name: 'Tallenna' }).click();
+    await expect(dialog(page)).toBeHidden();
+    expect(sent).toEqual([{ qid: 'Q1', save: false }, { qid: 'Q190192', save: false }, { qid: 'Q114819', save: false },
+        { qid: 'Q114819', save: true }]);
+});
+
 test('new work page without adaptations: the button is in the admin box', async ({ adminPage: page }) => {
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));

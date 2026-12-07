@@ -13,6 +13,7 @@ import { capital, ownerPath, OWNER_WORDS, VIA_WORDS } from "./owner";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
+import { suggestionsOf, suggestionText, type AdaptationSuggestion } from "./utils/adaptation-suggestions";
 
 /** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
 interface AddPreview {
@@ -57,22 +58,31 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     const [qid, setQid] = useState("");
     const [preview, setPreview] = useState<AddPreview | null>(null);
     const [error, setError] = useState<string | null>(null);
+    // a book item's films and series, offered with its refusal
+    const [suggestions, setSuggestions] = useState<AdaptationSuggestion[]>([]);
     const [busy, setBusy] = useState(false);
 
-    const send = async (save: boolean): Promise<AddPreview | null> => {
+    const send = async (save: boolean, text = qid): Promise<AddPreview | null> => {
         setBusy(true);
         setError(null);
+        setSuggestions([]);
         try {
-            return (await postApiContent(`${ownerPath(owner)}/adaptations/wikidata`, { qid, save }, user)).response as unknown as AddPreview;
+            return (await postApiContent(`${ownerPath(owner)}/adaptations/wikidata`, { qid: text, save }, user)).response as unknown as AddPreview;
         } catch (e) {
             setError(errorText(e));
+            setSuggestions(suggestionsOf(e));
             setPreview(null);
             return null;
         } finally {
             setBusy(false);
         }
     };
-    const fetchPreview = async () => setPreview(await send(false));
+    const fetchPreview = async (text = qid) => setPreview(await send(false, text));
+    // a suggestion goes into the field and is previewed at once, as Hae would
+    const pick = (s: AdaptationSuggestion) => {
+        setQid(s.qid);
+        void fetchPreview(s.qid);
+    };
     const save = async () => {
         if (await send(true)) {
             void refreshAdaptationViews(queryClient);
@@ -84,6 +94,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
         setQid("");
         setPreview(null);
         setError(null);
+        setSuggestions([]);
         onHide();
     };
     const nothingToAdd = preview !== null && preview.links_to_add.length === 0 && !preview.tag_to_add;
@@ -112,6 +123,14 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
                     ei ole, englanninkielinen.</p>
             </form>
             {error && <p className="sv-add-error" role="alert">{error}</p>}
+            {suggestions.length > 0 && (
+                <div className="sv-add-suggest" role="group" aria-label="Siihen perustuvat">
+                    {suggestions.map(s => (
+                        <Button key={s.qid} type="button" label={suggestionText(s)} size="small" outlined disabled={busy}
+                            onClick={() => pick(s)} />
+                    ))}
+                </div>
+            )}
             {preview && (
                 <div className="sv-add-preview">
                     <p className="sv-add-title">{details}</p>

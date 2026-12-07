@@ -183,6 +183,49 @@ test.describe('story page', () => {
         await refetch;
     });
 
+    test('Lisää sovitus given the story\'s own item offers the films based on it; a click previews one', async ({ adminPage: page }) => {
+        // the backend's 400 for the novella Q968314 (a literary work), as backend wikidata_adaptation answers it
+        const sent: { qid: string; save: boolean }[] = [];
+        await page.route(`**/api/shorts/${STORY}/adaptations/wikidata`, async (route: Route) => {
+            const data = route.request().postDataJSON();
+            sent.push(data);
+            if (data.qid === 'Q968314') {
+                await route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({
+                    msg: `${STORY_TITLE} (Q968314) ei ole elokuva eikä sarja. Siihen perustuvat:`,
+                    suggestions: [{ qid: 'Q172241', label: 'Rita Hayworth – avain pakoon', year: 1994, kind: 'elokuva' }],
+                }) });
+                return;
+            }
+            await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+                qid: 'Q172241', kind: 'film', title_fi: 'Rita Hayworth – avain pakoon', orig_title: 'The Shawshank Redemption',
+                year_start: 1994, year_end: null, running: false, directors: ['Frank Darabont'], channels: [], existing: true,
+                links_to_add: [], tag_to_add: null, saved: !!data.save,
+            }) });
+        });
+        await version(page, 'suomisf.shortPageVersion', 'uusi');
+        await page.goto(`/shorts/${STORY}`);
+        await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+        const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
+        const input = dialog.getByRole('textbox', { name: 'Wikidata-tunniste' });
+        await input.fill('Q968314');
+        await dialog.getByRole('button', { name: 'Hae' }).click();
+        await expect(dialog.getByRole('alert')).toHaveText(`${STORY_TITLE} (Q968314) ei ole elokuva eikä sarja. Siihen perustuvat:`);
+        const offered = dialog.getByRole('group', { name: 'Siihen perustuvat' }).getByRole('button');
+        await expect(offered).toHaveText(['Rita Hayworth – avain pakoon (1994, elokuva)']);
+        await expect(dialog.getByRole('button', { name: 'Tallenna' })).toBeDisabled();
+        await expectAccessible(page, { include: '.p-dialog' });
+        // the click fills the field and previews at once, as Hae would
+        await offered.first().click();
+        await expect(input).toHaveValue('Q172241');
+        const preview = dialog.locator('.sv-add-preview');
+        await expect(preview).toContainText('Rita Hayworth – avain pakoon (The Shawshank Redemption)');
+        await expect(preview).toContainText('Frank Darabont');
+        await expect(dialog.getByRole('alert')).toHaveCount(0);
+        await expect(dialog.getByRole('group', { name: 'Siihen perustuvat' })).toHaveCount(0);
+        expect(sent).toEqual([{ qid: 'Q968314', save: false }, { qid: 'Q172241', save: false }]);
+        await expectAccessible(page, { include: '.p-dialog' });
+    });
+
     test('Muokkaa sovituksia on the story: its links editable, the type buttons, the remove confirmation', async ({ adminPage: page }) => {
         await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);

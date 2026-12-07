@@ -103,6 +103,32 @@ test.describe('series page', () => {
         await confirm.getByRole('button', { name: 'Peruuta' }).click();
     });
 
+    test('Lisää sovitus on the series page: a book item\'s film offered and previewed with a click', async ({ adminPage: page }) => {
+        const sent: { qid: string; save: boolean }[] = [];
+        await page.route(`**/api/bookseries/${SERIES}/adaptations/wikidata`, async (route: Route) => {
+            const data = route.request().postDataJSON();
+            sent.push(data);
+            await route.fulfill(data.qid === 'Q1213431'
+                ? { status: 400, contentType: 'application/json', body: JSON.stringify({
+                    msg: 'Spiderwickin kronikat (Q1213431) ei ole elokuva eikä sarja. Siihen perustuvat:',
+                    suggestions: [{ qid: 'Q1123465', label: 'Spiderwickin kronikat', year: 2008, kind: 'elokuva' }] }) }
+                : { status: 200, contentType: 'application/json', body: JSON.stringify({
+                    qid: 'Q1123465', kind: 'film', title_fi: 'Spiderwickin kronikat', orig_title: 'The Spiderwick Chronicles',
+                    year_start: 2008, year_end: null, running: false, directors: ['Mark Waters'], channels: [], existing: true,
+                    links_to_add: [], tag_to_add: null, saved: false }) });
+        });
+        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
+        await page.goto(`/bookseries/${SERIES}`);
+        await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+        const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
+        await dialog.getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q1213431');
+        await dialog.getByRole('button', { name: 'Hae' }).click();
+        await dialog.getByRole('group', { name: 'Siihen perustuvat' }).getByRole('button', { name: 'Spiderwickin kronikat (2008, elokuva)' }).click();
+        await expect(dialog.getByRole('textbox', { name: 'Wikidata-tunniste' })).toHaveValue('Q1123465');
+        await expect(dialog.locator('.sv-add-preview')).toContainText('Mark Waters');
+        expect(sent).toEqual([{ qid: 'Q1213431', save: false }, { qid: 'Q1123465', save: false }]);
+    });
+
     test('new page of a series without adaptations: no section, Lisää sovitus in the SpeedDial', async ({ adminPage: page }) => {
         await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
         await page.goto('/bookseries/488');

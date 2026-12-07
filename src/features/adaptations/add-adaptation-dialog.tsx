@@ -8,19 +8,11 @@ import { InputText } from "primereact/inputtext";
 
 import { postApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { ownerPath, type AdaptationLine, type AdaptationOwner, type AdaptationVia } from "./types";
+import type { AdaptationLine, AdaptationOwner, AdaptationVia } from "./types";
+import { capital, ownerPath, OWNER_WORDS, VIA_WORDS } from "./owner";
 import { adaptationTitle, adaptationYears } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
-
-/** The owner in the dialogs' sentences: "teoksella", "kirjasarjalle", "tältä novellilta". */
-export const OWNER_WORDS = {
-    work: { on: "teoksella", to: "teokselle", from: "teokselta" },
-    bookseries: { on: "kirjasarjalla", to: "kirjasarjalle", from: "kirjasarjalta" },
-    story: { on: "novellilla", to: "novellille", from: "novellilta" },
-} as const;
-
-export const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
 interface AddPreview {
@@ -124,9 +116,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
                 <div className="sv-add-preview">
                     <p className="sv-add-title">{details}</p>
                     {preview.inherited
-                        ? (preview.via?.kind === "story"
-                            ? <p>Sovitus näkyy jo novellin kautta. Muokkaa sitä novellin sivulla.</p>
-                            : <p>Sovitus näkyy jo kirjasarjan kautta. Muokkaa sitä kirjasarjan sivulla.</p>)
+                        ? <p>{VIA_WORDS[preview.via?.kind ?? "bookseries"].shown}</p>
                         : preview.existing && <p>Sovitus on jo {words.on}: lisätään vain puuttuvat linkit.</p>}
                     {preview.links_to_add.length > 0
                         ? <p>Lisätään linkit: {preview.links_to_add.map(l => LINK_LABEL[l.source]).join(", ")}</p>

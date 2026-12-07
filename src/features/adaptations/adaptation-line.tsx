@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
-import { ownerPath, type AdaptationLine, type AdaptationVia } from "./types";
+import type { AdaptationLine, AdaptationVia } from "./types";
+import { ownerPath, VIA_WORDS } from "./owner";
 import { adaptationLineText } from "./utils/adaptation-rows";
 import { TvIcon } from "./tv-icon";
 
@@ -14,11 +15,9 @@ const Icon = ({ line }: { line: AdaptationLine }) => {
     return <i className="pi pi-question-circle sv-icon" role="img" aria-label="Ei tietoja" />;
 };
 
-const VIA_LABEL = { bookseries: "Kirjasarjan sovitus:", story: "Novellista:" } as const;
-
 /** "Kirjasarjan sovitus: Siilon saaga" under a work's line that comes from its series (a story: "Novellista: …"). */
 const ViaNote = ({ via }: { via: AdaptationVia }) => (
-    <span className="sv-via">{VIA_LABEL[via.kind]} <Link to={`/${ownerPath(via)}`}>{via.name}</Link></span>
+    <span className="sv-via">{VIA_WORDS[via.kind].note} <Link to={`/${ownerPath(via)}`}>{via.name}</Link></span>
 );
 
 /**

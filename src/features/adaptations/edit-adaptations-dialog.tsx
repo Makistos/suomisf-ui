@@ -12,10 +12,10 @@ import { Checkbox } from "primereact/checkbox";
 
 import { getApiContent, postApiContent, putApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { ownerPath, type AdaptationOwner, type AdaptationVia, type EditableAdaptationLine, type OverrideField } from "./types";
+import type { AdaptationOwner, AdaptationVia, EditableAdaptationLine, OverrideField } from "./types";
 import { AdaptationLineView } from "./adaptation-line";
-import { AddAdaptationDialog, capital, errorText, OWNER_WORDS } from "./add-adaptation-dialog";
-import { ownerQueryKey } from "./work-adaptations";
+import { AddAdaptationDialog, errorText } from "./add-adaptation-dialog";
+import { capital, ownerPath, ownerQueryKey, OWNER_WORDS, VIA_WORDS } from "./owner";
 import { EMPTY_FIELDS, fieldsOf, isOverridden, overridesFor, sourceText, type EditFields } from "./utils/adaptation-edit";
 import { adaptationLineText } from "./utils/adaptation-rows";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
@@ -35,7 +35,7 @@ const hasOwnLinks = (line: EditableAdaptationLine) => line.links.some(l => l.own
 
 /** "Muokkaa kirjasarjan sivulla" ("… novellin sivulla"), a link to the page holding the inherited links. */
 const EditElsewhere = ({ via }: { via: AdaptationVia | null | undefined }) => {
-    const text = via?.kind === "story" ? "Muokkaa novellin sivulla" : "Muokkaa kirjasarjan sivulla";
+    const text = VIA_WORDS[via?.kind ?? "bookseries"].editThere;
     return via ? <Link className="sv-ed-elsewhere" to={`/${ownerPath(via)}`}>{text}</Link> : <span className="sv-ed-elsewhere">{text}</span>;
 };
 
@@ -110,7 +110,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
                 {inherited.map((l, i) => (
                     <div key={l.url} className="sv-ed-linkrow sv-ed-inherited">
                         <InputText value={l.url} disabled
-                            aria-label={`${line?.via?.kind === "story" ? "Novellin" : "Kirjasarjan"} linkki ${i + 1}`} />
+                            aria-label={`${VIA_WORDS[line?.via?.kind ?? "bookseries"].link} linkki ${i + 1}`} />
                         {l.own && !dropped.includes(l.url) && (
                             <Button type="button" icon="pi pi-trash" text severity="danger" aria-label="Poista teoksen oma linkki"
                                 tooltip="Poista teoksen oma linkki" onClick={() => setDropped(d => [...d, l.url])} />
@@ -291,9 +291,7 @@ export const EditAdaptationsDialog = ({ owner, visible, onHide, onChanged }:
                     <Button type="button" label="Poista" icon="pi pi-trash" severity="danger" onClick={() => void remove()} />
                 </>}>
                 {removing && <p>Sovituksen linkit poistetaan tältä {words.from}: {adaptationLineText(removing)}.{" "}
-                    {owner.kind === "bookseries"
-                        ? "Sarjan teokset eivät enää näytä sitä, ellei teoksella ole omaa linkkiä siihen."
-                        : "Muut teokset eivät muutu."}</p>}
+                    {words.removed}</p>}
                 {removing && ownLines === 1 && (
                     <span className="sv-ed-running">
                         <Checkbox inputId="sv-ed-remove-tag" checked={removeTag} onChange={e => setRemoveTag(!!e.checked)} />

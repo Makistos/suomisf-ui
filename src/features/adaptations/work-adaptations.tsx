@@ -6,13 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { ownerPath, type AdaptationLine, type AdaptationOwner } from "./types";
+import type { AdaptationLine, AdaptationOwner } from "./types";
+import { ownerPath, ownerQueryKey } from "./owner";
 import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
-
-/** The query key prefix of the owner's page: the page's invalidation after a save refreshes its adaptations too. */
-const PAGE_KEYS = { work: "work", bookseries: "bookseries", story: "short" } as const;
-export const ownerQueryKey = (owner: AdaptationOwner) => [PAGE_KEYS[owner.kind], owner.id];
 
 /**
  * The owner's adaptation lines (GET works/:id/adaptations, bookseries/:id/adaptations); [] while loading, on error and for
@@ -21,7 +18,7 @@ export const ownerQueryKey = (owner: AdaptationOwner) => [PAGE_KEYS[owner.kind],
  */
 export const useOwnerAdaptations = (owner: AdaptationOwner | null): AdaptationLine[] => {
     const { data } = useQuery({
-        queryKey: owner ? [...ownerQueryKey(owner), "adaptations"] : ["adaptations", "none"],
+        queryKey: owner ? [...ownerQueryKey(owner), "adaptations"] : ["owner-adaptations-none"],
         queryFn: async (): Promise<AdaptationLine[]> => (await getApiContent(`${ownerPath(owner!)}/adaptations`, getCurrenUser())).data,
         enabled: !!owner?.id,
     });

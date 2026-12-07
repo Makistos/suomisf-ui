@@ -1,11 +1,6 @@
 /** Who holds an adaptation's links: the page whose Sovitukset section and dialogs these are. */
 export type AdaptationOwner = { kind: 'work' | 'bookseries' | 'story'; id: number | string };
 
-const OWNER_PATHS = { work: 'works', bookseries: 'bookseries', story: 'shorts' } as const;
-
-/** "works/2949", "bookseries/375", "shorts/935": the owner's API path (and its page's, under /). */
-export const ownerPath = (o: AdaptationOwner) => `${OWNER_PATHS[o.kind]}/${o.id}`;
-
 /** The series or story a work's line comes from (GET works/:id/adaptations). */
 export interface AdaptationVia { kind: 'bookseries' | 'story'; id: number; name: string }
 

@@ -382,6 +382,21 @@ Rulings made while building Part 3 (2026-12-07):
   shown; story remove confirmation "Kokoelmat eivät enää näytä sitä, ellei kokoelmalla ole omaa linkkiä siihen."; chip group
   accessible name "Pohja".
 
+Follow-up 1 (owner, 2026-12-07, after the Part 3 deploy):
+
+- **Lisää sovitus suggests a book's films:** an item that is no film or series (a book or story, also given as its Wikipedia
+  article) is refused with the films and TV series among its derivative works (Wikidata P4969, one batched read, at most 10):
+  "<label> (<qid>) ei ole elokuva eikä sarja. Siihen perustuvat:" and one button "<label> (<year>, <kind>)" each (no year
+  when unknown); a click puts the item's id in the field and previews it at once. Without suggestions: "<label> (<qid>) ei
+  ole elokuva eikä sarja.". All owners (work, series, story).
+- **A series block lists no books:** a series adaptation is based on the series as a whole, so its block has no "Perustuu
+  teoksiin" list; the heading counts them instead, "kirjasarja · 8 teosta · nF" (works with sub-series', "1 teos"). The
+  shared-works block (works of one series sharing their own film) keeps its list; merged into the series' own block, only
+  those shared works are listed. Filters still use the works' authors, genres and years.
+- **Series cover:** a series block shows the cover of the series' first book that has one (lowest year, then series order,
+  then id; sub-series included), as a work's cover (alt text the series name, opens the gallery); the grey box only when no
+  book has a cover. Story rows and works without covers unchanged.
+
 ## Not now
 
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other

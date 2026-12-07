@@ -238,7 +238,7 @@ export const SimilarTags = () => {
             ) : (
                 <>
                     <Button icon={row.checked ? "pi pi-check-circle" : "pi pi-check"} rounded text
-                        severity={row.checked ? "success" : "secondary"}
+                        severity={row.checked ? "success" : undefined}
                         aria-label="Tarkistettu" aria-pressed={row.checked}
                         tooltip={row.checked ? "Tarkistettu; poista merkintä" : "Merkitse tarkistetuksi"}
                         tooltipOptions={{ position: "left" }}
@@ -255,7 +255,7 @@ export const SimilarTags = () => {
                             tooltip="Kaksoiskappale" tooltipOptions={{ position: "left" }}
                             onClick={() => setKind(row, "duplicate")} />
                     )}
-                    <Button icon="pi pi-times" rounded text severity="secondary" aria-label="Eri asiasanat"
+                    <Button icon="pi pi-times" rounded text aria-label="Eri asiasanat"
                         tooltip={row.kind === "duplicate" ? "Eri asiasanat" : "Eivät liity toisiinsa"}
                         tooltipOptions={{ position: "left" }}
                         onClick={() => decide(row, "dismiss")} />
@@ -316,7 +316,7 @@ export const SimilarTags = () => {
                 breakpoints={{ "640px": "100vw" }}
                 footer={
                     <div className="flex justify-content-end gap-2">
-                        <Button label="Peruuta" icon="pi pi-times" severity="secondary"
+                        <Button label="Peruuta" icon="pi pi-times" outlined
                             onClick={() => setMerging(null)} />
                         <Button label="Yhdistä" icon="pi pi-check" loading={busy} onClick={merge} />
                     </div>

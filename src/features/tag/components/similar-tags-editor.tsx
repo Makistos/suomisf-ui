@@ -89,7 +89,7 @@ export const SimilarTagsEditor = ({ tagId }: Props) => {
                                 {tag.kind === "duplicate" ? "Kaksoiskappale" : "Liittyvä"},{" "}
                                 {SIMILAR_REASONS[tag.reason].toLowerCase()}
                             </span>
-                            <Button icon="pi pi-times" rounded text severity="secondary" size="small"
+                            <Button icon="pi pi-times" rounded text size="small"
                                 className="ml-auto" aria-label={`Poista ${tag.name}`}
                                 tooltip="Poista" tooltipOptions={{ position: "left" }}
                                 disabled={busy} onClick={() => remove(tag)} />

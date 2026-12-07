@@ -392,7 +392,6 @@ export const AntikvaariProductPicker = ({ work, onClose: _onClose, onSourceChang
                                             label="Palauta"
                                             size="small"
                                             text
-                                            severity="secondary"
                                             onClick={() => handleUnreject(p.antikvaari_product_id)}
                                             loading={unrejectingIds.has(p.antikvaari_product_id)}
                                         />

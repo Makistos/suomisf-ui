@@ -268,7 +268,7 @@ export const KirjasampoTagImport = ({ work, user, onImported, onLinkAdded }: Kir
             <Button
                 label="Peruuta"
                 icon="pi pi-times"
-                severity="secondary"
+                outlined
                 onClick={() => setDialogVisible(false)}
             />
             <Button
@@ -288,7 +288,6 @@ export const KirjasampoTagImport = ({ work, user, onImported, onLinkAdded }: Kir
                 label="Tuo Kirjasampo-asiasanat"
                 icon="pi pi-tags"
                 size="small"
-                severity="secondary"
                 onClick={openDialog}
             />
             <Dialog

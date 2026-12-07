@@ -195,7 +195,7 @@ export const WorkLinkSources = () => {
                 breakpoints={{ "640px": "100vw" }}
                 footer={
                     <div className="flex justify-content-end gap-2">
-                        <Button label="Peruuta" icon="pi pi-times" severity="secondary"
+                        <Button label="Peruuta" icon="pi pi-times" outlined
                             onClick={() => setMergeVisible(false)} />
                         <Button label={selected.length === 1 ? "Nimeä" : "Yhdistä"} icon="pi pi-check"
                             loading={busy} disabled={!target.trim()} onClick={merge} />

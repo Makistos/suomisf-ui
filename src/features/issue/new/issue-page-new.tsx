@@ -1,7 +1,7 @@
 import "../../magazine/new/magazine-new.css";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -49,7 +49,8 @@ const People = ({ contributions }: { contributions: Contribution[] }) => (
     ))}</>
 );
 
-const ContentRow = ({ s }: { s: Short }) => {
+/** withType: the magazine order mixes the types, so each row names its own. */
+const ContentRow = ({ s, withType = false }: { s: Short; withType?: boolean }) => {
     const writers = (s.contributors ?? []).filter(c => c.role?.id === ContributionType.Kirjoittaja);
     const translators = (s.contributors ?? []).filter(c => c.role?.id === ContributionType.Kääntäjä);
     const foreign = !!s.orig_title && s.orig_title !== s.title && s.lang?.id !== 7;
@@ -57,6 +58,7 @@ const ContentRow = ({ s }: { s: Short }) => {
         <tr>
             <td className="mg-c1">
                 <Link className="mg-st" to={`/shorts/${s.id}`}>{s.title}</Link>
+                {withType && s.type && <small className="mg-type">{s.type.name}</small>}
                 {(foreign || s.pubyear) && <small>{foreign && <i>{s.orig_title}</i>}{foreign && s.pubyear && " "}{s.pubyear}</small>}
                 {(s.genres ?? []).length > 0 && (
                     <small>{s.genres.map(g => (
@@ -80,6 +82,9 @@ export const IssuePageNew = () => {
     const toast = useRef<Toast>(null);
     const [form, setForm] = useState<"issue" | "contents" | null>(null);
     const [imageIdx, setImageIdx] = useState(0);
+    // grouped by type by default; the magazine's own order as an option, in the URL
+    const [params, setParams] = useSearchParams();
+    const magazineOrder = params.get("jarjestys") === "lehti";
 
     // The current page's query key, so switching pages doesn't load the issue twice.
     const { data: raw, error, refetch } = useQuery({ queryKey: ["issue", issueId], queryFn: () => getIssue(issueId, user) });
@@ -186,9 +191,23 @@ export const IssuePageNew = () => {
                     </div>
 
                     <section aria-labelledby="mg-contents-h">
-                        <div className="mg-sechead"><h2 id="mg-contents-h">Sisältö<small>{data.stories.length}</small></h2></div>
+                        <div className="mg-sechead">
+                            <h2 id="mg-contents-h">Sisältö<small>{data.stories.length}</small></h2>
+                            {data.stories.length > 1 && (
+                                <span className="mg-view" role="group" aria-label="Sisällön järjestys">
+                                    <button type="button" aria-pressed={!magazineOrder} onClick={() => setParams({}, { replace: true })}>Tyypeittäin</button>
+                                    <button type="button" aria-pressed={magazineOrder} onClick={() => setParams({ jarjestys: "lehti" }, { replace: true })}>Lehden järjestys</button>
+                                </span>
+                            )}
+                        </div>
                         {groups.length === 0 && <p className="mg-empty">Numeron sisältöä ei ole luetteloitu.</p>}
-                        {groups.map(g => (
+                        {magazineOrder && groups.length > 0 && (
+                            <table className="mg-ctable">
+                                <thead><tr><th className="mg-c1">Nimi</th><th className="mg-c2">Kirjoittaja</th><th className="mg-c3">Suomentaja</th></tr></thead>
+                                <tbody>{data.stories.map(s => <ContentRow key={s.id} s={s} withType />)}</tbody>
+                            </table>
+                        )}
+                        {!magazineOrder && groups.map(g => (
                             <Fragment key={g.label}>
                                 <h3 className="mg-group">{g.label}<small>{g.items.length}</small></h3>
                                 {/* every group has the same column widths (magazines.md) */}

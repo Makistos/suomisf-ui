@@ -67,6 +67,26 @@ test('contents grouped by type in tables with the same columns; every title, wri
     await expect(first.locator('small i')).toContainText('The Saddle Point Sequence');
 });
 
+test('contents in the magazine order: one table in the saved order with each type, kept in the URL', async ({ adminPage: page }) => {
+    const data = await openNew(page);
+    const view = page.getByRole('group', { name: 'Sisällön järjestys' });
+    await expect(view.getByRole('button', { name: 'Tyypeittäin' })).toHaveAttribute('aria-pressed', 'true');
+    await view.getByRole('button', { name: 'Lehden järjestys' }).click();
+    await expect(page).toHaveURL(/[?&]jarjestys=lehti/);
+    await expect(page.locator('.mg-group')).toHaveCount(0);
+    await expect(page.locator('.mg-ctable')).toHaveCount(1);
+    const rows = page.locator('.mg-ctable tbody tr');
+    const ids = await rows.locator('a.mg-st').evaluateAll(as => as.map(a => Number(a.getAttribute('href')!.split('/').pop())));
+    expect(ids).toEqual(data.stories.map((s: { id: number }) => s.id));
+    await expect(rows.locator('.mg-type')).toHaveText(data.stories.map((s: { type: { name: string } }) => s.type.name));
+    await page.reload();
+    await expect(page.locator('.mg-ctable')).toHaveCount(1, { timeout: 20000 });
+    await expect(view.getByRole('button', { name: 'Lehden järjestys' })).toHaveAttribute('aria-pressed', 'true');
+    await view.getByRole('button', { name: 'Tyypeittäin' }).click();
+    await expect(page).not.toHaveURL(/jarjestys/);
+    await expect(page.locator('.mg-group')).toHaveText(['Novellit2', 'Artikkelit3']);
+});
+
 test('admin tools open the issue form and the contents editor', async ({ adminPage: page }) => {
     await openNew(page);
     const dial = page.locator('.fixed-dial');

@@ -56,6 +56,9 @@ phones: [list](../images/magazines/after-list-mobile.png), [magazine](../images/
 2. **Named navigation:** "‹ Edellinen 1 / 2000 | Kaikki numerot | Seuraava 3 / 2000 ›".
 3. **Contents grouped by type** (Novellit, Artikkelit, Runot…) as tables with title (original title and year under it), author and translator.
    All groups use the same column widths. Admins keep the SpeedDial (edit issue, edit contents, delete).
+   *Tyypeittäin | Lehden järjestys* (2026-12-07, owner's request): the magazine order is one table in the saved order (the
+   order in the magazine and in the contents editor), each row's type under its title; `?jarjestys=lehti` in the URL, grouped
+   by default. The backend returns an issue's stories and articles ordered by `issuecontent.id` (the save order).
 
 ## Implementation (2026-11-28): the three pages as admin-only trials
 

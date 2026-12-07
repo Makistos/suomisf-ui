@@ -236,7 +236,7 @@ Muokkaa sovituksia — Dyyni                                            [×]
 - **Stale dialog:** a save or removal of a line the work no longer has (another admin changed it) answers 409 "Sovitus on
   muuttunut, avaa lomake uudelleen" and the dialog reloads.
 
-## Short stories and book series (owner, 2026-12-06; Parts 1 and 2 built 2026-12-06, Part 3 not yet; plan `../implementation/2026-12-06-sovitukset-stories-series.md`)
+## Short stories and book series (owner, 2026-12-06; Parts 1 and 2 live, Part 3 built 2026-12-07, not deployed; plan `../implementation/2026-12-06-sovitukset-stories-series.md`)
 
 ### Why
 
@@ -367,6 +367,20 @@ Each part is usable alone and deployed alone (migration → backend → frontend
 - Component names and how the dialogs get their owner (a prop with kind and id).
 - Whether the story form's link field reuses the work form's component directly or through a small wrapper.
 - Query shape for the listing (a few hundred owners: in-memory joining is fine).
+
+Rulings made while building Part 3 (2026-12-07):
+
+- **Same film, same look:** the story page builds its lines like the story's Sovitukset item (own links + the tagged
+  collections' own links + their series chains), as the series page does.
+- **Series wins:** a line holding a series link and a story link belongs to the series item. A story whose film is also linked
+  by a tagged series of one of its collections shows only in that series block (no story row), and that story link appears in
+  the story's ordinary link list.
+- **Anthology film on two stories:** shown on both story items (each owner its own lines).
+- **Author headings** key on the stored author string (`author_str`), for works and stories alike; the "first author" wording
+  above is replaced.
+- **Finnish copy chosen during the build:** count line "N novellia" ("1 novelli"), leaving out "teosta" when only stories are
+  shown; story remove confirmation "Kokoelmat eivät enää näytä sitä, ellei kokoelmalla ole omaa linkkiä siihen."; chip group
+  accessible name "Pohja".
 
 ## Not now
 

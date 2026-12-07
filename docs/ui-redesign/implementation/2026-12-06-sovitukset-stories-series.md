@@ -163,9 +163,9 @@
 **Interfaces:**
 - Produces: table `suomisf.storylink (id serial PK, shortstory_id int FK NOT NULL, link text NOT NULL, description text)`, grants as `worklink`; `GET /api/shorts/:id` gains `links: [{id, link, description}]`; story save accepts `links` (`[{link, description}]`, empty rows dropped); `read_new_adaptations(id, kind='story')`; `unread_links` (Task 3) now also walks tagged stories (test `test_job_reads_unread_story_links`); routes `/api/shorts/<id>/adaptations` (+ `/edit`, PUT, `/remove`, `/wikidata`) as Task 5's.
 
-- [ ] **Step 1: Failing tests**: `test_story_links_save_and_read`; `test_story_link_change_logged`; `test_tagged_story_reads_tmdb_link`; `test_untagged_story_reads_nothing` (Review Focus 5); story route set incl. Lisää sovitus adds the tag to the story (935).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** + full suite → PASS; apply 060 locally, HUP, curl `/api/shorts/935`.
-- [ ] **Step 5: Commit** (`Short stories: links, adaptations routes`).
+- [x] **Step 1: Failing tests**: `test_story_links_save_and_read`; `test_story_link_change_logged`; `test_tagged_story_reads_tmdb_link`; `test_untagged_story_reads_nothing` (Review Focus 5); story route set incl. Lisää sovitus adds the tag to the story (935).
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** + full suite → PASS; apply 060 locally, HUP, curl `/api/shorts/935`.
+- [x] **Step 5: Commit** (`Short stories: links, adaptations routes`).
 
 ### Task 9: Backend: story lines on collections, story items in the listing
 
@@ -177,9 +177,9 @@
 - Consumes: Tasks 4, 6, 8.
 - Produces: a work's lines also include the links of every tagged story in it (`work_shortstory` view), `via: {kind:'story', id, name: story title}`; `work_count` includes collections reached through a story. Listing story item: `{owner_kind:'story', id, title, pubyear, authors: [str], genres (storygenre), collections: [{id, title, pubyear}], lines}`; collection work items drop lines whose `via` is a story (as Task 6).
 
-- [ ] **Step 1: Failing tests**: `test_collection_shows_story_adaptation` (work 3658 / story 935 shape with seeded rows; via story); `test_collection_with_two_adapted_stories` (two lines, each its own via); `test_story_in_two_collections`; `test_untag_story_clears_collections` (Review Focus 4); `test_listing_story_item_and_collection_without_dupe`; `test_work_save_refuses_story_link_change` (400 message from Task 5).
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** + full suite → PASS.
-- [ ] **Step 5: Commit** (`Adaptations: story lines on collections, story listing items`).
+- [x] **Step 1: Failing tests**: `test_collection_shows_story_adaptation` (work 3658 / story 935 shape with seeded rows; via story); `test_collection_with_two_adapted_stories` (two lines, each its own via); `test_story_in_two_collections`; `test_untag_story_clears_collections` (Review Focus 4); `test_listing_story_item_and_collection_without_dupe`; `test_work_save_refuses_story_link_change` (400 message from Task 5).
+- [x] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** + full suite → PASS.
+- [x] **Step 5: Commit** (`Adaptations: story lines on collections, story listing items`).
 
 ### Task 10: Frontend: story form links, story pages, collections, Sovitukset story rows and chips
 
@@ -191,17 +191,17 @@
 - Consumes: Tasks 7–9.
 - Produces: chip state in the URL as `pohja=kirjat|novellit` (absent = Kaikki); story rows under the author: title → `/shorts/:id`, year, "novelli", "Kokoelmissa:" with linked collections and years, then the lines; sorted with the author's works by title.
 
-- [ ] **Step 1: Vitest first**: story item → story row with "Kokoelmissa:"; Kirjat chip keeps works and series, Novellit keeps stories, counts as the type chips; story filters use the story's own authors, genres, year. → FAIL, implement, PASS.
-- [ ] **Step 2: Failing E2E** `adaptation-story.spec.ts`: add a link in the story form and see it on the story page (old + new; adaptation links hidden from the list); Lisää sovitus on story 935 (stub) tags it; collection 3658 page shows the line with "Novellista: Rita Hayworth ja Shawshankin vankila" linking to `/shorts/935`, inherited link greyed "Muokkaa novellin sivulla" in its editor; Sovitukset page: story row, Kirjat / Novellit chips and their URL state; every control; axe; phone.
-- [ ] **Step 3: Implement.** **Step 4: Run** lint, tsc, Vitest, the four adaptation specs in both browsers → PASS.
-- [ ] **Step 5: Commit** (`Sovitukset: short story adaptations`).
+- [x] **Step 1: Vitest first**: story item → story row with "Kokoelmissa:"; Kirjat chip keeps works and series, Novellit keeps stories, counts as the type chips; story filters use the story's own authors, genres, year. → FAIL, implement, PASS.
+- [x] **Step 2: Failing E2E** `adaptation-story.spec.ts`: add a link in the story form and see it on the story page (old + new; adaptation links hidden from the list); Lisää sovitus on story 935 (stub) tags it; collection 3658 page shows the line with "Novellista: Rita Hayworth ja Shawshankin vankila" linking to `/shorts/935`, inherited link greyed "Muokkaa novellin sivulla" in its editor; Sovitukset page: story row, Kirjat / Novellit chips and their URL state; every control; axe; phone.
+- [x] **Step 3: Implement.** **Step 4: Run** lint, tsc, Vitest, the four adaptation specs in both browsers → PASS.
+- [x] **Step 5: Commit** (`Sovitukset: short story adaptations`).
 
 ### Task 11: Docs and verification (after each part, final here)
 
-- [ ] Spec status line in `sovitukset.md`; wiki `Ylläpito.md` Sovitukset section: series tags, series and story adaptations, where to edit inherited lines.
-- [ ] Backend full suite (2 known snapshot failures only), `pdm run test-cov` + `tests/scripts/endpoint_coverage.py`; frontend lint + tsc + Vitest + adaptation and bookseries-tags specs.
-- [ ] Dev: migrations 059/060 applied, `kill -HUP`, curl `/api/adaptations`, `/api/works/3658/adaptations`, `/api/bookseries/364/adaptations`.
-- [ ] Rollout note per part for the owner (`docs/adaptations-job.md`): migration → backend → frontend; no data conversion needed.
+- [x] Spec status line in `sovitukset.md`; wiki `Ylläpito.md` Sovitukset section: series tags, series and story adaptations, where to edit inherited lines.
+- [x] Backend full suite (2 known snapshot failures only), `pdm run test-cov` + `tests/scripts/endpoint_coverage.py`; frontend lint + tsc + Vitest + adaptation and bookseries-tags specs.
+- [x] Dev: migrations 059/060 applied, `kill -HUP`, curl `/api/adaptations`, `/api/works/3658/adaptations`, `/api/bookseries/364/adaptations`.
+- [x] Rollout note per part for the owner (`docs/adaptations-job.md`): migration → backend → frontend; no data conversion needed.
 
 ## Part 1 notes (2026-12-06)
 
@@ -215,6 +215,12 @@
 - Deviations (ledger rulings): series items and the series page carry their works' and sub-series' links; a link held by both a work and its series counts as inherited and locks the card; Lisää sovitus says when the film comes through the series.
 - Open before deploy: backend enforcement of the via lock on a save (see ledger, item (d)).
 - Rollout: no migration; backend then frontend right after; production GRANTs for the job role (docs/adaptations-job.md).
+
+## Part 3 notes (2026-12-07)
+
+- Built: suomisf `87c67fc1..HEAD`, ui `7e51931..HEAD`, wiki `3aff974..HEAD`. Not pushed.
+- Deviations (rulings, see the design doc "Left to the builder"): the story page builds its lines like the story's Sovitukset item; series wins over story for a line with both link kinds (and a story whose film a tagged series of its collection links shows only in that series block); an anthology film on two stories shows on both; author headings key on `author_str`; Finnish copy: "N novellia", story remove text, chip group name "Pohja".
+- Rollout: migration 060 -> backend -> frontend; no data conversion. Production: GRANT SELECT on suomisf.storylink to tag_similarity before the next job run.
 
 ## Calls made in this plan (owner may correct)
 

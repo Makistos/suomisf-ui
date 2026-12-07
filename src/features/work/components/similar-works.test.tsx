@@ -108,6 +108,11 @@ describe("SimilarWorks", () => {
         const img = document.querySelector<HTMLImageElement>("img.similar-works-cover");
         expect(img?.getAttribute("src")).toContain("/images/thumbs/a.webp");
         expect(img?.alt).toBe("Kansikuva: Ennustusten aika");
+        // The cover links to the work too, out of the tab order: the title next to it is the same link.
+        const coverLink = img?.closest("a");
+        expect(coverLink?.getAttribute("href")).toBe("/works/2390");
+        expect(coverLink?.getAttribute("tabindex")).toBe("-1");
+        expect(coverLink?.getAttribute("aria-hidden")).toBe("true");
         expect(document.querySelectorAll("li")).toHaveLength(2);
 
         // Reasons and values are hidden until asked for, work by work.

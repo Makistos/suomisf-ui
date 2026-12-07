@@ -89,7 +89,10 @@ const SimilarRow = ({ works }: { works: SimilarWork[] }) => {
             <ul className="wn-simrow">
                 {works.map(w => (
                     <li key={w.id} className="wn-sim">
-                        {w.image ? <img src={thumbUrl(w.image)} alt="" loading="lazy" /> : <span className="wn-ph" aria-hidden="true" />}
+                        {/* the cover links too, out of the tab order: the title is the same link */}
+                        {w.image
+                            ? <Link className="wn-sim-c" to={`/works/${w.id}`} tabIndex={-1} aria-hidden="true"><img src={thumbUrl(w.image)} alt="" loading="lazy" /></Link>
+                            : <span className="wn-ph" aria-hidden="true" />}
                         <div>
                             <Link className="wn-sim-t" to={`/works/${w.id}`}>{w.title}</Link>
                             {(w.reasons.length > 0 || w.signals) && (

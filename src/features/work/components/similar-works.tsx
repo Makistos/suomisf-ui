@@ -212,9 +212,13 @@ export const SimilarWorks = ({ workId, user }: SimilarWorksProps) => {
                 <ul className="similar-works list-none p-0 m-0">
                     {data.map(work => (
                         <li key={work.id} className="flex gap-3 py-2 border-bottom-1 surface-border">
+                            {/* the cover links too, out of the tab order: the title is the same link */}
                             {work.image
-                                ? <img src={thumbUrl(work.image)} alt={`Kansikuva: ${work.title}`}
-                                    className="similar-works-cover" loading="lazy" />
+                                ? <Link to={`/works/${work.id}`} tabIndex={-1} aria-hidden="true" className="flex flex-none"
+                                    onClick={() => setVisible(false)}>
+                                    <img src={thumbUrl(work.image)} alt={`Kansikuva: ${work.title}`}
+                                        className="similar-works-cover" loading="lazy" />
+                                </Link>
                                 : <div className="similar-works-cover" aria-hidden="true" />}
                             <div className="flex flex-column gap-1">
                                 <span>

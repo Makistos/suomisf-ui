@@ -20,6 +20,9 @@ async function version(page: Page, key: VersionKey, value: 'uusi' | 'nykyinen') 
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
 }
 
+// Two tests save story 935's links (a second line or link on it would break the others' exact lines): one at a time.
+test.describe.configure({ mode: 'serial' });
+
 const editDialog = (page: Page) => page.getByRole('dialog', { name: 'Muokkaa sovituksia' });
 const filmCard = (page: Page) => editDialog(page).getByRole('region', { name: /^Rita Hayworth – avain pakoon/ });
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -103,6 +106,50 @@ test.describe('story page', () => {
             await expect(form).toBeHidden({ timeout: 20000 });
         }
         await expect(page.locator('.sn-facts').getByRole('link', { name: site })).toHaveCount(0, { timeout: 20000 });
+    });
+
+    test('old page: an adaptation link saved in the story form shows in the Sovitukset tab at once, not among the links', async ({ adminPage: page }) => {
+        test.setTimeout(90_000);
+        // the E2E backend has no TMDb token: the new line says its details are not read yet
+        const url = 'https://www.themoviedb.org/movie/9980002';
+        const form = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Muokkaa novellia' }) });
+        const openForm = async () => {
+            await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
+            await page.locator('a.p-speeddial-action[aria-label="Muokkaa"]').click();
+            await expect(form.getByRole('region', { name: 'Linkit' })).toBeVisible();
+            await page.waitForLoadState('networkidle');
+        };
+        await version(page, 'suomisf.shortPageVersion', 'nykyinen');
+        await page.goto(`/shorts/${STORY}`);
+        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
+        const lines = page.locator('.sv-embed .sv-line');
+        await expect(lines).toHaveText([FILM_TEXT]);
+        await openForm();
+        const links = form.getByRole('region', { name: 'Linkit' });
+        await links.getByRole('button', { name: 'Lisää linkki' }).click();
+        await links.getByRole('textbox', { name: 'Osoite' }).nth(2).fill(url);
+        // the site picked from the dropdown, not typed
+        await links.locator('.p-autocomplete-dropdown').nth(2).click();
+        await page.locator('.p-autocomplete-panel').getByRole('option', { name: 'e2e-sovitukset' }).click();
+        await expect(links.getByRole('combobox', { name: 'Sivusto' }).nth(2)).toHaveValue('e2e-sovitukset');
+        await form.getByRole('button', { name: 'Tallenna' }).click();
+        await expect(form).toBeHidden({ timeout: 20000 });
+        try {
+            // no reload: the page's refresh after the save reads the story's adaptations again
+            await expect(lines).toHaveCount(2, { timeout: 10000 });
+            await expect(lines.filter({ hasText: 'Tietoja ei ole vielä haettu' }).getByRole('link', { name: 'TMDb' })).toHaveAttribute('href', url);
+            await expect(page.locator('main.person-page .p-card').locator(`a[href="${url}"]`)).toHaveCount(0);
+        } finally {
+            // leave the story's links as seeded (a fresh page: the cleanup must not depend on what is tested above)
+            await page.reload();
+            await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
+            await openForm();
+            await expect(links.getByRole('textbox', { name: 'Osoite' }).nth(2)).toHaveValue(url);
+            await links.locator('.form-rows-remove').nth(2).click();
+            await form.getByRole('button', { name: 'Tallenna' }).click();
+            await expect(form).toBeHidden({ timeout: 20000 });
+        }
+        await expect(lines).toHaveText([FILM_TEXT], { timeout: 10000 });
     });
 
     test('Lisää sovitus on the story previews the tag, saves to the story and refreshes the section', async ({ adminPage: page }) => {

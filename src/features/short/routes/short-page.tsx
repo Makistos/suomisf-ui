@@ -170,7 +170,8 @@ export const ShortPage = (props: ShortPageProps) => {
     }
 
     const onHide = () => {
-        queryClient.invalidateQueries({ queryKey: ['short', data?.id] });
+        // the route's string id, as the query and its adaptations are keyed: a numeric id would match neither
+        queryClient.invalidateQueries({ queryKey: ['short', thisId] });
         setShortFormVisible(false);
         setQueryEnabled(true);
     }

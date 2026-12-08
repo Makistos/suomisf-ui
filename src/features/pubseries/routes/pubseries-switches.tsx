@@ -11,9 +11,9 @@ const PubseriesPageNew = lazy(() => import("../new/pubseries-page-new").then(m =
 
 /** /pubseries: the current list, or for admins who chose it the new one under trial. */
 export const PubseriesListSwitch = () => (
-    <PageVersionSwitch storageKey={PUBSERIES_LIST_VERSION_KEY} pageName="sarjaluettelo" current={<PubseriesListPage />} next={<PubseriesListNew />} />
+    <PageVersionSwitch storageKey={PUBSERIES_LIST_VERSION_KEY} current={<PubseriesListPage />} next={<PubseriesListNew />} />
 );
 /** /pubseries/:id */
 export const PubseriesPageSwitch = () => (
-    <PageVersionSwitch storageKey={PUBSERIES_PAGE_VERSION_KEY} pageName="sarjasivu" current={<PubseriesPage id={null} />} next={<PubseriesPageNew />} />
+    <PageVersionSwitch storageKey={PUBSERIES_PAGE_VERSION_KEY} current={<PubseriesPage id={null} />} next={<PubseriesPageNew />} />
 );

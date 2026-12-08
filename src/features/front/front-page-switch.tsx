@@ -9,7 +9,7 @@ const FrontPageNew = lazy(() => import("./new/front-page-new").then(m => ({ defa
 
 /** The front page: the current one, or for admins who chose it the new one under trial. */
 export const FrontPageSwitch = () => (
-    <PageVersionSwitch storageKey={FRONT_PAGE_VERSION_KEY} pageName="etusivu" current={<HomeAlt />} next={<FrontPageNew />} />
+    <PageVersionSwitch storageKey={FRONT_PAGE_VERSION_KEY} current={<HomeAlt />} next={<FrontPageNew />} />
 );
 
 export default FrontPageSwitch;

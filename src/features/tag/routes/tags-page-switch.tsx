@@ -11,10 +11,10 @@ const TagPageNew = lazy(() => import("../new/tag-page-new").then(m => ({ default
 
 /** /tags: the current tag list, or for admins who chose it the new one under trial. */
 export const TagsPageSwitch = () => (
-    <PageVersionSwitch storageKey={TAGS_PAGE_VERSION_KEY} pageName="asiasanasivu" current={<SFTags />} next={<TagsPageNew />} />
+    <PageVersionSwitch storageKey={TAGS_PAGE_VERSION_KEY} current={<SFTags />} next={<TagsPageNew />} />
 );
 
 /** /tags/:id: the current tag page, or for admins who chose it the new one under trial. */
 export const TagPageSwitch = () => (
-    <PageVersionSwitch storageKey={TAG_PAGE_VERSION_KEY} pageName="asiasanan sivu" current={<SFTag id={null} />} next={<TagPageNew />} />
+    <PageVersionSwitch storageKey={TAG_PAGE_VERSION_KEY} current={<SFTag id={null} />} next={<TagPageNew />} />
 );

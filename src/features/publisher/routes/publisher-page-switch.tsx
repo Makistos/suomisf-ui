@@ -9,7 +9,7 @@ const PublisherPageNew = lazy(() => import("../page/publisher-page-new").then(m 
 
 /** /publishers/:itemId: the current publisher page, or for admins who chose it the new one under trial. */
 export const PublisherPageSwitch = () => (
-    <PageVersionSwitch storageKey={PUBLISHER_PAGE_VERSION_KEY} pageName="kustantajan sivu" current={<PublisherPage id={null} />} next={<PublisherPageNew />} />
+    <PageVersionSwitch storageKey={PUBLISHER_PAGE_VERSION_KEY} current={<PublisherPage id={null} />} next={<PublisherPageNew />} />
 );
 
 export default PublisherPageSwitch;

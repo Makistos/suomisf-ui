@@ -37,19 +37,22 @@ describe("readPageVersion / writePageVersion", () => {
         return { store, storage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } };
     };
 
-    it("remembers the choice and defaults to the current page", () => {
+    it("remembers the choice and defaults to the new page (default for everyone since 2026-12-08)", () => {
         const { store, storage } = memory();
-        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("vanha");
-        writePageVersion(storage, PERSON_PAGE_VERSION_KEY, "uusi");
-        expect(store.get(PERSON_PAGE_VERSION_KEY)).toBe("uusi");
         expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("uusi");
+        writePageVersion(storage, PERSON_PAGE_VERSION_KEY, "vanha");
+        expect(store.get(PERSON_PAGE_VERSION_KEY)).toBe("vanha");
+        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("vanha");
+        // no storage or blocked storage: the new page
+        expect(readPageVersion(null, PERSON_PAGE_VERSION_KEY)).toBe("uusi");
+        expect(readPageVersion({ getItem: () => { throw new Error("blocked"); }, setItem: () => undefined }, PERSON_PAGE_VERSION_KEY)).toBe("uusi");
     });
 
     it("keeps the person and work page choices apart", () => {
         const { storage } = memory();
-        writePageVersion(storage, WORK_PAGE_VERSION_KEY, "uusi");
-        expect(readPageVersion(storage, WORK_PAGE_VERSION_KEY)).toBe("uusi");
-        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("vanha");
+        writePageVersion(storage, WORK_PAGE_VERSION_KEY, "vanha");
+        expect(readPageVersion(storage, WORK_PAGE_VERSION_KEY)).toBe("vanha");
+        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("uusi");
         expect(PERSON_PAGE_VERSION_KEY).toBe("suomisf.personPageVersion"); // admins' existing choice stays
         writePageVersion(storage, FRONT_PAGE_VERSION_KEY, "uusi");
         expect(FRONT_PAGE_VERSION_KEY).toBe("suomisf.frontPageVersion");
@@ -59,13 +62,13 @@ describe("readPageVersion / writePageVersion", () => {
         expect(PUBLISHER_PAGE_VERSION_KEY).toBe("suomisf.publisherPageVersion");
         expect(new Set([FRONT_PAGE_VERSION_KEY, WORK_PAGE_VERSION_KEY, PERSON_PAGE_VERSION_KEY, SHORT_PAGE_VERSION_KEY, BOOKINDEX_PAGE_VERSION_KEY,
             PUBLISHERS_PAGE_VERSION_KEY, PUBLISHER_PAGE_VERSION_KEY]).size).toBe(7);
-        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("vanha");
+        expect(readPageVersion(storage, PERSON_PAGE_VERSION_KEY)).toBe("uusi");
     });
 
-    it("falls back to the current page when storage is unavailable", () => {
+    it("falls back to the new page when storage is unavailable", () => {
         const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
-        expect(readPageVersion(broken, WORK_PAGE_VERSION_KEY)).toBe("vanha");
-        expect(() => writePageVersion(broken, WORK_PAGE_VERSION_KEY, "uusi")).not.toThrow();
-        expect(readPageVersion(null, WORK_PAGE_VERSION_KEY)).toBe("vanha");
+        expect(readPageVersion(broken, WORK_PAGE_VERSION_KEY)).toBe("uusi");
+        expect(() => writePageVersion(broken, WORK_PAGE_VERSION_KEY, "vanha")).not.toThrow();
+        expect(readPageVersion(null, WORK_PAGE_VERSION_KEY)).toBe("uusi");
     });
 });

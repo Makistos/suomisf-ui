@@ -8,5 +8,5 @@ const FaqPageNew = lazy(() => import("./faq-page-new").then(m => ({ default: m.F
 
 /** /faq: the current page, or for admins who chose it the new one under trial. */
 export const FaqSwitch = () => (
-    <PageVersionSwitch storageKey={FAQ_PAGE_VERSION_KEY} pageName="tietosivu" current={<FAQ />} next={<FaqPageNew />} />
+    <PageVersionSwitch storageKey={FAQ_PAGE_VERSION_KEY} current={<FAQ />} next={<FaqPageNew />} />
 );

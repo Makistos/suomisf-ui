@@ -9,5 +9,5 @@ const PeopleListNew = lazy(() => import("../list/people-list-new").then(m => ({ 
 
 /** /people: the current list, or for admins who chose it the new one under trial. */
 export const PeoplePageSwitch = () => (
-    <PageVersionSwitch storageKey={PEOPLE_PAGE_VERSION_KEY} pageName="henkilöluettelo" current={<PeoplePage />} next={<PeopleListNew />} />
+    <PageVersionSwitch storageKey={PEOPLE_PAGE_VERSION_KEY} current={<PeoplePage />} next={<PeopleListNew />} />
 );

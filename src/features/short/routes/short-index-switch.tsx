@@ -9,5 +9,5 @@ const ShortIndexNew = lazy(() => import("../index/short-index-new").then(m => ({
 
 /** /shortstoryindex: the current search, or for admins who chose it the new index under trial. */
 export const ShortIndexSwitch = () => (
-    <PageVersionSwitch storageKey={SHORTINDEX_PAGE_VERSION_KEY} pageName="novellihakemisto" current={<ShortSearchPage />} next={<ShortIndexNew />} />
+    <PageVersionSwitch storageKey={SHORTINDEX_PAGE_VERSION_KEY} current={<ShortSearchPage />} next={<ShortIndexNew />} />
 );

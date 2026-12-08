@@ -9,7 +9,7 @@ const BookIndexNew = lazy(() => import("../bookindex/book-index-new").then(m => 
 
 /** /bookindex: the current book index, or for admins who chose it the new one under trial. */
 export const BookIndexSwitch = () => (
-    <PageVersionSwitch storageKey={BOOKINDEX_PAGE_VERSION_KEY} pageName="kirjasivu" current={<WorkSearchPage />} next={<BookIndexNew />} />
+    <PageVersionSwitch storageKey={BOOKINDEX_PAGE_VERSION_KEY} current={<WorkSearchPage />} next={<BookIndexNew />} />
 );
 
 export default BookIndexSwitch;

@@ -9,5 +9,5 @@ const SuggestionPageNew = lazy(() => import("../new/suggestion-page-new").then(m
 
 /** /suggestions: the current page, or for admins who chose it the new one under trial. */
 export const SuggestionSwitch = () => (
-    <PageVersionSwitch storageKey={SUGGESTION_PAGE_VERSION_KEY} pageName="ehdotussivu" current={<SuggestionPage />} next={<SuggestionPageNew />} />
+    <PageVersionSwitch storageKey={SUGGESTION_PAGE_VERSION_KEY} current={<SuggestionPage />} next={<SuggestionPageNew />} />
 );

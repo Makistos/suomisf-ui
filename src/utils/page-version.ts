@@ -1,7 +1,7 @@
-// Which version of a page under trial an admin sees: the current one
-// ("vanha", what everyone else sees) or the new identity version ("uusi").
-// The choice is per browser and per page type, so it stays while the admin
-// moves from person to person, or from work to work (and for the front page and short stories).
+// Which version of a page an admin sees: the new identity version ("uusi",
+// the default for everyone since 2026-12-08) or the old one ("vanha", kept
+// behind Shift+U for admins). The choice is per browser and per page type,
+// so it stays while the admin moves from person to person, or from work to work.
 
 export type PageVersion = "vanha" | "uusi";
 export const PERSON_PAGE_VERSION_KEY = "suomisf.personPageVersion";
@@ -40,9 +40,9 @@ type Storage = { getItem(key: string): string | null; setItem(key: string, value
 
 export const readPageVersion = (storage: Storage | null, key: string): PageVersion => {
     try {
-        return storage?.getItem(key) === "uusi" ? "uusi" : "vanha";
+        return storage?.getItem(key) === "vanha" ? "vanha" : "uusi";
     } catch {
-        return "vanha"; // private mode or blocked storage
+        return "uusi"; // private mode or blocked storage
     }
 };
 

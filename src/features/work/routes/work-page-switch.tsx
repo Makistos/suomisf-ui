@@ -9,7 +9,7 @@ const WorkPageNew = lazy(() => import("../new/work-page-new").then(m => ({ defau
 
 /** The /works/:id and /editions/:id routes: the current work page, or for admins who chose it the new one under trial. */
 export const WorkPageSwitch = () => (
-    <PageVersionSwitch storageKey={WORK_PAGE_VERSION_KEY} pageName="teossivu"
+    <PageVersionSwitch storageKey={WORK_PAGE_VERSION_KEY}
         current={<WorkPage />}
         next={<WorkPageNew />} />
 );

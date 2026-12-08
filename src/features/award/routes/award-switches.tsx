@@ -11,9 +11,9 @@ const AwardPageNew = lazy(() => import("../new/award-page-new").then(m => ({ def
 
 /** /awards: the current list, or for admins who chose it the new one under trial. */
 export const AwardsPageSwitch = () => (
-    <PageVersionSwitch storageKey={AWARDS_PAGE_VERSION_KEY} pageName="palkintoluettelo" current={<Awards />} next={<AwardsPageNew />} />
+    <PageVersionSwitch storageKey={AWARDS_PAGE_VERSION_KEY} current={<Awards />} next={<AwardsPageNew />} />
 );
 /** /awards/:id */
 export const AwardPageSwitch = () => (
-    <PageVersionSwitch storageKey={AWARD_PAGE_VERSION_KEY} pageName="palkintosivu" current={<AwardPage id={null} />} next={<AwardPageNew />} />
+    <PageVersionSwitch storageKey={AWARD_PAGE_VERSION_KEY} current={<AwardPage id={null} />} next={<AwardPageNew />} />
 );

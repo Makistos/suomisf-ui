@@ -13,13 +13,13 @@ const IssuePageNew = lazy(() => import("@features/issue/new/issue-page-new").the
 
 /** /magazines: the current list, or for admins who chose it the new one under trial. */
 export const MagazinesPageSwitch = () => (
-    <PageVersionSwitch storageKey={MAGAZINES_PAGE_VERSION_KEY} pageName="lehtiluettelo" current={<MagazinesPage />} next={<MagazinesPageNew />} />
+    <PageVersionSwitch storageKey={MAGAZINES_PAGE_VERSION_KEY} current={<MagazinesPage />} next={<MagazinesPageNew />} />
 );
 /** /magazines/:id */
 export const MagazinePageSwitch = () => (
-    <PageVersionSwitch storageKey={MAGAZINE_PAGE_VERSION_KEY} pageName="lehden sivu" current={<MagazinePage />} next={<MagazinePageNew />} />
+    <PageVersionSwitch storageKey={MAGAZINE_PAGE_VERSION_KEY} current={<MagazinePage />} next={<MagazinePageNew />} />
 );
 /** /issues/:id */
 export const IssuePageSwitch = () => (
-    <PageVersionSwitch storageKey={ISSUE_PAGE_VERSION_KEY} pageName="numerosivu" current={<IssuePage id={null} />} next={<IssuePageNew />} />
+    <PageVersionSwitch storageKey={ISSUE_PAGE_VERSION_KEY} current={<IssuePage id={null} />} next={<IssuePageNew />} />
 );

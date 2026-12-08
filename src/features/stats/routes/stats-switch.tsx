@@ -9,5 +9,5 @@ const StatsPageNew = lazy(() => import("../new/stats-page-new").then(m => ({ def
 
 /** /stats: the current page, or for admins who chose it the new one under trial. */
 export const StatsSwitch = () => (
-    <PageVersionSwitch storageKey={STATS_PAGE_VERSION_KEY} pageName="tilastosivu" current={<StatsPage />} next={<StatsPageNew />} />
+    <PageVersionSwitch storageKey={STATS_PAGE_VERSION_KEY} current={<StatsPage />} next={<StatsPageNew />} />
 );

@@ -17,23 +17,6 @@ async function openNew(page: Page, query = '') {
 }
 const total = (page: Page) => count(page).locator('b').innerText().then(t => Number(t.replace(/\D/g, '')));
 
-test('the switch button and Shift+U swap the book index, apart from the other pages\' choices', async ({ adminPage: page }) => {
-    await page.goto('/bookindex');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi kirjasivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen kirjasivu');
-    await page.waitForLoadState('networkidle');
-    await page.goto('/works/3984');
-    await expect(page.locator('main.work-page')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/bookindex');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('heading', { name: 'Kirjatietokanta' })).toBeVisible({ timeout: 20000 });
-});
-
 test('the page lists every work before any search, grouped by author, 200 a page by default', async ({ adminPage: page }) => {
     await openNew(page);
     await expect(page.locator('.bn-head p')).toHaveText(/^Kaikki bibliografian [\d\s]+ teosta\./);

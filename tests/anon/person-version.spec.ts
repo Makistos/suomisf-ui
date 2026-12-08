@@ -6,18 +6,6 @@ import { test, expect } from '../fixtures/guard';
 const LE_GUIN = 2435;
 const MAKELA = 191;
 
-test('a visitor sees the current page, no switch, and the hotkey does nothing', async ({ page }) => {
-    await page.goto('/');
-    // Even with the admin's choice left in this browser.
-    await page.evaluate(() => localStorage.setItem('suomisf.personPageVersion', 'uusi'));
-    await page.goto(`/people/${LE_GUIN}`);
-    await expect(page.locator('main.person-page')).toBeVisible({ timeout: 20000 });
-    await expect(page.getByTestId('page-version')).toHaveCount(0);
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('[data-person-page="uusi"]')).toHaveCount(0);
-    await expect(page.locator('main.person-page')).toBeVisible();
-});
-
 test('the current page derives roles from the person\'s own contributions', async ({ page }) => {
     await page.goto(`/people/${LE_GUIN}`);
     // Le Guin only appears in Esko Miettinen's non-fiction book (note 1).

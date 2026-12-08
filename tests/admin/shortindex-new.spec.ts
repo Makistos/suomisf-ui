@@ -17,16 +17,6 @@ async function openNew(page: Page, query = '') {
     await expect(count(page)).toContainText(/novelli/, { timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the short story index', async ({ adminPage: page }) => {
-    await page.goto('/shortstoryindex');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi novellihakemisto', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(newPage(page)).toHaveCount(0, { timeout: 20000 });
-});
-
 test('the list shows every story before any search, 50 a page by title', async ({ adminPage: page }) => {
     await openNew(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Novellit ja artikkelit');

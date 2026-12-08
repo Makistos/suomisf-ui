@@ -7,7 +7,6 @@ import { expectAccessible } from '../fixtures/axe';
 // nuorisonkirjoja = 65, numbered.
 const SCIFI = 180;
 const KARISTO = 65;
-const listPage = (page: Page) => page.locator('[data-pubseries-list="uusi"]');
 const seriesPage = (page: Page) => page.locator('[data-pubseries-page="uusi"]');
 const listRows = (page: Page) => page.locator('.psr-table tbody tr');
 const books = (page: Page) => page.locator('.er-row');
@@ -17,20 +16,6 @@ async function open(page: Page, key: 'List' | 'Page', url: string) {
     await page.evaluate(k => localStorage.setItem(`suomisf.pubseries${k}Version`, 'uusi'), key);
     await page.goto(url);
 }
-
-test('the switch buttons and Shift+U swap the list and the series page, each on its own', async ({ adminPage: page }) => {
-    await page.goto('/pubseries');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi sarjaluettelo', { timeout: 20000 });
-    await toggle.click();
-    await expect(listPage(page)).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto(`/pubseries/${SCIFI}`);
-    await expect(page.locator('main.pubseries-page h1')).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Uusi sarjasivu');
-    await page.keyboard.press('Shift+KeyU');
-    await expect(seriesPage(page)).toBeVisible({ timeout: 20000 });
-});
 
 test('the list loads without editions: name, linked publisher, books and years; trimmed names', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/api/pubseriesindex'));

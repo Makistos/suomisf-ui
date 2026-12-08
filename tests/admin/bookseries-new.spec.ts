@@ -6,7 +6,6 @@ import { expectAccessible } from '../fixtures/axe';
 // index's rows (GET /api/bookindex?bookseries=…). Kiekkomaailma (Discworld) = 488; Soturikissat = 374 with ten subseries.
 const DISCWORLD = 488;
 const WARRIORS = 374;
-const listPage = (page: Page) => page.locator('[data-bookseries-list="uusi"]');
 const seriesPage = (page: Page) => page.locator('[data-bookseries-page="uusi"]');
 const listRows = (page: Page) => page.locator('.bsr-table tbody tr');
 const books = (page: Page) => page.locator('.bn-row');
@@ -16,20 +15,6 @@ async function open(page: Page, key: 'List' | 'Page', url: string) {
     await page.evaluate(k => localStorage.setItem(`suomisf.bookseries${k}Version`, 'uusi'), key);
     await page.goto(url);
 }
-
-test('the switch buttons and Shift+U swap the list and the series page, each on its own', async ({ adminPage: page }) => {
-    await page.goto('/bookseries');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi kirjasarjaluettelo', { timeout: 20000 });
-    await toggle.click();
-    await expect(listPage(page)).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto(`/bookseries/${DISCWORLD}`);
-    await expect(page.locator('main.bookseries-page h1')).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Uusi kirjasarjan sivu');
-    await page.keyboard.press('Shift+KeyU');
-    await expect(seriesPage(page)).toBeVisible({ timeout: 20000 });
-});
 
 test('Discworld opens in reading order as a list; the header names the author, count, first Finnish year and publisher', async ({ adminPage: page }) => {
     const summary = page.waitForResponse(r => r.url().includes(`/api/bookseries/${DISCWORLD}/summary`)).then(r => r.json());

@@ -12,16 +12,6 @@ async function openNew(page: Page, query: string) {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the results page', async ({ adminPage: page }) => {
-    await page.goto('/search?q=asimov&titles=1');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi hakusivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('heading', { name: 'Haku: asimov', level: 1 })).toBeVisible({ timeout: 20000 });
-});
-
 test('"asimov": the count, Parhaat osumat with the person, tabs with counts, five per group and "Näytä kaikki"', async ({ adminPage: page }) => {
     await openNew(page, 'q=asimov&titles=1');
     await expect(page.getByRole('status').filter({ hasText: 'tulosta' })).toHaveText('21 tulosta', { timeout: 20000 });

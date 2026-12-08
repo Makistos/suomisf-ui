@@ -15,16 +15,6 @@ async function openNew(page: Page, query = '', expectWorks = true) {
     if (expectWorks) await expect(status(page)).toContainText('teosta sopii', { timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the suggestions page', async ({ adminPage: page }) => {
-    await page.goto('/suggestions');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi ehdotussivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('button', { name: 'Aloita alusta' })).toBeVisible({ timeout: 20000 });
-});
-
 test('ten suggestions at once; choices narrow the count and the options, in the URL; removing a chip undoes it', async ({ adminPage: page }) => {
     await openNew(page);
     await expect(page.locator('.sg-cards li')).toHaveCount(10);

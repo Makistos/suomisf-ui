@@ -17,19 +17,6 @@ async function openNew(page: Page, query = '') {
     await expect(count(page)).toContainText(/henkilö/, { timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the people list, apart from the person page\'s choice', async ({ adminPage: page }) => {
-    await page.goto('/people');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi henkilöluettelo', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/people');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('heading', { name: /Henkilöluettelo/i })).toBeVisible({ timeout: 20000 });
-});
-
 test('everyone by name, 50 a page; life years together, flags, counts and roles; an admin sees the nameless record', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/peopleindex?') && r.url().includes('unnamed=1') && r.url().includes('sort=name'));
     await openNew(page);

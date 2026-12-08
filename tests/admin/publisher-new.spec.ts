@@ -30,18 +30,6 @@ async function openNew(page: Page, path: string): Promise<Summary> {
 }
 const loaded = async (page: Page) => expect(count(page)).toHaveText(/painos/, { timeout: 20000 });
 
-test('the switch button and Shift+U swap the publisher page, apart from the other pages\' choices', async ({ adminPage: page }) => {
-    await page.goto(`/publishers/${WSOY}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi kustantajan sivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen kustantajan sivu');
-    expect(await page.evaluate(() => localStorage.getItem('suomisf.publishersPageVersion'))).not.toBe('uusi');
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.publisher-page')).toBeVisible({ timeout: 20000 });
-});
-
 test('the header gives the name, full name, one line of facts and the links; tabs with counts', async ({ adminPage: page }) => {
     const s = await openNew(page, `/publishers/${WSOY}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('WSOY');

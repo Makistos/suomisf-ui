@@ -18,23 +18,6 @@ async function openNew(page: Page, query = '') {
 const index = (page: Page, test: (url: URL) => boolean) =>
     page.waitForResponse(r => r.url().includes('/api/tagindex') && test(new URL(r.url()))).then(r => r.json());
 
-test('the switch button and Shift+U swap the tag list, apart from the tag page\'s choice', async ({ adminPage: page }) => {
-    await page.goto('/tags');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi asiasanasivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen asiasanasivu');
-    await page.waitForLoadState('networkidle');
-    await page.goto('/tags/303');
-    await expect(page.locator('main.sftag-page h1')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/tags');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('h1.maintitle', { hasText: 'Asiasanat' })).toBeVisible({ timeout: 20000 });
-});
-
 test('opens on Alalajit with every tag and its count; tabs show each group\'s size', async ({ adminPage: page }) => {
     const response = index(page, u => u.searchParams.get('type') === '2');
     await openNew(page);

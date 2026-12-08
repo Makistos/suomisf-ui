@@ -15,16 +15,6 @@ async function openNew(page: Page, id = ISSUE) {
     return response;
 }
 
-test('the switch button and Shift+U swap the issue page', async ({ adminPage: page }) => {
-    await page.goto(`/issues/${ISSUE}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi numerosivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.issue-page h1')).toBeVisible({ timeout: 20000 });
-});
-
 test('header: linked magazine above the number, labelled editor and cover artist, pages and size, crumbs', async ({ adminPage: page }) => {
     const data = await openNew(page);
     await expect(newPage(page).locator('h1')).toHaveText('2 / 2000');

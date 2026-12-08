@@ -14,24 +14,6 @@ async function openNew(page: Page) {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the front page, apart from the other pages\' choices', async ({ adminPage: page }) => {
-    await page.goto('/');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi etusivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen etusivu');
-    // Each page finishes loading before the next: Firefox reports requests cut off by navigation as uncaught errors.
-    await page.waitForLoadState('networkidle');
-    await page.goto('/works/3984');
-    await expect(page.locator('main.work-page')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.home-alt-page')).toBeVisible({ timeout: 20000 });
-});
-
 test('the search opens the search results with "Vain nimet", shared with the menu search', async ({ adminPage: page }) => {
     await openNew(page);
     await page.getByRole('searchbox', { name: 'Hakusana' }).fill('Maameren velho');

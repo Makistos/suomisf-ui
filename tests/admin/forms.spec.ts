@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 // The admin edit dialogs, step 1 of docs/ui-redesign/pages/forms.md: nothing unsaved is lost without asking, a failed save keeps the
 // dialog and what was typed, one click is one save, and the story form has no Poista (the story page's menu has it).
@@ -366,6 +367,7 @@ test('the omnibus picker: named fields; a changed explanation counts as unsaved'
 });
 
 test('the prices dialog: a half-filled price counts as unsaved', async ({ adminPage: page }) => {
+    await oldPages(page, 'work');
     // the work pricing.spec uses, on the page that has the price buttons
     await page.goto('/works/10');
     await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
@@ -473,6 +475,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('the prices dialog keeps its own buttons and has no empty footer', async ({ adminPage: page }) => {
+    await oldPages(page, 'work');
     await page.goto('/works/10');
     await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
     await page.locator('button:has(.pi-euro)').first().click();

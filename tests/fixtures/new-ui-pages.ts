@@ -34,3 +34,11 @@ export const NEW_UI_PAGES: { key: string; url: string; marker: string }[] = [
 export const storageKey = (key: string) => key.endsWith('List') ? `suomisf.${key}Version` : `suomisf.${key}PageVersion`;
 /** The new page's marker: [data-work-page="uusi"], [data-pubseries-list="uusi"]. */
 export const newPage = (marker: string) => marker.endsWith('-list') ? `[data-${marker}="uusi"]` : `[data-${marker}-page="uusi"]`;
+
+/**
+ * Tests of an old page: store "vanha" for these page types before the page loads (an admin's Shift+U choice), unless
+ * the test stores a choice itself. Only admins get old pages, so the page must be the adminPage.
+ */
+export const oldPages = (page: { addInitScript: (fn: (keys: string[]) => void, arg: string[]) => Promise<unknown> }, ...keys: string[]) =>
+    page.addInitScript(ks => { for (const k of ks) if (localStorage.getItem(k) === null) localStorage.setItem(k, 'vanha'); },
+        keys.map(storageKey));

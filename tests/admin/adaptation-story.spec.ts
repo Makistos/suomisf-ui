@@ -15,7 +15,7 @@ const TMDB = 'https://www.themoviedb.org/movie/278';
 const IMDB = 'https://www.imdb.com/title/tt0111161/';
 
 type VersionKey = 'suomisf.workPageVersion' | 'suomisf.shortPageVersion';
-async function version(page: Page, key: VersionKey, value: 'uusi' | 'nykyinen') {
+async function version(page: Page, key: VersionKey, value: 'uusi' | 'vanha') {
     await page.goto('/faq');
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
 }
@@ -45,7 +45,7 @@ test.describe('story page', () => {
     });
 
     test('old page: the Sovitukset tab, and the SpeedDial items', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.shortPageVersion', 'nykyinen');
+        await version(page, 'suomisf.shortPageVersion', 'vanha');
         await page.goto(`/shorts/${STORY}`);
         await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
         await expect(page.locator('.sv-embed .sv-line')).toHaveText([FILM_TEXT]);
@@ -91,7 +91,7 @@ test.describe('story page', () => {
             await expect(facts.locator(`a[href="${TMDB}"], a[href="${IMDB}"]`)).toHaveCount(0);
             await expect(page.locator('section#sovitukset .sv-line')).toHaveText([FILM_TEXT]);
 
-            await version(page, 'suomisf.shortPageVersion', 'nykyinen');
+            await version(page, 'suomisf.shortPageVersion', 'vanha');
             await page.goto(`/shorts/${STORY}`);
             const card = page.locator('main.person-page .p-card');
             await expect(card.getByRole('link', { name: site })).toHaveAttribute('href', url, { timeout: 20000 });
@@ -119,7 +119,7 @@ test.describe('story page', () => {
             await expect(form.getByRole('region', { name: 'Linkit' })).toBeVisible();
             await page.waitForLoadState('networkidle');
         };
-        await version(page, 'suomisf.shortPageVersion', 'nykyinen');
+        await version(page, 'suomisf.shortPageVersion', 'vanha');
         await page.goto(`/shorts/${STORY}`);
         await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
         const lines = page.locator('.sv-embed .sv-line');
@@ -263,14 +263,13 @@ test.describe('story page', () => {
         await expect(page.getByRole('dialog', { name: 'Lisää sovitus' })).toContainText('Novellille lisätään');
     });
 
-    test('a visitor (the old page: the new one is an admin trial) sees the Sovitukset tab but no admin controls', async ({ page }) => {
+    test('a visitor (the new page, the default) sees the Sovitukset section but no admin controls', async ({ page }) => {
         await page.goto(`/shorts/${STORY}`);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-        const panel = page.locator('.sv-embed');
-        await expect(panel.locator('.sv-line')).toHaveText([FILM_TEXT]);
-        await expect(panel.getByRole('button')).toHaveCount(0);
+        const section = page.locator('section#sovitukset');
+        await expect(section.locator('.sv-line')).toHaveText([FILM_TEXT], { timeout: 20000 });
+        await expect(section.getByRole('button')).toHaveCount(0);
         await expect(page.locator('.fixed-dial')).toHaveCount(0);
-        await expectAccessible(page, { include: '.sv-embed' });
+        await expectAccessible(page, { include: 'section#sovitukset' });
     });
 
     test('phone: the section fits the screen', async ({ adminPage: page }) => {
@@ -296,7 +295,7 @@ test.describe('collection page', () => {
     });
 
     test('old work page: the Sovitukset tab names the story', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'nykyinen');
+        await version(page, 'suomisf.workPageVersion', 'vanha');
         await page.goto(`/works/${COLLECTION}`);
         await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
         await expect(page.locator('.sv-embed .sv-line')).toHaveText([fromStory]);

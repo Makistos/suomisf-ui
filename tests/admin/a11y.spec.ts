@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const dialAction = (page: Page, label: string) =>
     page.locator(`a.p-speeddial-action[aria-label="${label}"]`);
@@ -16,6 +17,7 @@ async function openFromDial(page: Page, action: string) {
 }
 
 test('admin work page and its edit dialogs have no accessibility violations', async ({ adminPage }) => {
+    await oldPages(adminPage, 'work');
     await adminPage.goto('/works/63');
     await expect(adminPage.locator('.fixed-dial')).toBeVisible({ timeout: 20000 });
     await adminPage.waitForLoadState('networkidle');
@@ -31,6 +33,7 @@ test('admin work page and its edit dialogs have no accessibility violations', as
 });
 
 test('admin person form has no accessibility violations', async ({ adminPage }) => {
+    await oldPages(adminPage, 'person');
     await adminPage.goto('/people/368');
     await expect(adminPage.locator('.fixed-dial')).toBeVisible({ timeout: 20000 });
     await openFromDial(adminPage, 'Muokkaa');

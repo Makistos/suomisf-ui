@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 import { Locator, Page } from '@playwright/test';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 // Create, update and delete through the admin dialogs where no test did it yet (docs/ui-redesign/pages/forms.md, "Pickers and the
 // prices dialog", tests 1–9). Each test makes its own E2E_TEST_ records or uses a work no other spec saves, and puts the data back.
@@ -301,6 +302,7 @@ test('an omnibus: reorder and change an explanation, saved', async ({ adminPage:
 });
 
 test('prices: edit and delete a price added by hand', async ({ adminPage: page }) => {
+    await oldPages(page, 'work');
     const bookId = `e2e-edit-${Date.now()}`;
     await page.goto(`/works/${PRICES_WORK}`);
     await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });

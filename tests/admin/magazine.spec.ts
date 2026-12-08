@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const dialAction = (page: Page, label: string) =>
     page.locator(`a.p-speeddial-action[aria-label="${label}"]`);
@@ -17,6 +18,9 @@ async function createMagazine(adminPage: Page, name: string) {
     // A successful create navigates to /magazines/<new id>
     await expect(adminPage.getByText(name, { exact: true })).toBeVisible({ timeout: 20000 });
 }
+
+// tests of the old pages (admins can still switch to them with Shift+U)
+test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'magazines', 'magazine', 'issue'); });
 
 test('admin can create a magazine and add an issue to it', async ({ adminPage }) => {
     const name = `E2E_TEST_magazine_${Date.now()}`;

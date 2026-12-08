@@ -16,6 +16,7 @@ import { CoverGallery, type CoverGalleryHandle, type GalleryItem } from "../work
 import type { AdaptationItem, AdaptationWork } from "./types";
 import { AdaptationLineView } from "./adaptation-line";
 import { TmdbCredit } from "./tmdb-credit";
+import { StoryIcon } from "./tv-icon";
 import {
     countLines, filterItems, groupByAuthor, readFilters, writeFilters,
     type AdaptationFilters, type AuthorGroup, type StoryBlock,
@@ -98,7 +99,7 @@ const Group = ({ group, onCover }: { group: AuthorGroup; onCover: OnCover }) => 
         <h2 className="sv-author">{group.label}</h2>
         {group.blocks.map(b => b.kind === "story" ? (
             <div className="sv-work sv-story" key={`n${b.story.id}`}>
-                <span className="sv-thumb sv-none" />
+                <span className="sv-thumb sv-story-thumb" aria-hidden="true"><StoryIcon /></span>
                 <div>
                     <div className="sv-wt"><Link to={`/shorts/${b.story.id}`}>{b.story.title}</Link>{" "}
                         <span className="sv-meta">{[b.story.pubyear, "novelli", genreAbbrs(b.story)].filter(Boolean).join(" · ")}</span></div>

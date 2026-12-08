@@ -6,3 +6,13 @@ export const TvIcon = ({ label = "Tv-sarja" }: { label?: string }) => (
         <path d="M8 2l4 5 4-5" />
     </svg>
 );
+
+/** A page with text lines, for a short story's row where a work has its cover; decorative (the row says "novelli"). */
+export const StoryIcon = () => (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d="M6 2h9l4 4v16H6z" />
+        <path d="M15 2v4h4" />
+        <path d="M9 11h7M9 14h7M9 17h5" />
+    </svg>
+);

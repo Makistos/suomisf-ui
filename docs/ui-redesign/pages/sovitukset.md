@@ -393,9 +393,12 @@ Follow-up 1 (owner, 2026-12-07, after the Part 3 deploy):
   teoksiin" list; the heading counts them instead, "kirjasarja · 8 teosta · nF" (works with sub-series', "1 teos"). The
   shared-works block (works of one series sharing their own film) keeps its list; merged into the series' own block, only
   those shared works are listed. Filters still use the works' authors, genres and years.
-- **Series cover:** a series block shows the cover of the series' first book that has one (lowest year, then series order,
-  then id; sub-series included), as a work's cover (alt text the series name, opens the gallery); the grey box only when no
-  book has a cover. Story rows and works without covers unchanged.
+- **Series cover:** a series block shows the cover of the first book in the series that has one (2026-12-08, owner: the
+  series' own books by series order, 0 first, then year, then id; a sub-series' books only when none of its own has a
+  cover), as a work's cover (alt text the series name, opens the gallery); the grey box only when no book has a cover.
+- **Story rows** (2026-12-08, owner: the grey box looked like a failed image): a framed box with a page icon (a sheet with
+  text lines, the TV icon's line weight), hidden from screen readers (the row says "novelli"). Works without covers keep
+  the grey box.
 
 ## Not now
 

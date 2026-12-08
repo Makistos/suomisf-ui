@@ -334,6 +334,10 @@ test.describe('Sovitukset page', () => {
         const row = story(page);
         await expect(row.getByRole('link', { name: STORY_TITLE })).toHaveAttribute('href', `/shorts/${STORY}`);
         await expect(row.locator('.sv-meta')).toHaveText('1982 · novelli');
+        // a story has no cover: a page icon, not the grey box of a missing image (owner, 2026-12-08)
+        await expect(row.locator('.sv-story-thumb svg')).toBeVisible();
+        await expect(row.locator('.sv-story-thumb')).toHaveAttribute('aria-hidden', 'true');
+        await expect(row.locator('.sv-thumb.sv-none')).toHaveCount(0);
         await expect(row.locator('.sv-coll')).toHaveText('Kokoelmissa: Kauhun vuodenajat 1982');
         await expect(row.locator('.sv-coll').getByRole('link', { name: 'Kauhun vuodenajat' })).toHaveAttribute('href', `/works/${COLLECTION}`);
         await expect(row.locator('.sv-line')).toHaveText([FILM_TEXT]);

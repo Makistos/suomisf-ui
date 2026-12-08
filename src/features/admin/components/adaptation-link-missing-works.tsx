@@ -8,7 +8,8 @@ import { WorkResultList } from "./work-result-list";
 
 /**
  * Sovitukset (docs/ui-redesign/pages/sovitukset.md): random works tagged elokuva or tv-sarja that have no TMDb, IMDb or
- * Wikidata link, so their Sovitukset section stays empty until one is added (missing_fields "adaptation_link").
+ * Wikidata link, so their Sovitukset section stays empty until one is added (missing_fields "adaptation_link"); a work
+ * whose book series (or one above it) has such a link is left out, as the series' adaptation shows on its page.
  */
 export const AdaptationLinkMissingWorks = () => {
     const user = useMemo(() => getCurrenUser(), []);
@@ -33,7 +34,7 @@ export const AdaptationLinkMissingWorks = () => {
     return (
         <div>
             <p className="mt-0 mb-3 text-color-secondary">
-                Teokset, joilla on asiasana elokuva tai tv-sarja mutta ei TMDb-, IMDb- eikä Wikidata-linkkiä.
+                Teokset, joilla on asiasana elokuva tai tv-sarja mutta ei TMDb-, IMDb- eikä Wikidata-linkkiä, ei teoksella eikä sen kirjasarjalla (tai sarjalla, johon se kuuluu).
                 Linkin lisääminen tuo sovituksen tiedot teoksen sivulle ja Sovitukset-sivulle.
             </p>
             <div className="flex align-items-end gap-3 flex-wrap mb-4">

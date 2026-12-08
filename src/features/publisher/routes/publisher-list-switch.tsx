@@ -9,7 +9,7 @@ const PublisherListNew = lazy(() => import("../list/publisher-list-new").then(m 
 
 /** /publishers: the current publisher list, or for admins who chose it the new one under trial. */
 export const PublisherListSwitch = () => (
-    <PageVersionSwitch storageKey={PUBLISHERS_PAGE_VERSION_KEY} pageName="kustantajasivu" current={<PublisherListPage />} next={<PublisherListNew />} />
+    <PageVersionSwitch storageKey={PUBLISHERS_PAGE_VERSION_KEY} current={<PublisherListPage />} next={<PublisherListNew />} />
 );
 
 export default PublisherListSwitch;

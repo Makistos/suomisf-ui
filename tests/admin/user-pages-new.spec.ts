@@ -4,7 +4,6 @@ import { expectAccessible } from '../fixtures/axe';
 
 // The new profile, user list and admin page (docs/ui-redesign/pages/users-admin.md, identity style) under trial. The profile's
 // lists come from GET /api/users/:id/books, paged on the server. User 2 has a large collection in the test data.
-const profile = (page: Page) => page.locator('[data-profile-page="uusi"]');
 const rows = (page: Page) => page.locator('.usr-table tbody tr');
 
 async function open(page: Page, key: 'profile' | 'users' | 'admin', url: string) {
@@ -12,21 +11,6 @@ async function open(page: Page, key: 'profile' | 'users' | 'admin', url: string)
     await page.evaluate(k => localStorage.setItem(`suomisf.${k}PageVersion`, 'uusi'), key);
     await page.goto(url);
 }
-
-test('the switch buttons and Shift+U swap each page on its own', async ({ adminPage: page }) => {
-    await page.goto('/users/2');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi profiilisivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(profile(page)).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/users');
-    await expect(toggle).toHaveText('Uusi käyttäjäluettelo', { timeout: 20000 });
-    await page.goto('/admin');
-    await expect(toggle).toHaveText('Uusi ylläpitosivu', { timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('[data-admin-page="uusi"]')).toBeVisible({ timeout: 20000 });
-});
 
 test('the profile: facts and tab counts from the API; the collection 25 a page with written-out printings and prices in words', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/users/2/books?')).then(r => r.json());

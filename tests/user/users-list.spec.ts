@@ -10,7 +10,7 @@ test('user menu opens the user list, which links to user pages', async ({ userPa
     await expect(userPage).toHaveURL(/\/users$/);
     await expect(userPage.getByRole('heading', { name: 'Käyttäjät' })).toBeVisible();
 
-    for (const header of ['Nimi', 'Rooli', 'Omistaa', 'Toivelista', 'Luettu']) {
+    for (const header of ['Nimi', 'Kokoelma', 'Muistilista', 'Luetut']) {
         await expect(userPage.getByRole('columnheader', { name: header })).toBeVisible();
     }
 
@@ -23,9 +23,9 @@ test('user menu opens the user list, which links to user pages', async ({ userPa
     await expect(userRow.getByText('Ylläpitäjä')).toHaveCount(0);
 
     // The search narrows the list by name.
-    await userPage.getByRole('textbox', { name: 'Hae käyttäjää nimellä' }).fill('Test Admin');
+    await userPage.getByRole('searchbox', { name: 'Nimi' }).fill('Test Admin');
     await expect(userPage.getByRole('link', { name: 'Test User', exact: true })).toHaveCount(0);
-    await userPage.getByRole('textbox', { name: 'Hae käyttäjää nimellä' }).fill('');
+    await userPage.getByRole('searchbox', { name: 'Nimi' }).fill('');
 
     const userId = await userPage.evaluate(() => JSON.parse(localStorage.getItem('user') || '{}').id);
     await userPage.getByRole('link', { name: 'Test User', exact: true }).click();

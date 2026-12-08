@@ -9,5 +9,5 @@ const SearchResultsNew = lazy(() => import("../new/search-results-new").then(m =
 
 /** /search: the current results page, or for admins who chose it the new one under trial. The menu's search box is public. */
 export const SearchSwitch = () => (
-    <PageVersionSwitch storageKey={SEARCH_PAGE_VERSION_KEY} pageName="hakusivu" current={<SearchResultsPage />} next={<SearchResultsNew />} />
+    <PageVersionSwitch storageKey={SEARCH_PAGE_VERSION_KEY} current={<SearchResultsPage />} next={<SearchResultsNew />} />
 );

@@ -9,7 +9,7 @@ const PersonPageNew = lazy(() => import("../new/person-page-new").then(m => ({ d
 
 /** The /people/:id route: the current person page, or for admins who chose it the new one under trial. */
 export const PersonPageSwitch = ({ id }: { id: string | null }) => (
-    <PageVersionSwitch storageKey={PERSON_PAGE_VERSION_KEY} pageName="henkilösivu"
+    <PageVersionSwitch storageKey={PERSON_PAGE_VERSION_KEY}
         current={<PersonPage id={id} />}
         next={<PersonPageNew id={id} />} />
 );

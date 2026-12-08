@@ -1,6 +1,8 @@
 import { test, expect } from '../fixtures/guard';
+import { test as oldTest } from '../fixtures/old-pages';
 
-test('Stats page renders every tab without errors', async ({ page }) => {
+// the old page (admins' Shift+U)
+oldTest('Stats page renders every tab without errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 

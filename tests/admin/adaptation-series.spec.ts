@@ -14,7 +14,7 @@ const FILM_TEXT = /Spiderwickin kronikat \(The Spiderwick Chronicles\)\s*·\s*Ma
 const TMDB = 'https://www.themoviedb.org/movie/8204';
 const IMDB = 'https://www.imdb.com/title/tt0416236/';
 
-async function version(page: Page, key: 'suomisf.workPageVersion' | 'suomisf.bookseriesPageVersion', value: 'uusi' | 'nykyinen') {
+async function version(page: Page, key: 'suomisf.workPageVersion' | 'suomisf.bookseriesPageVersion', value: 'uusi' | 'vanha') {
     await page.goto('/faq');
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
 }
@@ -39,7 +39,7 @@ test.describe('series page', () => {
     });
 
     test('old page: the Sovitukset tab, and the SpeedDial items', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.bookseriesPageVersion', 'nykyinen');
+        await version(page, 'suomisf.bookseriesPageVersion', 'vanha');
         await page.goto(`/bookseries/${SERIES}`);
         await expect(page.locator('main.bookseries-page h1')).toBeVisible({ timeout: 20000 });
         // the adaptation links are in the Sovitukset tab, not in the link list
@@ -164,7 +164,7 @@ test.describe('work pages', () => {
     }
 
     test('old work page: the Sovitukset tab names the series', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'nykyinen');
+        await version(page, 'suomisf.workPageVersion', 'vanha');
         await page.goto(`/works/${SUB_SERIES_WORK}`);
         await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
         await expect(page.locator('.sv-embed .sv-line')).toHaveText([new RegExp(`${FILM_TEXT.source}[\\s\\S]*Kirjasarjan sovitus: Spiderwickin kronikat`)]);

@@ -207,7 +207,7 @@ test('old work page: the SpeedDial has Muokkaa sovituksia', async ({ adminPage: 
     await page.route('**/api/works/2949/adaptations/edit', (route: Route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([FILM]) }));
     await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'nykyinen'));
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'vanha'));
     await page.goto('/works/2949');
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await page.locator('a.p-speeddial-action[aria-label="Muokkaa sovituksia"]').click();

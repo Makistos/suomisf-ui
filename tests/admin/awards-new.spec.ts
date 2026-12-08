@@ -19,22 +19,6 @@ async function openNew(page: Page, query = '') {
     return data;
 }
 
-test('the switch button and Shift+U swap the award list, apart from the award page\'s choice', async ({ adminPage: page }) => {
-    await page.goto('/awards');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi palkintoluettelo', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/awards/2');
-    await expect(page.locator('main.award-page h1')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/awards');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.all-content h1.maintitle', { hasText: 'Palkinnot' })).toBeVisible({ timeout: 20000 });
-});
-
 test('domestic and foreign tables with years, winners and categories from the list; the caveat as a note', async ({ adminPage: page }) => {
     const data = await openNew(page);
     const domestic = data.filter(a => a.domestic).length;

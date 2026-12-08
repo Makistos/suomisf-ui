@@ -12,7 +12,7 @@ import { GlobalToastProvider } from './components/global-toast';
 import { LoadError } from './components/load-error';
 import reportWebVitals from './reportWebVitals';
 import HomeAlt from './home-alt';
-// Admins can switch to the new front page under trial (Shift+U); everyone else gets the current one.
+// The new front page for everyone; admins can switch to the old one (Shift+U).
 import FrontPageSwitch from './features/front/front-page-switch';
 
 // Every route other than the shell (App) and the landing page (HomeAlt,
@@ -25,7 +25,7 @@ const MagazinePageSwitch = lazy(() => import('./features/magazine/routes/magazin
 const IssuePageSwitch = lazy(() => import('./features/magazine/routes/magazine-switches').then(m => ({ default: m.IssuePageSwitch })));
 const PeoplePageSwitch = lazy(() => import('./features/person/routes/people-page-switch').then(m => ({ default: m.PeoplePageSwitch })));
 const PersonPageSwitch = lazy(() => import('./features/person').then(m => ({ default: m.PersonPageSwitch })));
-// Admins can switch to the new work page under trial (Shift+U); everyone else gets the current one.
+// The new work page for everyone; admins can switch to the old one (Shift+U).
 const WorkPageSwitch = lazy(() => import('./features/work').then(m => ({ default: m.WorkPageSwitch })));
 const MyFeedbackPage = lazy(() => import('./features/feedback/my-feedback-page').then(m => ({ default: m.MyFeedbackPage })));
 const SovituksetPage = lazy(() => import('./features/adaptations/sovitukset-page').then(m => ({ default: m.SovituksetPage })));

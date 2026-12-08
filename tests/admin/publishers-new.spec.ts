@@ -33,18 +33,6 @@ async function openNew(page: Page, query = '') {
 }
 const names = (page: Page) => page.locator('.pl-table tbody .pl-name > a').allInnerTexts();
 
-test('the switch button and Shift+U swap the publisher list, apart from the other pages\' choices', async ({ adminPage: page }) => {
-    await page.goto('/publishers');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi kustantajasivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen kustantajasivu');
-    expect(await page.evaluate(() => localStorage.getItem('suomisf.bookindexPageVersion'))).not.toBe('uusi');
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByText(/Kustantajia yhteensä: \d+/)).toBeVisible({ timeout: 20000 });
-});
-
 test('every publisher is listed with the total, the five biggest, edition counts, years and full names', async ({ adminPage: page }) => {
     const all = await openNew(page);
     await expect(rows(page)).toHaveCount(all.length);

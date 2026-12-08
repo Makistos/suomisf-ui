@@ -26,34 +26,6 @@ async function openNew(page: Page, id: number, query = '') {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap between the current and the new page, and the choice stays', async ({ adminPage: page }) => {
-    await page.goto(`/people/${LE_GUIN}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi henkilösivu', { timeout: 20000 });
-    await expect(toggle).toHaveAttribute('aria-keyshortcuts', 'Shift+U');
-    await expect(page.locator('main.person-page')).toBeVisible();
-
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen henkilösivu');
-
-    // Stays on another person and after a reload.
-    await page.goto(`/people/${MAKELA}`);
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.reload();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-
-    // The hotkey goes back...
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.person-page')).toBeVisible({ timeout: 20000 });
-    await expect(newPage(page)).toHaveCount(0);
-    // ...but does nothing while typing in a field (the menu's search box).
-    await page.getByPlaceholder('Etsi').first().focus();
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.person-page')).toBeVisible();
-    await expect(newPage(page)).toHaveCount(0);
-});
-
 test('Le Guin: record, counts and roles from her own contributions', async ({ adminPage: page }) => {
     await openNew(page, LE_GUIN);
     await expect(page.getByRole('heading', { level: 1, name: 'Ursula K. Le Guin' })).toBeVisible();

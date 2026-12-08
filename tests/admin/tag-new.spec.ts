@@ -19,23 +19,6 @@ async function openNew(page: Page, id = KYBERPUNK, query = '') {
 const tagData = (page: Page, id = KYBERPUNK) =>
     page.waitForResponse(r => new URL(r.url()).pathname.endsWith(`/api/tags/${id}`)).then(r => r.json());
 
-test('the switch button and Shift+U swap the tag page, apart from the list\'s choice', async ({ adminPage: page }) => {
-    await page.goto(`/tags/${KYBERPUNK}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi asiasanan sivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen asiasanan sivu');
-    await page.waitForLoadState('networkidle');
-    await page.goto('/tags');
-    await expect(page.locator('h1.maintitle', { hasText: 'Asiasanat' })).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto(`/tags/${KYBERPUNK}`);
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.sftag-page h1')).toBeVisible({ timeout: 20000 });
-});
-
 test('kyberpunk: name, type, counts as on the current page, tabs with counts, its group in the crumbs', async ({ adminPage: page }) => {
     const response = tagData(page);
     await openNew(page);

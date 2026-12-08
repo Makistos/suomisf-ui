@@ -35,28 +35,6 @@ async function openNew(page: Page, path: string) {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the work page, apart from the person page choice', async ({ adminPage: page }) => {
-    await page.goto(`/works/${LE_GUIN}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi teossivu', { timeout: 20000 });
-    await expect(toggle).toHaveAttribute('aria-keyshortcuts', 'Shift+U');
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen teossivu');
-    await page.reload();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-
-    // The person page keeps its own choice.
-    await page.goto('/people/2435');
-    await expect(page.locator('main.person-page')).toBeVisible({ timeout: 20000 });
-
-    await page.goto(`/works/${LE_GUIN}`);
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.work-page')).toBeVisible({ timeout: 20000 });
-    await expect(newPage(page)).toHaveCount(0);
-});
-
 test('Le Guin: the catalogue record, awards, series order and subject headings', async ({ adminPage: page }) => {
     await openNew(page, `/works/${LE_GUIN}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Pimeyden vasen käsi' })).toBeVisible();

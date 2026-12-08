@@ -1,9 +1,13 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { selectOption } from '../fixtures/dropdown';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const dialAction = (page: Page, label: string) =>
     page.locator(`a.p-speeddial-action[aria-label="${label}"]`);
+
+// tests of the old pages (admins can still switch to them with Shift+U)
+test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
 
 test('admin can create a new short story via the work shorts picker', async ({ adminPage }) => {
     const title = `E2E_TEST_short_${Date.now()}`;

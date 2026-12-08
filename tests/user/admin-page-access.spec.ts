@@ -17,6 +17,6 @@ test('an anonymous visitor cannot use the admin page', async ({ page }) => {
 test('the profile page no longer has the incomplete-work search', async ({ userPage }) => {
     const id = await userPage.evaluate(() => JSON.parse(localStorage.getItem('user') ?? '{}').id);
     await userPage.goto(`/users/${id}`);
-    await expect(userPage.getByRole('button', { name: 'Omistetut' })).toBeVisible({ timeout: 20000 });
+    await expect(userPage.getByRole('tab', { name: /^Kokoelma/ })).toBeVisible({ timeout: 20000 });
     await expect(userPage.getByRole('button', { name: 'Satunnainen keskeneräinen teos' })).toHaveCount(0);
 });

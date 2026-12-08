@@ -19,23 +19,6 @@ async function openNew(page: Page, query = '') {
     return data;
 }
 
-test('the switch button and Shift+U swap the magazine list, apart from the magazine page\'s choice', async ({ adminPage: page }) => {
-    await page.goto('/magazines');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi lehtiluettelo', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen lehtiluettelo');
-    await page.waitForLoadState('networkidle');
-    await page.goto('/magazines/47');
-    await expect(page.locator('main.magazine-page h1')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/magazines');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.all-content h1.title', { hasText: 'Lehdet' })).toBeVisible({ timeout: 20000 });
-});
-
 test('every magazine with its type, years and issue count; the header counts the catalogued ones', async ({ adminPage: page }) => {
     const data = await openNew(page);
     const catalogued = data.filter(m => m.issues.length > 0).length;

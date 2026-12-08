@@ -1,5 +1,6 @@
 import { Page, Request } from '@playwright/test';
 import { test, expect } from '../fixtures/auth';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
 
@@ -46,6 +47,9 @@ const saveAndCheckDate = async (page: Page, workId: number, button: string) => {
     expect(new Date(after!).getTime()).toBeGreaterThan(before ? new Date(before).getTime() : 0);
     return body;
 };
+
+// tests of the old pages (admins can still switch to them with Shift+U)
+test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
 
 test('admin imports Kirjasampo tags, choosing a type and skipping one', async ({ adminPage, page }) => {
     const stamp = Date.now();
@@ -118,8 +122,10 @@ test('admin imports Kirjasampo tags, choosing a type and skipping one', async ({
     const today = new Date().toLocaleDateString('fi-FI');
     await expect(adminPage.getByText(`Tuotu Kirjasammosta ${today}`)).toBeVisible();
 
+    // a visitor (the new work page) sees the tags but not the import date
     await page.goto(`/works/${WORK_ID}`);
-    await expect(page.getByRole('heading', { name: 'Asiasanat' })).toBeVisible({ timeout: 20000 });
+    await page.getByRole('button', { name: 'Asiasanat ja kuvaus' }).click({ timeout: 20000 });
+    await expect(page.getByRole('link', { name: added })).toBeVisible();
     await expect(page.getByText('Tuotu Kirjasammosta')).toHaveCount(0);
 });
 

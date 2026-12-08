@@ -12,17 +12,6 @@ async function openNew(page: Page, url = '/faq') {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the FAQ page', async ({ adminPage: page }) => {
-    await page.goto('/faq');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi tietosivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole('heading', { name: 'Tietoja sivustosta', level: 1 })).toBeVisible();
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('heading', { name: 'UKK' })).toBeVisible({ timeout: 20000 });
-});
-
 test('every question in the list links to its answer, and every answer has text', async ({ adminPage: page }) => {
     await openNew(page);
     const links = page.getByRole('navigation', { name: 'Kysymykset' }).getByRole('link');

@@ -13,16 +13,6 @@ async function openNew(page: Page, query = '') {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the statistics page', async ({ adminPage: page }) => {
-    await page.goto('/stats');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi tilastosivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('heading', { name: 'Tilastoja' })).toBeVisible({ timeout: 20000 });
-});
-
 test('every tab opens from its button and from the URL, and shows its statistics; the admin tabs are there', async ({ adminPage: page }) => {
     await openNew(page);
     const tabs = page.getByRole('tablist', { name: 'Tilastojen aiheet' }).getByRole('tab');

@@ -13,13 +13,13 @@ const AdminPageNew = lazy(() => import("@features/admin/new/admin-page-new").the
 
 /** /users/:id: the current profile, or for admins who chose it the new one under trial. */
 export const ProfilePageSwitch = () => (
-    <PageVersionSwitch storageKey={PROFILE_PAGE_VERSION_KEY} pageName="profiilisivu" current={<ProfilePage id={null} />} next={<ProfilePageNew />} />
+    <PageVersionSwitch storageKey={PROFILE_PAGE_VERSION_KEY} current={<ProfilePage id={null} />} next={<ProfilePageNew />} />
 );
 /** /users */
 export const UsersPageSwitch = () => (
-    <PageVersionSwitch storageKey={USERS_PAGE_VERSION_KEY} pageName="käyttäjäluettelo" current={<UsersPage />} next={<UsersPageNew />} />
+    <PageVersionSwitch storageKey={USERS_PAGE_VERSION_KEY} current={<UsersPage />} next={<UsersPageNew />} />
 );
 /** /admin */
 export const AdminPageSwitch = () => (
-    <PageVersionSwitch storageKey={ADMIN_PAGE_VERSION_KEY} pageName="ylläpitosivu" current={<AdminPage />} next={<AdminPageNew />} />
+    <PageVersionSwitch storageKey={ADMIN_PAGE_VERSION_KEY} current={<AdminPage />} next={<AdminPageNew />} />
 );

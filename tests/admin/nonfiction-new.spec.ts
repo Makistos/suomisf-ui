@@ -17,24 +17,6 @@ async function openNew(page: Page, query = '') {
     await expect(count(page)).toContainText(/teos/, { timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the non-fiction page, apart from the book index\'s choice', async ({ adminPage: page }) => {
-    await page.goto('/nonfiction');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi tietokirjasivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen tietokirjasivu');
-    await page.waitForLoadState('networkidle');
-    await page.goto('/bookindex');
-    await expect(page.getByRole('heading', { name: 'Kirjatietokanta' })).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto('/nonfiction');
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('h1.title', { hasText: 'Tietokirjat' })).toBeVisible({ timeout: 20000 });
-    await expect(newPage(page)).toHaveCount(0);
-});
-
 test('lists only non-fiction, one page from the server, with no type filter', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/bookindex?') && r.url().includes('type=4'));
     await openNew(page, '?tyyppi=romaani');

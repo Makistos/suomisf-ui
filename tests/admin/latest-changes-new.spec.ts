@@ -3,27 +3,12 @@ import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
 // The new latest additions and changes pages (docs/ui-redesign/pages/latest-changes.md, identity style) under trial.
-const latest = (page: Page) => page.locator('[data-latest-page="uusi"]');
-const changes = (page: Page) => page.locator('[data-changes-page="uusi"]');
 
 async function open(page: Page, key: 'latest' | 'changes', url: string) {
     await page.goto('/faq');
     await page.evaluate(k => localStorage.setItem(`suomisf.${k}PageVersion`, 'uusi'), key);
     await page.goto(url);
 }
-
-test('the switch buttons and Shift+U swap each page; the two pages link to each other', async ({ adminPage: page }) => {
-    await page.goto('/latest');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi uusimpien sivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(latest(page)).toBeVisible({ timeout: 20000 });
-    await page.getByRole('navigation', { name: 'Uusimmat ja muutokset' }).getByRole('link', { name: 'Muutokset' }).click();
-    await expect(page).toHaveURL(/\/changes$/);
-    await expect(toggle).toHaveText('Uusi muutossivu', { timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(changes(page)).toBeVisible({ timeout: 20000 });
-});
 
 test('latest works newest first, 20 at a time; "Näytä seuraavat 20" adds 20', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/bookindex?') && r.url().includes('sort=added')).then(r => r.json());

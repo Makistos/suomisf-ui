@@ -9,7 +9,7 @@ const ShortPageNew = lazy(() => import("../new/short-page-new").then(m => ({ def
 
 /** /shorts/:id: the current short story page, or for admins who chose it the new one under trial. */
 export const ShortPageSwitch = () => (
-    <PageVersionSwitch storageKey={SHORT_PAGE_VERSION_KEY} pageName="novellisivu"
+    <PageVersionSwitch storageKey={SHORT_PAGE_VERSION_KEY}
         current={<ShortPage id={null} />}
         next={<ShortPageNew />} />
 );

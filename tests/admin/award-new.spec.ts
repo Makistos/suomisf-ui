@@ -14,16 +14,6 @@ async function openNew(page: Page, id = 2, query = '') {
     return response;
 }
 
-test('the switch button and Shift+U swap the award page', async ({ adminPage: page }) => {
-    await page.goto('/awards/2');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi palkintosivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.award-page h1')).toBeVisible({ timeout: 20000 });
-});
-
 test('Hugo: type, facts from its winners, clamped description, the caveat, links and the import source', async ({ adminPage: page }) => {
     const data = await openNew(page);
     const years = data.winners.map((w: { year: number }) => w.year);

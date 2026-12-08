@@ -11,9 +11,9 @@ const ChangesPageNew = lazy(() => import("../new/changes-page-new").then(m => ({
 
 /** /latest: the current page, or for admins who chose it the new one under trial. */
 export const LatestSwitch = () => (
-    <PageVersionSwitch storageKey={LATEST_PAGE_VERSION_KEY} pageName="uusimpien sivu" current={<LatestAdditions />} next={<LatestPageNew />} />
+    <PageVersionSwitch storageKey={LATEST_PAGE_VERSION_KEY} current={<LatestAdditions />} next={<LatestPageNew />} />
 );
 /** /changes */
 export const ChangesSwitch = () => (
-    <PageVersionSwitch storageKey={CHANGES_PAGE_VERSION_KEY} pageName="muutossivu" current={<Changes />} next={<ChangesPageNew />} />
+    <PageVersionSwitch storageKey={CHANGES_PAGE_VERSION_KEY} current={<Changes />} next={<ChangesPageNew />} />
 );

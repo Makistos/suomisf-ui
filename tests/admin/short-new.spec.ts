@@ -15,25 +15,6 @@ async function openNew(page: Page, id: number) {
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
 
-test('the switch button and Shift+U swap the short story page, apart from the other pages\' choices', async ({ adminPage: page }) => {
-    await page.goto(`/shorts/${POE}`);
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi novellisivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await expect(toggle).toHaveText('Nykyinen novellisivu');
-    // Each page finishes loading before the next: Firefox reports requests cut off by navigation as uncaught errors.
-    await page.waitForLoadState('networkidle');
-    await page.goto('/works/3984');
-    await expect(page.locator('main.work-page')).toBeVisible({ timeout: 20000 });
-    await page.waitForLoadState('networkidle');
-    await page.goto(`/shorts/${OMELAS}`);
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.getByRole('tab', { name: 'Julkaisut' })).toBeVisible({ timeout: 20000 });
-    await expect(newPage(page)).toHaveCount(0);
-});
-
 test('Poe: the record, and one row per book with its printing years', async ({ adminPage: page }) => {
     await openNew(page, POE);
     await expect(page.getByRole('navigation', { name: 'Murupolku' }).getByRole('link', { name: 'Novellit ja artikkelit', exact: true }))

@@ -1,5 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
 
@@ -38,6 +39,9 @@ const listedWorkIds = async (page: Page, title: string) => {
         links => links.map(a => a.getAttribute('href') ?? ''));
     return hrefs.map(href => Number(href.replace('/works/', '')));
 };
+
+// tests of the old pages (admins can still switch to them with Shift+U)
+test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'admin'); });
 
 test('the admin page opens from the Ylläpito menu', async ({ adminPage }) => {
     await adminPage.goto('/');

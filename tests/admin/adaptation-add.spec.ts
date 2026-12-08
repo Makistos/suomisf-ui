@@ -152,7 +152,7 @@ test('old work page: the SpeedDial has Lisää sovitus', async ({ adminPage: pag
     const sent: { qid: string; save: boolean }[] = [];
     await answerAdd(page, 2949, sent);
     await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'nykyinen'));
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'vanha'));
     await page.goto('/works/2949');
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await page.locator('a.p-speeddial-action[aria-label="Lisää sovitus"]').click();

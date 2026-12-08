@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { selectOption } from '../fixtures/dropdown';
+import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
 // "Vihreä matka": one edition, so the page has a single price button.
@@ -24,6 +25,10 @@ async function openWork(page: Page) {
 // The shop search and the price fetch would reach the shops' sites, so
 // those two calls are answered here; linking the product and saving the
 // fetched price go to the backend as usual.
+
+// tests of the old pages (admins can still switch to them with Shift+U)
+test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
+
 test('admin links a shop product, fetches its price and saves it', async ({ adminPage }) => {
     const edition = await getEdition();
     const stamp = Date.now();

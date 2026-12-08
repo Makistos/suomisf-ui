@@ -15,16 +15,6 @@ async function openNew(page: Page, id = 47, query = '') {
     return response;
 }
 
-test('the switch button and Shift+U swap the magazine page', async ({ adminPage: page }) => {
-    await page.goto('/magazines/47');
-    const toggle = page.getByTestId('page-version');
-    await expect(toggle).toHaveText('Uusi lehden sivu', { timeout: 20000 });
-    await toggle.click();
-    await expect(newPage(page)).toBeVisible({ timeout: 20000 });
-    await page.keyboard.press('Shift+KeyU');
-    await expect(page.locator('main.magazine-page h1')).toBeVisible({ timeout: 20000 });
-});
-
 test('Tähtivaeltaja: type, linked publisher, issues and years, its current editor, the homepage with its address', async ({ adminPage: page }) => {
     const data = await openNew(page);
     await expect(newPage(page).locator('h1')).toHaveText('Tähtivaeltaja');

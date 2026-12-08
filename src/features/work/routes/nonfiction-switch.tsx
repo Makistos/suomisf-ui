@@ -9,7 +9,7 @@ const BookIndexNew = lazy(() => import("../bookindex/book-index-new").then(m => 
 
 /** /nonfiction: the current list of every non-fiction book, or for admins who chose it the new paged book index for non-fiction. */
 export const NonfictionSwitch = () => (
-    <PageVersionSwitch storageKey={NONFICTION_PAGE_VERSION_KEY} pageName="tietokirjasivu" current={<WorksByType worktype="4" />}
+    <PageVersionSwitch storageKey={NONFICTION_PAGE_VERSION_KEY} current={<WorksByType worktype="4" />}
         next={<BookIndexNew kind="tietokirjat" />} />
 );
 

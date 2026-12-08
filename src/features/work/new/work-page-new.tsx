@@ -43,6 +43,7 @@ import { CoverGallery, type CoverGalleryHandle } from "./cover-gallery";
 import { CoverPicker } from "./cover-picker";
 import { useCoverTools } from "./cover-tools";
 import { WorkAdminTools } from "./work-admin-tools";
+import { showsOriginal } from "@utils/original-title";
 
 const storage = () => {
     try { return window.localStorage; } catch { return null; }
@@ -211,7 +212,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
     const awards = [...(work.awards ?? [])].sort((a, b) => Number(a.year) - Number(b.year));
     const people = appearsIn(work.contributions);
     // The original title under the Finnish one; language and year are a fact row (originFact).
-    const foreign = isForeign(work) && work.orig_title && work.orig_title !== work.title;
+    const foreign = isForeign(work) && showsOriginal(work.orig_title, work.title, work.language_name?.id);
     const anthologyAuthor = authors[0];
     const hasStories = (work.stories?.length ?? 0) > 0;
     const crumbAuthors = authors.map(naming).join(", ");

@@ -29,6 +29,7 @@ import { AddAdaptationButton } from "../../adaptations/add-adaptation-dialog";
 import { EditAdaptationsButton } from "../../adaptations/edit-adaptations-dialog";
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import type { AdaptationOwner } from "../../adaptations/types";
+import { showsOriginal } from "@utils/original-title";
 
 const FINNISH = 7;
 type Brief = { id: number; name: string; alt_name?: string | null };
@@ -112,7 +113,7 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
     const byline = writers.length ? writers : editors;
     const translators = peopleIn(short, 2);
     const people = appearsIn(removeDuplicateContributions(short.contributors ?? []));
-    const foreign = short.lang?.id !== FINNISH && !!short.orig_title && short.orig_title !== short.title;
+    const foreign = short.lang?.id !== FINNISH && showsOriginal(short.orig_title, short.title, short.lang?.id);
     const awards = [...(short.awards ?? [])].sort((a, b) => Number(a.year) - Number(b.year));
     const subjects = tagsByType(short.tags);
     const rows = publicationRows(short);

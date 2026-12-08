@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { printingLabel, printingLines } from "./bookindex-state";
+import { showsOriginal } from "@utils/original-title";
 
 // The agreed book-list row (owner, 2026-11-26), shared by every page that lists works: the book index, /nonfiction, tag pages.
 
@@ -17,6 +18,8 @@ export interface IndexRow {
     title: string;
     subtitle: string | null;
     orig_title: string | null;
+    /** Original language id. */
+    language: number | null;
     pubyear: number | null;
     author_str: string | null;
     type: number;
@@ -71,7 +74,7 @@ const Publication = ({ e, translators }: { e: IndexEdition; translators: boolean
 export const WorkRow = ({ w, showAuthor, note, lead, hideSeries = false }: { w: IndexRow; showAuthor: boolean; note?: ReactNode; lead?: ReactNode; hideSeries?: boolean }) => {
     const [firstLine, ...rest] = printingLines(w.editions);
     const first = firstLine?.edition;
-    const foreign = !!w.orig_title && w.orig_title !== w.title;
+    const foreign = showsOriginal(w.orig_title, w.title, w.language);
     return (
         <li className="bn-row">
             <div className="bn-row-main">

@@ -1,3 +1,4 @@
+import { showsOriginal } from "@utils/original-title";
 // One printing a row: the publisher page's edition list (owner, 2026-11-26: a publisher publishes editions, not works).
 // Shared so other edition lists (a publisher's series, a person's translations) can use the same rows.
 
@@ -17,7 +18,7 @@ export interface EditionRow {
     publisher?: { id: number; name: string } | null;
     translators: PersonBrief[];
     work: {
-        id: number; title: string; orig_title: string | null; pubyear: number | null; author_str: string | null; type: number;
+        id: number; title: string; orig_title: string | null; language: number | null; pubyear: number | null; author_str: string | null; type: number;
         authors: PersonBrief[]; genres: { id: number; abbr: string; name: string }[];
         /** The work's book series, "Maameren tarinat 1" (owner, 2026-11-27: the list lacked it). */
         bookseries?: { id: number; name: string; partof: { id: number; name: string } | null } | null;
@@ -35,8 +36,8 @@ export const printingNote = (e: Pick<EditionRow, "version" | "editionnum">) => {
     return [version, printing].filter(Boolean).join(", ");
 };
 
-/** A translation: the original title differs from the work's Finnish one (the old list's isForeign). */
-export const isForeign = (e: EditionRow) => !!e.work?.orig_title && e.work.orig_title !== e.work.title;
+/** A translation whose original title is worth showing (see showsOriginal). */
+export const isForeign = (e: EditionRow) => !!e.work && showsOriginal(e.work.orig_title, e.work.title, e.work.language);
 
 /** Consecutive rows of the same year, in the order the server sorted them; the key carries the position. */
 export const yearGroups = (rows: EditionRow[]) =>

@@ -6,6 +6,7 @@ import type { User } from "@features/user/types";
 import type { PersonBrief } from "@features/person/types";
 import { editionIsOwned } from "@features/edition/utils/edition-is-owned";
 import { editionIsWishlisted } from "@features/edition/utils/edition-is-wishlisted";
+import { showsOriginal } from "@utils/original-title";
 
 const AWARDS_SHOWN = 3;
 
@@ -20,7 +21,7 @@ export const authorsLine = (work: Work): { prefix: "" | "Toim. "; people: Person
     return writers.length > 0 ? { prefix: "", people: writers } : { prefix: "Toim. ", people: inRole(3) };
 };
 
-export const showOriginal = (work: Work): boolean => !!work.orig_title && work.orig_title !== work.title;
+export const showOriginal = (work: Work): boolean => showsOriginal(work.orig_title, work.title, work.language_name?.id);
 
 /** "Hugo 1970, Nebula 1970"; beyond three, "… ja 2 muuta". */
 export const awardsText = (awards: Awarded[] | undefined): string | null => {

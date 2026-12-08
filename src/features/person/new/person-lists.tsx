@@ -30,6 +30,7 @@ import type { Person } from "../types";
 import {
     filterRows, groupRows, sortRows, typeFacets, typeSlug, type ListRow, type ListState,
 } from "../utils/list-state";
+import { showsOriginal } from "@utils/original-title";
 
 export type Update = (changes: Partial<ListState>, options?: { replace?: boolean }) => void;
 
@@ -197,7 +198,7 @@ const bookRow = (entry: BookEntry): BookRow => {
     const w = entry.work;
     const years = entry.editions.map(e => Number(e.pubyear)).filter(Boolean);
     return {
-        id: w.id, title: w.title, origTitle: w.orig_title && w.orig_title !== w.title ? w.orig_title : "",
+        id: w.id, title: w.title, origTitle: showsOriginal(w.orig_title, w.title, w.language_name?.id) ? w.orig_title : "",
         origYear: w.pubyear || null, firstYear: years.length ? Math.min(...years) : null,
         type: w.work_type?.name ?? "", years, series: w.bookseries?.name ?? null, entry,
         genres: ((w.genres ?? []) as { abbr: string; name: string }[]).map(g => ({ abbr: g.abbr, name: g.name })),
@@ -453,7 +454,7 @@ const storyRow = (s: Short, credit?: Credit): StoryRow => {
     const own = Number(s.pubyear) || null;
     return {
         ...(credit ? { credit } : {}),
-        id: s.id, title: s.title, origTitle: s.orig_title && s.orig_title !== s.title ? s.orig_title : "",
+        id: s.id, title: s.title, origTitle: showsOriginal(s.orig_title, s.title, s.lang?.id) ? s.orig_title : "",
         origYear: own, firstYear: years.length ? Math.min(...years) : own, type: s.type?.name ?? "Muu",
         years: years.length ? years : own ? [own] : [], series: null, story: s,
     };

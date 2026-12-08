@@ -30,6 +30,7 @@ import type { Contribution } from "../../../types/contribution";
 import { IssueForm } from "../components/issue-form";
 import type { Issue } from "../types";
 import { contentGroups } from "../../magazine/new/magazine-state";
+import { showsOriginal } from "@utils/original-title";
 
 /** GET /api/issues/:id names its neighbours for the named previous / next (magazines.md). */
 type IssueData = Issue & { prev_cover_number?: string | null; next_cover_number?: string | null };
@@ -53,7 +54,7 @@ const People = ({ contributions }: { contributions: Contribution[] }) => (
 const ContentRow = ({ s, withType = false }: { s: Short; withType?: boolean }) => {
     const writers = (s.contributors ?? []).filter(c => c.role?.id === ContributionType.Kirjoittaja);
     const translators = (s.contributors ?? []).filter(c => c.role?.id === ContributionType.Kääntäjä);
-    const foreign = !!s.orig_title && s.orig_title !== s.title && s.lang?.id !== 7;
+    const foreign = s.lang?.id !== 7 && showsOriginal(s.orig_title, s.title, s.lang?.id);
     return (
         <tr>
             <td className="mg-c1">

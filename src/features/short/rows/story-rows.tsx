@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { byRole, matchesPerson, Person, personName, publishedIn, StoryRowData } from "./story-rows-utils";
+import { showsOriginal } from "@utils/original-title";
 
 const FINNISH = 7;
 
@@ -37,7 +38,7 @@ export const StoryRows = ({ shorts, showType, highlight, maxPlaces, note }: Prop
         {shorts.map(s => {
             const writers = byRole(s, 1);
             const translators = byRole(s, 2);
-            const foreign = !!s.orig_title && s.orig_title !== s.title && s.lang?.id !== FINNISH;
+            const foreign = s.lang?.id !== FINNISH && showsOriginal(s.orig_title, s.title, s.lang?.id);
             const places = publishedIn(s, maxPlaces);
             return (
                 <li className="sr-row" key={s.id}>

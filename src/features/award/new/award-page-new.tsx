@@ -16,6 +16,7 @@ import { AwardForm } from "../components/award-form";
 import { AwardImportDialog } from "../components/award-import-dialog";
 import type { Award, Awarded } from "../types";
 import { CAVEAT, naturalAuthors, naturalName, winnerGroups } from "./award-state";
+import { showsOriginal } from "@utils/original-title";
 
 type Winner = Omit<Awarded, "award">;
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
@@ -67,7 +68,7 @@ const WinnerCell = ({ w }: { w: Winner }) => {
 const originalTitle = (w: Winner) => {
     const item = w.work ? { title: w.work.title, orig: w.work.orig_title, lang: w.work.language_name?.id }
         : w.story ? { title: w.story.title, orig: w.story.orig_title, lang: w.story.lang?.id } : null;
-    return item && item.orig && item.orig !== item.title && item.lang !== FINNISH ? item.orig : "";
+    return item && item.lang !== FINNISH && showsOriginal(item.orig, item.title, item.lang) ? item.orig : "";
 };
 
 /** An award in the identity style, under trial for admins (awards.md). */

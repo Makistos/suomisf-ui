@@ -4,7 +4,7 @@ import { coverTiles, decadeGroups, EditionRow, printingNote, yearGroups, isForei
 
 const row = (id: number, pubyear: number | null, version: number | null, editionnum: number | null, extra: Partial<EditionRow> = {}): EditionRow => ({
     id, title: "Säätiö", subtitle: null, pubyear, version, editionnum, pubseries: null, pubseriesnum: null, translators: [],
-    work: { id: 1, title: "Säätiö", orig_title: "Foundation", pubyear: 1951, author_str: "Asimov, Isaac", type: 1, authors: [], genres: [] },
+    work: { id: 1, title: "Säätiö", orig_title: "Foundation", language: 1, pubyear: 1951, author_str: "Asimov, Isaac", type: 1, authors: [], genres: [] },
     cover: null, owned: false, wishlisted: false, ...extra,
 });
 
@@ -34,8 +34,13 @@ describe("yearGroups", () => {
 describe("isForeign", () => {
     it("is a translation when the original title differs from the work's", () => {
         expect(isForeign(row(1, 1976, 1, 1))).toBe(true);
-        expect(isForeign(row(1, 1976, 1, 1, { work: { ...row(1, 1, 1, 1).work!, orig_title: "Säätiö" } }))).toBe(false);
         expect(isForeign(row(1, 1976, 1, 1, { work: { ...row(1, 1, 1, 1).work!, orig_title: null } }))).toBe(false);
+    });
+    it("shows a translation's original title even when it equals the Finnish one", () => {
+        const same = { ...row(1, 1, 1, 1).work!, title: "Solaris", orig_title: "Solaris" };
+        expect(isForeign(row(1, 1976, 1, 1, { work: { ...same, language: 13 } }))).toBe(true);
+        expect(isForeign(row(1, 1976, 1, 1, { work: { ...same, language: 7 } }))).toBe(false);
+        expect(isForeign(row(1, 1976, 1, 1, { work: { ...same, language: null } }))).toBe(false);
     });
 });
 

@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('Nonfiction works list loads, and Kannet view lazy-loads cover images', async ({ page }) => {
     await page.goto('/nonfiction');

@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 import { Page } from '@playwright/test';
 
 // Links in the tab panel that is showing (inactive panels stay in the DOM).

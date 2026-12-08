@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('Short story page loads with all contributors listed', async ({ page }) => {
     await page.goto('/shorts/4985');

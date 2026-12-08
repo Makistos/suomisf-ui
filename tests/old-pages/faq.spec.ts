@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('FAQ page loads and has content', async ({ page }) => {
     // Navigate to FAQ page

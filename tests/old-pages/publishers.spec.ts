@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('Publishers page loads and displays data', async ({ page }) => {
     // Navigate to publishers page

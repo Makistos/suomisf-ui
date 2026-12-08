@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
+import { test as oldTest } from '../fixtures/old-pages';
 
 // Sovitukset (docs/ui-redesign/pages/sovitukset.md). Data: the E2E seed in the backend's tests/scripts/setup_e2e_db.py:
 // Dyyni (works 2949, 2950, 5332 of series 620) share the 1984 film and 5332 has the 2000 series; Hohto has the 1980 film
@@ -134,7 +135,8 @@ test('phone: no sideways scroll, filters in a sheet; axe light and dark', async 
 });
 
 // The old (current) work page: a Sovitukset tab when the work has adaptation lines.
-test('the old work page has a Sovitukset tab with the lines, only when there are any', async ({ page }) => {
+// the old page (admins' Shift+U)
+oldTest('the old work page has a Sovitukset tab with the lines, only when there are any', async ({ page }) => {
     await page.goto('/works/2949');
     const tab = page.getByRole('tab', { name: 'Sovitukset' });
     await tab.click({ timeout: 20000 });
@@ -178,9 +180,9 @@ const outsideSovitukset = (page: Page, host: string) => page.locator(`a[href*="$
     .evaluateAll(as => as.filter(a => !a.closest('.sv-embed')).length);
 
 test("a work's link list leaves out the TMDb and IMDb links its Sovitukset shows; other links stay", async ({ page, adminPage }) => {
-    // old page, Dyyni ensimmäinen osa: a TMDb and an IMDb link in the seed
+    // a visitor, Dyyni ensimmäinen osa: a TMDb and an IMDb link in the seed
     await page.goto('/works/2949');
-    await expect(page.getByRole('tab', { name: 'Sovitukset' })).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('section#sovitukset .sv-line').first()).toBeVisible({ timeout: 20000 });
     expect(await outsideSovitukset(page, 'themoviedb.org')).toBe(0);
     expect(await outsideSovitukset(page, 'imdb.com')).toBe(0);
     expect(await page.locator('a[href*="wikipedia.org"], a[href*="kansalliskirjasto"], a[href*="finna.fi"], a[href*="risingshadow"]').count()).toBeGreaterThan(0);

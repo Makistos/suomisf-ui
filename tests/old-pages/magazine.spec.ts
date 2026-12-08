@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('Alienisti magazine page displays correct content', async ({ page }) => {
     // Navigate to specific magazine page

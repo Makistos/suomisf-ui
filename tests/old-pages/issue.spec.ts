@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 test('issue page loads and Seuraava/Edellinen step between issues', async ({ page }) => {
     // Alienisti, the magazine magazine.spec.ts also uses

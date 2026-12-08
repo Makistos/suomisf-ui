@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 // The new people list is an admin-only trial (tests/admin/people-new.spec.ts).
 // Bug 1 of people-list.md, fixed on the current page too: sorting by Teoksia gave a 500 and left the table under its overlay.

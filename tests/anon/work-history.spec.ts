@@ -3,9 +3,9 @@ import { test, expect } from '../fixtures/guard';
 test('work change history lists changes and expands an update', async ({ page }) => {
     // "Hevosten laakso", which has both "Uusi" and "Päivitys" entries
     await page.goto('/works/3');
-    await page.getByRole('tab', { name: 'Muutoshistoria' }).click();
+    await page.getByRole('button', { name: 'Muutoshistoria' }).first().click({ timeout: 20000 });
 
-    const panel = page.getByRole('tabpanel');
+    const panel = page.getByRole('dialog', { name: 'Muutoshistoria' });
     const rows = panel.locator('tbody > tr');
     await expect(rows.first()).toBeVisible({ timeout: 20000 });
     await expect(panel.getByRole('columnheader', { name: 'Muokkaaja' })).toBeVisible();

@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/guard';
 import { Page } from '@playwright/test';
+import { test as oldTest } from '../fixtures/old-pages';
 
 // The suggestions' hit rows; the last row, "Näytä kaikki N tulosta", opens the results page.
 const hitRows = (page: Page) => page.locator('.p-autocomplete-item').filter({ has: page.locator('.sbx-item') });
@@ -22,7 +23,8 @@ test('turning off "Vain nimet" searches all text and is remembered', async ({ pa
     const items = hitRows(page);
     await expect(items).toHaveCount(1, { timeout: 20000 });
 
-    await page.getByText('Vain nimet').click();
+    // the menu's search (the new front page has its own, sharing the choice)
+    await page.getByLabel('Päävalikko').getByText('Vain nimet').click();
     expect(await page.evaluate(() => localStorage.getItem('searchTitlesOnly'))).toBe('0');
     // The same query again, now matching descriptions and other text too.
     await search.fill('');
@@ -45,7 +47,8 @@ test('main search finds a person and opens their page', async ({ page }) => {
     await expect(page).toHaveURL(/\/people\/368$/);
 });
 
-test('Enter opens a results page with every hit, grouped by type', async ({ page }) => {
+// the old page (admins' Shift+U)
+oldTest('Enter opens a results page with every hit, grouped by type', async ({ page }) => {
     await page.goto('/');
     const search = page.getByPlaceholder('Etsi');
     // Enter right after typing, before the suggestions have even been fetched.
@@ -71,7 +74,8 @@ test('Enter opens a results page with every hit, grouped by type', async ({ page
     await expect(page).toHaveURL(/\/works\/\d+$/);
 });
 
-test('the results page toggles "Vain nimet"', async ({ page }) => {
+// the old page (admins' Shift+U)
+oldTest('the results page toggles "Vain nimet"', async ({ page }) => {
     await page.goto('/search?q=Vihre%C3%A4%20matka&titles=1');
     const items = page.getByRole('listitem');
     await expect(items).toHaveCount(1, { timeout: 20000 });
@@ -115,7 +119,8 @@ test('suggestions are grouped by type, three each, one line per hit with the mat
     expect(await page.evaluate(() => (window as unknown as { notReloaded?: boolean }).notReloaded)).toBe(true);
 });
 
-test('"Näytä kaikki N tulosta" opens the results page for the term', async ({ page }) => {
+// the old page (admins' Shift+U)
+oldTest('"Näytä kaikki N tulosta" opens the results page for the term', async ({ page }) => {
     await page.goto('/');
     await page.getByPlaceholder('Etsi').fill('asimov');
     const all = page.locator('.sbx-all');

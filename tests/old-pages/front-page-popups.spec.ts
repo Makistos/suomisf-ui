@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 // The "Bibliografiasta löytyy" covers on the front page (ImageAccordion):
 // hovering or keyboard-focusing a cover opens a panel with the work's

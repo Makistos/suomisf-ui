@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 // Long work descriptions are clipped (CollapsibleHtml) and open by clicking.
 

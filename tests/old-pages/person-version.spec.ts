@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 // Visitors always get the current person page: the new version is an
 // admin-only trial (tests/admin/person-new.spec.ts). Also checks the bugs

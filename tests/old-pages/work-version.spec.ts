@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures/guard';
+import { test, expect } from '../fixtures/old-pages';
 
 // Visitors always get the current work page: the new version is an admin-only
 // trial (tests/admin/work-new.spec.ts). Also checks the bug fixed on the

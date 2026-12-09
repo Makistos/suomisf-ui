@@ -52,7 +52,7 @@ index's stylesheet and layout, so the two indexes look alike.
   newest; empty years last), the person with a role filter (every role by default, decided), title and original title from the start
   of a word, years, magazine, several types, awarded only, and per row the searched person's roles (`matched_roles`). A page is 31 kB;
   "Sinisalo" takes 0.16 s and 31 kB, where `POST /api/searchshorts` sends all 175 (329 kB). That endpoint is unchanged.
-- **Page:** header "Novellit ja artikkelit" with the total; the filter panel (Henkilö, Nimi, Henkilön rooli, Alkuperäinen nimi, Vuodet, Lehti; type
+- **Page:** header "Novellit ja artikkelit" with the total; the filter panel (Henkilö, Nimi, Henkilön rooli, Alkuperäinen nimi, Vuodet, Lehti, Kansallisuus (the credited writer's country, as in the book index; #109); type
   chips; *Vain palkitut*), text fields on Enter or *Hae*, chips and selects at once; on a phone the first two fields and *Lisää
   rajauksia*. Results header with the count and what was searched, sort, *Ryhmittele kirjoittajittain* (which sorts by writer). Paging.
   URL: `henkilo`, `rooli`, `nimi`, `alkunimi`, `vuodet=1990-1999`, `lehti`, `tyyppi=novelli,artikkeli`, `palkitut=1`, `jarjestys`,

@@ -8,6 +8,7 @@ import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { StoryRows } from "../rows/story-rows";
 import { byRole, personName, StoryRowData } from "../rows/story-rows-utils";
+import type { Country } from "../../../types/country";
 import {
     apiQuery, countText, hasFilters, otherRole, parseShortState, ROLES, ROWS, ShortState, SORTS, TYPES, TypeSlug, withShortState, YearRange,
 } from "./short-index-state";
@@ -53,6 +54,7 @@ export const ShortIndexNew = () => {
     });
     const { data: all } = useQuery<ShortPage>({ queryKey: ["shortindex", "all"], queryFn: () => fetchJson("shortindex?rows=25"), staleTime: 10 * 60 * 1000 });
     const { data: magazines = [] } = useQuery<Magazine[]>({ queryKey: ["magazines"], queryFn: () => fetchJson("magazines"), staleTime: Infinity });
+    const { data: countries = [] } = useQuery<Country[]>({ queryKey: ["nationalities"], queryFn: () => fetchJson("countries"), staleTime: Infinity });
     useEffect(() => { document.title = "Novellit ja artikkelit"; }, []);
 
     const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -80,6 +82,7 @@ export const ShortIndexNew = () => {
         state.nimi && `nimi "${state.nimi}"`, state.alkunimi && `alkuperäinen nimi "${state.alkunimi}"`,
         state.vuodet && `${state.vuodet.from ?? ""}–${state.vuodet.to ?? ""}`,
         state.lehti !== null && magazines.find(m => m.id === state.lehti)?.name,
+        state.kansallisuus !== null && countries.find(c => c.id === state.kansallisuus)?.name,
         // one picked type is named by the count itself
         ...(state.tyyppi.length > 1 ? state.tyyppi.map(t => TYPES.find(x => x.slug === t)!.label.toLowerCase()) : []),
         state.palkitut && "palkitut",
@@ -117,6 +120,13 @@ export const ShortIndexNew = () => {
                         <select value={state.lehti ?? ""} onChange={e => update({ lehti: e.target.value ? Number(e.target.value) : null })}>
                             <option value="">Kaikki</option>
                             {[...magazines].sort((a, b) => a.name.localeCompare(b.name, "fi")).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                    </label>
+                    {/* the credited writer's country, as in the book index */}
+                    <label className="bn-extra">Kansallisuus
+                        <select value={state.kansallisuus ?? ""} onChange={e => update({ kansallisuus: e.target.value ? Number(e.target.value) : null })}>
+                            <option value="">Kaikki</option>
+                            {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                     </label>
                 </div>

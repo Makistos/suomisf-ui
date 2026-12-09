@@ -41,13 +41,15 @@ export const ROWS = [25, 50] as const;
 export interface YearRange { from: number | null; to: number | null }
 export interface ShortState {
     henkilo: string; rooli: RoleSlug | null; nimi: string; alkunimi: string; vuodet: YearRange | null; lehti: number | null;
+    /** The writer's country id. */
+    kansallisuus: number | null;
     tyyppi: TypeSlug[]; palkitut: boolean; jarjestys: Sort; ryhmittely: boolean; sivu: number; riveja: number;
 }
 const DEFAULTS: ShortState = {
-    henkilo: "", rooli: null, nimi: "", alkunimi: "", vuodet: null, lehti: null, tyyppi: [], palkitut: false,
+    henkilo: "", rooli: null, nimi: "", alkunimi: "", vuodet: null, lehti: null, kansallisuus: null, tyyppi: [], palkitut: false,
     jarjestys: "nimi", ryhmittely: false, sivu: 1, riveja: 50,
 };
-const FILTERS: (keyof ShortState)[] = ["henkilo", "rooli", "nimi", "alkunimi", "vuodet", "lehti", "tyyppi", "palkitut"];
+const FILTERS: (keyof ShortState)[] = ["henkilo", "rooli", "nimi", "alkunimi", "vuodet", "lehti", "kansallisuus", "tyyppi", "palkitut"];
 
 const positive = (v: string | null) => (v && /^\d+$/.test(v) && Number(v) > 0 ? Number(v) : null);
 const parseRange = (v: string | null): YearRange | null => {
@@ -67,6 +69,7 @@ export const parseShortState = (p: URLSearchParams): ShortState => {
         alkunimi: p.get("alkunimi")?.trim() ?? "",
         vuodet: parseRange(p.get("vuodet")),
         lehti: positive(p.get("lehti")),
+        kansallisuus: positive(p.get("kansallisuus")),
         tyyppi: (p.get("tyyppi") ?? "").split(",").filter((t): t is TypeSlug => TYPES.some(x => x.slug === t)),
         palkitut: p.get("palkitut") === "1",
         jarjestys: SORTS.some(s => s.value === sort) ? (sort as Sort) : "nimi",
@@ -89,6 +92,7 @@ export const withShortState = (params: URLSearchParams, changes: Partial<ShortSt
     if (s.alkunimi) p.set("alkunimi", s.alkunimi);
     if (s.vuodet && (s.vuodet.from !== null || s.vuodet.to !== null)) p.set("vuodet", `${s.vuodet.from ?? ""}-${s.vuodet.to ?? ""}`);
     if (s.lehti !== null) p.set("lehti", String(s.lehti));
+    if (s.kansallisuus !== null) p.set("kansallisuus", String(s.kansallisuus));
     if (s.tyyppi.length) p.set("tyyppi", s.tyyppi.join(","));
     if (s.palkitut) p.set("palkitut", "1");
     if (s.jarjestys !== "nimi") p.set("jarjestys", s.jarjestys);
@@ -109,6 +113,7 @@ export const apiQuery = (s: ShortState) => {
     add("year_min", s.vuodet?.from);
     add("year_max", s.vuodet?.to);
     add("magazine", s.lehti);
+    add("nationality", s.kansallisuus);
     add("type", s.tyyppi.map(t => TYPES.find(x => x.slug === t)!.id).join(","));
     if (s.palkitut) q.set("awarded", "1");
     q.set("sort", SORTS.find(x => x.value === s.jarjestys)!.api);

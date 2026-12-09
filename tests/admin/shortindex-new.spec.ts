@@ -72,6 +72,27 @@ test('type chips, years, magazine and "Vain palkitut" filter at once and live in
     await expect(page).toHaveURL(/\/shortstoryindex$/);
 });
 
+test('"Kansallisuus" keeps the stories whose writer is from that country, and lives in the URL', async ({ adminPage: page }) => {
+    await openNew(page);
+    const all = await total(page);
+    await page.getByRole('combobox', { name: 'Kansallisuus' }).selectOption({ label: 'Suomi' });
+    await expect(page).toHaveURL(/kansallisuus=\d+/);
+    await expect.poll(() => total(page)).toBeLessThan(all);
+    await expect(count(page)).toContainText('Suomi');
+    const finnish = await total(page);
+    expect(finnish).toBeGreaterThan(0);
+    // a Finnish writer's stories stay; a foreign one's own go (Finnish articles about him would stay)
+    await page.getByRole('combobox', { name: 'Henkilön rooli' }).selectOption({ label: 'Kirjoittaja' });
+    await page.getByLabel('Henkilö', { exact: true }).fill('Sinisalo');
+    await page.getByRole('button', { name: 'Hae' }).click();
+    await expect.poll(() => total(page)).toBeGreaterThan(0);
+    await page.getByLabel('Henkilö', { exact: true }).fill('Asimov');
+    await page.getByRole('button', { name: 'Hae' }).click();
+    await expect(page.locator('.sr-row')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'Kansallisuus' })).toHaveValue(/\d+/);
+});
+
 test('sorting, grouping by writer, paging and rows', async ({ adminPage: page }) => {
     await openNew(page, '?henkilo=Sinisalo&rooli=kirjoittaja');
     await page.getByLabel('Järjestys').selectOption({ label: 'Uusimmat ensin' });

@@ -87,6 +87,13 @@ test('every control of a card, and what Tallenna sends', async ({ adminPage: pag
     await expect(film.getByRole('textbox', { name: 'Ohjaajat' })).toHaveValue('David Lynch');
     await kind.getByRole('button', { name: 'Ei tietoa' }).click();
     await film.getByRole('button', { name: 'Palauta lähteen tieto: Tyyppi' }).click();
+    // Tv-jakso shows Sarja, with its own ↺; leaving the type hides it and drops what was typed
+    await kind.getByRole('button', { name: 'Tv-jakso' }).click();
+    const series = film.getByRole('textbox', { name: 'Sarja' });
+    await series.fill('Moment of Fear');
+    await expect(film.getByRole('button', { name: 'Palauta lähteen tieto: Sarja' })).toBeVisible();
+    await film.getByRole('button', { name: 'Palauta lähteen tieto: Tyyppi' }).click();
+    await expect(series).toHaveCount(0);
 
     // a typed title gets ↺, which puts the source's back
     const fi = film.getByRole('textbox', { name: 'Suomeksi' });

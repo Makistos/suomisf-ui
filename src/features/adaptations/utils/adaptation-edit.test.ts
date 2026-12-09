@@ -15,6 +15,10 @@ describe('overridesFor', () => {
     it('typed values are trimmed; empty text is no value', () => {
         expect(overridesFor({ ...source, title_fi: '  Dyyni ', directors: [' David Lynch ', ' '] }, source)).toEqual({});
         expect(overridesFor({ ...source, title_fi: '   ' }, source)).toEqual({ title_fi: null });
+        // a field hidden for the chosen type is not sent
+        expect(overridesFor({ ...source, series: 'Moment of Fear', running: true }, source)).toEqual({});
+        // an episode's series typed by hand, trimmed
+        expect(overridesFor({ ...source, kind: 'ep', series: ' Moment of Fear ' }, source)).toEqual({ kind: 'ep', series: 'Moment of Fear' });
     });
     it('clearing a list is an override (no director)', () => {
         expect(overridesFor({ ...source, directors: [] }, source)).toEqual({ directors: [] });
@@ -29,7 +33,7 @@ describe('fieldsOf', () => {
     it('the values shown on the line (overrides included)', () => {
         const line = { kind: 'tv', title_fi: null, orig_title: 'Game of Thrones', directors: [], channels: ['HBO'], year_start: 2011,
             year_end: 2019, running: false } as unknown as EditableAdaptationLine;
-        expect(fieldsOf(line)).toEqual({ kind: 'tv', title_fi: null, orig_title: 'Game of Thrones', directors: [], channels: ['HBO'],
+        expect(fieldsOf(line)).toEqual({ kind: 'tv', title_fi: null, orig_title: 'Game of Thrones', series: null, directors: [], channels: ['HBO'],
             year_start: 2011, year_end: 2019, running: false });
     });
 });

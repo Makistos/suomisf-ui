@@ -38,7 +38,7 @@ export interface AdaptationLine {
 export type AdaptationSource = 'tmdb' | 'wikipedia' | 'wikidata' | 'imdb' | 'elonet' | 'archive';
 
 /** The fields Muokkaa sovituksia may override (backend OVERRIDE_FIELDS). */
-export type OverrideField = 'kind' | 'title_fi' | 'orig_title' | 'directors' | 'channels' | 'year_start' | 'year_end' | 'running';
+export type OverrideField = 'kind' | 'title_fi' | 'orig_title' | 'series' | 'directors' | 'channels' | 'year_start' | 'year_end' | 'running';
 export type Overrides = Partial<Pick<AdaptationLine, OverrideField>>;
 
 /** A line as GET works/:id/adaptations/edit gives it. */

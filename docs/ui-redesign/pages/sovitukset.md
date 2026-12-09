@@ -415,7 +415,9 @@ A work can be adapted as one episode of a series, not the whole series: Fritz Le
 - **Filter (owner):** no new chip; *Tv-sarjat* shows series and single episodes.
 - **Tag (owner):** adding an episode adds *tv-sarja*, as a series does.
 - Lisää sovitus suggests episodes among a book's derivative works ("(1960, tv-jakso)"); Muokkaa sovituksia offers *Tv-jakso*
-  as a type. The series name is not editable by hand.
+  as a type, with a **Sarja** field (an override like the others, shown only for *Tv-jakso*).
+- **Not on Wikidata (owner, 2026-12-09):** add the episode's IMDb link and type the details in Muokkaa sovituksia: *Tv-jakso*,
+  title, Sarja, year. TMDb episode addresses are not adaptation links.
 
 ## Not now
 

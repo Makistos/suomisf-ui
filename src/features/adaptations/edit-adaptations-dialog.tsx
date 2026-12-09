@@ -139,8 +139,10 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
                 <SelectButton value={fields.kind ?? ""} options={KIND_OPTIONS} optionLabel="label" optionValue="value" allowEmpty={false}
                     disabled={locked} aria-labelledby={`${id}-kind`} onChange={e => {
                         const kind = e.value === "" ? null : e.value;
-                        // Käynnissä is hidden for anything but a series: its value must not stay behind as an override
-                        setFields(f => ({ ...f, kind, running: kind === "tv" ? f.running : source.running }));
+                        // Käynnissä (a series) and Sarja (an episode) are hidden for other types: their values must not stay
+                        // behind as overrides
+                        setFields(f => ({ ...f, kind, running: kind === "tv" ? f.running : source.running,
+                            series: kind === "ep" ? f.series : source.series }));
                     }} />
                 <Hint field="kind" label="Tyyppi" {...hint} />
 
@@ -151,6 +153,12 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
                 <label htmlFor={`${id}-orig`}>Alkuperäinen</label>
                 <InputText id={`${id}-orig`} disabled={locked} value={fields.orig_title ?? ""} onChange={e => set("orig_title", e.target.value)} />
                 <Hint field="orig_title" label="Alkuperäinen" {...hint} />
+
+                {fields.kind === "ep" && <>
+                    <label htmlFor={`${id}-series`}>Sarja</label>
+                    <InputText id={`${id}-series`} disabled={locked} value={fields.series ?? ""} onChange={e => set("series", e.target.value)} />
+                    <Hint field="series" label="Sarja" {...hint} />
+                </>}
 
                 <label htmlFor={`${id}-who`}>{who === "channels" ? "Kanavat" : "Ohjaajat"}</label>
                 {/* names separated by commas (PrimeReact's Chips fails axe); trimmed when sent */}

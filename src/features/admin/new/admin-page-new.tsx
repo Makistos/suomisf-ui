@@ -23,7 +23,7 @@ const TOOLS = [
     { slug: "palaute", title: "Palaute", about: "Käyttäjien ja vierailijoiden viestit ylläpidolle.", Tool: FeedbackAdmin },
     { slug: "keskeneraiset", title: "Satunnainen keskeneräinen teos", about: "Teoksia, joilta puuttuu tietoja, satunnaisessa järjestyksessä.", Tool: RandomIncompleteWorks },
     { slug: "kirjasampo", title: "Kirjasampo-asiasanat tuomatta", about: "Kirjasampoon linkitetyt teokset, joiden asiasanoja ei ole tuotu.", Tool: KirjasampoUnimportedWorks },
-    { slug: "sovituslinkit", title: "Sovitukset: linkit puuttuvat", about: "Elokuva- tai tv-sarja-asiasanan teokset ilman TMDb-, IMDb- tai Wikidata-linkkiä teoksella tai sen kirjasarjalla.", Tool: AdaptationLinkMissingWorks },
+    { slug: "sovituslinkit", title: "Sovitukset: linkit puuttuvat", about: "Elokuva-, tv-sarja- tai kuunnelma-asiasanan teokset ilman TMDb-, IMDb- tai Wikidata-linkkiä teoksella tai sen kirjasarjalla.", Tool: AdaptationLinkMissingWorks },
     { slug: "asiasanaparit", title: "Samankaltaiset asiasanat", about: "Ehdotetut asiasanaparit: yhdistä, hylkää tai merkitse liittyviksi.", Tool: SimilarTags },
     { slug: "linkkilahteet", title: "Teosten linkkien lähteet", about: "Mistä teosten linkit tulevat, lähteittäin.", Tool: WorkLinkSources },
 ] as const;

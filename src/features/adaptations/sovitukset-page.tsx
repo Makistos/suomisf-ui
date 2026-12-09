@@ -171,7 +171,7 @@ export const SovituksetPage = () => {
     // by the image: a series block may show the series' cover or a shared book's
     const onCover: OnCover = src => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.image_src === src)));
 
-    const chips: [AdaptationFilters["tyyppi"], string][] = [[null, "Kaikki"], ["elokuvat", "Elokuvat"], ["tv", "Tv-sarjat"]];
+    const chips: [AdaptationFilters["tyyppi"], string][] = [[null, "Kaikki"], ["elokuvat", "Elokuvat"], ["tv", "Tv-sarjat"], ["kuunnelmat", "Kuunnelmat"]];
     // what the adaptation is based on: works and book series are books
     const baseChips: [AdaptationFilters["pohja"], string][] = [[null, "Kaikki"], ["kirjat", "Kirjat"], ["novellit", "Novellit"]];
     // "1 novelli" only when stories are shown, "teosta" unless only stories are
@@ -195,7 +195,7 @@ export const SovituksetPage = () => {
         <main className="sv">
             <nav className="sv-crumbs" aria-label="Murupolku"><Link to="/">Etusivu</Link> / Sovitukset</nav>
             <h1>Sovitukset</h1>
-            <p className="sv-lede">Elokuvat ja tv-sarjat, jotka liittyvät bibliografian kirjoihin.</p>
+            <p className="sv-lede">Elokuvat, tv-sarjat ja kuunnelmat, jotka liittyvät bibliografian kirjoihin.</p>
             <div className="sv-chips" role="group" aria-label="Tyyppi">
                 {chips.map(([value, label]) => (
                     <button key={label} type="button" aria-pressed={f.tyyppi === value} onClick={() => update({ tyyppi: value })}>

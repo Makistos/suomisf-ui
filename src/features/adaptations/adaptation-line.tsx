@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { AdaptationLine, AdaptationVia } from "./types";
 import { ownerPath, VIA_WORDS } from "./owner";
 import { adaptationLineText } from "./utils/adaptation-rows";
-import { TvIcon } from "./tv-icon";
+import { RadioIcon, TvIcon } from "./tv-icon";
 
 export const LINK_LABEL = {
     tmdb: "TMDb", wikipedia: "Wikipedia", wikidata: "Wikidata", imdb: "IMDb", elonet: "Elonet", archive: "Internet Archive",
@@ -12,6 +12,7 @@ export const LINK_LABEL = {
 const Icon = ({ line }: { line: AdaptationLine }) => {
     if (line.kind === "tv") return <TvIcon />;
     if (line.kind === "ep") return <TvIcon label="Tv-jakso" />;
+    if (line.kind === "rad") return <RadioIcon />;
     if (line.kind === "film") return <i className="pi pi-video sv-icon" role="img" aria-label="Elokuva" />;
     return <i className="pi pi-question-circle sv-icon" role="img" aria-label="Ei tietoja" />;
 };

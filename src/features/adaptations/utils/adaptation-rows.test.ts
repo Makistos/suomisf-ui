@@ -21,6 +21,13 @@ describe('adaptationLineText', () => {
         expect(adaptationLineText(line({ kind: 'tv', orig_title: 'Game of Thrones', channels: ['HBO'], year_start: 2011, year_end: 2019 })))
             .toBe('Game of Thrones · HBO · 2011–2019');
     });
+    it('a radio play names its series and broadcaster', () => {
+        expect(adaptationLineText(line({ kind: 'rad', title_fi: 'Maailmojen sota', orig_title: 'The War of the Worlds',
+            series: 'The Mercury Theatre on the Air', channels: ['CBS Radio'], directors: ['Orson Welles'], year_start: 1938 })))
+            .toBe('Maailmojen sota (The War of the Worlds) · jakso sarjasta The Mercury Theatre on the Air · CBS Radio · 1938');
+        expect(adaptationLineText(line({ kind: 'rad', orig_title: "The Hitchhiker's Guide to the Galaxy", channels: ['BBC Radio 4'], year_start: 1978 })))
+            .toBe("The Hitchhiker's Guide to the Galaxy · BBC Radio 4 · 1978");
+    });
     it('an episode names its series; director and year as for a film', () => {
         expect(adaptationLineText(line({ kind: 'ep', orig_title: 'The Accomplice', series: 'Moment of Fear', year_start: 1960 })))
             .toBe('The Accomplice · jakso sarjasta Moment of Fear · 1960');
@@ -106,6 +113,13 @@ describe('filters', () => {
         const ep = [{ ...works[0], lines: [line({ key: 'wikidata:Q142121972', kind: 'ep' })] }];
         expect(filterItems(ep, { ...emptyFilters(), tyyppi: 'tv' })).toHaveLength(1);
         expect(filterItems(ep, { ...emptyFilters(), tyyppi: 'elokuvat' })).toHaveLength(0);
+    });
+    it('Kuunnelmat keeps radio plays only; it lives in the URL', () => {
+        const rad = [{ ...works[0], lines: [line({ key: 'wikidata:Q24958', kind: 'rad' })] }];
+        expect(filterItems(rad, { ...emptyFilters(), tyyppi: 'kuunnelmat' })).toHaveLength(1);
+        expect(filterItems(rad, { ...emptyFilters(), tyyppi: 'tv' })).toHaveLength(0);
+        expect(filterItems(works, { ...emptyFilters(), tyyppi: 'kuunnelmat' })).toHaveLength(0);
+        expect(readFilters(new URLSearchParams('tyyppi=kuunnelmat')).tyyppi).toBe('kuunnelmat');
     });
     it('tyyppi keeps lines of that kind', () => {
         expect(lineKeys({ tyyppi: 'tv' })).toEqual(['5332:tmdb:tv/19566', '4275:tmdb:tv/2048', '9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);

@@ -34,7 +34,7 @@ export const AdaptationLinkMissingWorks = () => {
     return (
         <div>
             <p className="mt-0 mb-3 text-color-secondary">
-                Teokset, joilla on asiasana elokuva tai tv-sarja mutta ei TMDb-, IMDb- eikä Wikidata-linkkiä, ei teoksella eikä sen kirjasarjalla (tai sarjalla, johon se kuuluu).
+                Teokset, joilla on asiasana elokuva, tv-sarja tai kuunnelma mutta ei TMDb-, IMDb- eikä Wikidata-linkkiä, ei teoksella eikä sen kirjasarjalla (tai sarjalla, johon se kuuluu).
                 Linkin lisääminen tuo sovituksen tiedot teoksen sivulle ja Sovitukset-sivulle.
             </p>
             <div className="flex align-items-end gap-3 flex-wrap mb-4">

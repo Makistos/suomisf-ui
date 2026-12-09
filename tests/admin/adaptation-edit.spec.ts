@@ -94,6 +94,12 @@ test('every control of a card, and what Tallenna sends', async ({ adminPage: pag
     await expect(film.getByRole('button', { name: 'Palauta lähteen tieto: Sarja' })).toBeVisible();
     await film.getByRole('button', { name: 'Palauta lähteen tieto: Tyyppi' }).click();
     await expect(series).toHaveCount(0);
+    // Kuunnelma: Sarja and Kanavat (its broadcaster), no Käynnissä
+    await kind.getByRole('button', { name: 'Kuunnelma' }).click();
+    await expect(film.getByRole('textbox', { name: 'Sarja' })).toBeVisible();
+    await expect(film.getByRole('textbox', { name: 'Kanavat' })).toBeVisible();
+    await expect(film.getByRole('checkbox', { name: 'Käynnissä' })).toHaveCount(0);
+    await film.getByRole('button', { name: 'Palauta lähteen tieto: Tyyppi' }).click();
 
     // a typed title gets ↺, which puts the source's back
     const fi = film.getByRole('textbox', { name: 'Suomeksi' });

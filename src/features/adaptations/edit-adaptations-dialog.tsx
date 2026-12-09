@@ -16,14 +16,15 @@ import type { AdaptationOwner, AdaptationVia, EditableAdaptationLine, OverrideFi
 import { AdaptationLineView } from "./adaptation-line";
 import { AddAdaptationDialog, errorText } from "./add-adaptation-dialog";
 import { capital, ownerPath, ownerQueryKey, OWNER_WORDS, VIA_WORDS } from "./owner";
-import { EMPTY_FIELDS, fieldsOf, isOverridden, overridesFor, sourceText, type EditFields } from "./utils/adaptation-edit";
-import { adaptationLineText } from "./utils/adaptation-rows";
+import { EMPTY_FIELDS, fieldsOf, hasSeries, isOverridden, overridesFor, sourceText, type EditFields } from "./utils/adaptation-edit";
+import { adaptationLineText, showsChannels } from "./utils/adaptation-rows";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
 
 const KIND_OPTIONS = [
     { label: "Elokuva", value: "film" },
     { label: "Tv-sarja", value: "tv" },
     { label: "Tv-jakso", value: "ep" },
+    { label: "Kuunnelma", value: "rad" },
     { label: "Ei tietoa", value: "" },
 ];
 
@@ -81,7 +82,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
     const id = line ? line.key.replace(/[^a-zA-Z0-9]/g, "-") : "new";
     const set = <K extends OverrideField>(field: K, value: EditFields[K]) => setFields(f => ({ ...f, [field]: value }));
     const reset = (field: OverrideField) => set(field, source[field]);
-    const who: OverrideField = fields.kind === "tv" ? "channels" : "directors";
+    const who: OverrideField = showsChannels(fields.kind) ? "channels" : "directors";
 
     const hint = { fields, source, onReset: reset, locked };
 
@@ -135,14 +136,14 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
             {locked && <p className="sv-ed-plain">Tiedot: <EditElsewhere via={line?.via} /></p>}
             <div className="sv-ed-grid">
                 <span id={`${id}-kind`} className="sv-ed-label">Tyyppi</span>
-                {/* four choices: buttons, not a dropdown (PrimeReact's Dropdown trigger has no name for axe) */}
+                {/* five choices: buttons, not a dropdown (PrimeReact's Dropdown trigger has no name for axe) */}
                 <SelectButton value={fields.kind ?? ""} options={KIND_OPTIONS} optionLabel="label" optionValue="value" allowEmpty={false}
                     disabled={locked} aria-labelledby={`${id}-kind`} onChange={e => {
                         const kind = e.value === "" ? null : e.value;
                         // Käynnissä (a series) and Sarja (an episode) are hidden for other types: their values must not stay
                         // behind as overrides
                         setFields(f => ({ ...f, kind, running: kind === "tv" ? f.running : source.running,
-                            series: kind === "ep" ? f.series : source.series }));
+                            series: hasSeries(kind) ? f.series : source.series }));
                     }} />
                 <Hint field="kind" label="Tyyppi" {...hint} />
 
@@ -154,7 +155,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
                 <InputText id={`${id}-orig`} disabled={locked} value={fields.orig_title ?? ""} onChange={e => set("orig_title", e.target.value)} />
                 <Hint field="orig_title" label="Alkuperäinen" {...hint} />
 
-                {fields.kind === "ep" && <>
+                {hasSeries(fields.kind) && <>
                     <label htmlFor={`${id}-series`}>Sarja</label>
                     <InputText id={`${id}-series`} disabled={locked} value={fields.series ?? ""} onChange={e => set("series", e.target.value)} />
                     <Hint field="series" label="Sarja" {...hint} />
@@ -304,7 +305,7 @@ export const EditAdaptationsDialog = ({ owner, visible, onHide, onChanged }:
                 {removing && ownLines === 1 && (
                     <span className="sv-ed-running">
                         <Checkbox inputId="sv-ed-remove-tag" checked={removeTag} onChange={e => setRemoveTag(!!e.checked)} />
-                        <label htmlFor="sv-ed-remove-tag">Poista {words.from} myös tagi elokuva / tv-sarja</label>
+                        <label htmlFor="sv-ed-remove-tag">Poista {words.from} myös tagi elokuva / tv-sarja / kuunnelma</label>
                     </span>
                 )}
             </Dialog>

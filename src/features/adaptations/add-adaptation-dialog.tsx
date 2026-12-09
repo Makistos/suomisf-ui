@@ -10,17 +10,17 @@ import { postApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import type { AdaptationLine, AdaptationOwner, AdaptationVia } from "./types";
 import { capital, ownerPath, OWNER_WORDS, VIA_WORDS } from "./owner";
-import { adaptationTitle, adaptationYears, episodeOf } from "./utils/adaptation-rows";
+import { adaptationTitle, adaptationYears, episodeOf, showsChannels } from "./utils/adaptation-rows";
 import { LINK_LABEL } from "./adaptation-line";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
 import { suggestionsOf, suggestionText, type AdaptationSuggestion } from "./utils/adaptation-suggestions";
 
-const KIND_WORDS = { film: "elokuva", tv: "tv-sarja", ep: "tv-jakso" } as const;
+const KIND_WORDS = { film: "elokuva", tv: "tv-sarja", ep: "tv-jakso", rad: "kuunnelma" } as const;
 
 /** POST works/:id/adaptations/wikidata's answer (backend app/impl_adaptations.py wikidata_adaptation). */
 interface AddPreview {
     qid: string;
-    kind: "film" | "tv" | "ep";
+    kind: "film" | "tv" | "ep" | "rad";
     title_fi: string | null;
     orig_title: string;
     series?: string | null;
@@ -31,7 +31,7 @@ interface AddPreview {
     channels: string[];
     existing: boolean;
     links_to_add: { source: AdaptationLine["links"][number]["source"]; url: string }[];
-    tag_to_add: "elokuva" | "tv-sarja" | null;
+    tag_to_add: "elokuva" | "tv-sarja" | "kuunnelma" | null;
     saved: boolean;
     /** The work already shows the film through its series (or a story), `via`: nothing is added, it is edited there. */
     inherited?: boolean;
@@ -105,7 +105,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     let details: string | null = null;
     if (preview) {
         const asLine = { ...preview, links: [], key: "", read: true, tmdb_data: false } as AdaptationLine;
-        const who = (preview.kind === "tv" ? preview.channels : preview.directors).join(", ");
+        const who = (showsChannels(preview.kind) ? preview.channels : preview.directors).join(", ");
         // "jakso sarjasta X" already says it is an episode
         details = [adaptationTitle(asLine), episodeOf(asLine) || KIND_WORDS[preview.kind], adaptationYears(asLine), who]
             .filter(Boolean).join(" · ");
@@ -122,7 +122,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
                         onChange={e => { setQid(e.target.value); setPreview(null); }} />
                     <Button type="submit" label="Hae" icon="pi pi-search" outlined disabled={!qid.trim() || busy} loading={busy && !preview} />
                 </div>
-                <p className="sv-add-hint">Elokuvan, tv-sarjan tai tv-sarjan jakson Wikidata-tunniste tai -osoite, tai sen suomen- tai englanninkielisen
+                <p className="sv-add-hint">Elokuvan, tv-sarjan, tv-sarjan jakson tai kuunnelman Wikidata-tunniste tai -osoite, tai sen suomen- tai englanninkielisen
                     Wikipedia-sivun osoite. {capital(words.to)} lisätään suomenkielinen Wikipedia-sivu tai, jos sellaista
                     ei ole, englanninkielinen.</p>
             </form>

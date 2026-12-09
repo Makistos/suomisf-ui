@@ -64,6 +64,23 @@ test('Lisää sovitus of a single TV episode names its series and adds the tv-sa
     await expect(preview).toContainText('Teokselle lisätään asiasana tv-sarja.');
 });
 
+test('Lisää sovitus of a radio play names its series and broadcaster and adds the kuunnelma tag', async ({ adminPage: page }) => {
+    // The War of the Worlds 1938, an episode of The Mercury Theatre on the Air (work 325 Maailmojen sota)
+    const radio = {
+        qid: 'Q24958', kind: 'rad', title_fi: 'Maailmojen sota', orig_title: 'The War of the Worlds', series: 'The Mercury Theatre on the Air',
+        year_start: 1938, year_end: null, running: false, directors: [], channels: ['CBS Radio'], existing: false, tag_to_add: 'kuunnelma',
+        saved: false, links_to_add: [{ source: 'wikidata', url: 'https://www.wikidata.org/wiki/Q24958' }],
+    };
+    await answerAdd(page, 325, [], 200, radio);
+    await page.goto('/works/325');
+    await page.getByRole('button', { name: 'Lisää sovitus' }).first().click({ timeout: 20000 });
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q24958');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    const preview = dialog(page).locator('.sv-add-preview');
+    await expect(preview).toContainText('Maailmojen sota (The War of the Worlds) · jakso sarjasta The Mercury Theatre on the Air · 1938 · CBS Radio');
+    await expect(preview).toContainText('Teokselle lisätään asiasana kuunnelma.');
+});
+
 test('Lisää sovitus takes a Wikipedia address and lists the article it adds', async ({ adminPage: page }) => {
     const sent: { qid: string; save: boolean }[] = [];
     const article = 'https://fi.wikipedia.org/wiki/Dyyni_(vuoden_1984_elokuva)';

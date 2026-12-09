@@ -17,6 +17,8 @@ describe('overridesFor', () => {
         expect(overridesFor({ ...source, title_fi: '   ' }, source)).toEqual({ title_fi: null });
         // a field hidden for the chosen type is not sent
         expect(overridesFor({ ...source, series: 'Moment of Fear', running: true }, source)).toEqual({});
+        // a radio play keeps its typed series too
+        expect(overridesFor({ ...source, kind: 'rad', series: 'Mercury Theatre' }, source)).toEqual({ kind: 'rad', series: 'Mercury Theatre' });
         // an episode's series typed by hand, trimmed
         expect(overridesFor({ ...source, kind: 'ep', series: ' Moment of Fear ' }, source)).toEqual({ kind: 'ep', series: 'Moment of Fear' });
     });
@@ -43,6 +45,7 @@ describe('sourceText', () => {
         expect(sourceText('directors', source)).toBe('Lähde: David Lynch');
         expect(sourceText('kind', source)).toBe('Lähde: elokuva');
         expect(sourceText('kind', { ...source, kind: 'ep' })).toBe('Lähde: tv-jakso');
+        expect(sourceText('kind', { ...source, kind: 'rad' })).toBe('Lähde: kuunnelma');
         expect(sourceText('year_start', source)).toBe('Lähde: 1984');
         expect(sourceText('channels', source)).toBe('Lähteessä ei tietoa');
         expect(sourceText('title_fi', { ...source, title_fi: null })).toBe('Lähteessä ei tietoa');

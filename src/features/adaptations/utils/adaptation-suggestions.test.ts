@@ -34,5 +34,7 @@ describe('suggestionText', () => {
             .toBe("Frank Herbert's Dune (tv-sarja)");
         expect(suggestionText({ qid: 'Q142121972', label: 'The Accomplice', year: 1960, kind: 'tv-jakso' }))
             .toBe('The Accomplice (1960, tv-jakso)');
+        expect(suggestionText({ qid: 'Q24958', label: 'Maailmojen sota', year: 1938, kind: 'kuunnelma' }))
+            .toBe('Maailmojen sota (1938, kuunnelma)');
     });
 });

@@ -419,6 +419,23 @@ A work can be adapted as one episode of a series, not the whole series: Fritz Le
 - **Not on Wikidata (owner, 2026-12-09):** add the episode's IMDb link and type the details in Muokkaa sovituksia: *Tv-jakso*,
   title, Sarja, year. TMDb episode addresses are not adaptation links.
 
+## Radio plays (owner, 2026-12-09; built 2026-12-09, not deployed)
+
+One play (*The War of the Worlds* 1938, Wikidata Q24958) or a radio drama series (*The Hitchhiker's Guide to the Galaxy* 1978,
+Q3521267).
+
+- **One kind `rad`, "Kuunnelma" (owner):** Wikidata classes *radio drama* (Q2635894) and *radio drama series* (Q3511312).
+  The year is the first broadcast (P1191, else P577 or P580); an end year only when Wikidata gives one (P582), and a radio play
+  is never "running". Channels: P449, else the distributor (P750: CBS Radio). A play in a radio series names it (P179) like a
+  TV episode. No TMDb id.
+- **Line:** radio icon; "Maailmojen sota (The War of the Worlds) · jakso sarjasta The Mercury Theatre on the Air · CBS Radio ·
+  1938", "Linnunradan käsikirja liftareille (The Hitchhiker's Guide to the Galaxy) · BBC Radio 4 · 1978".
+- **Tag (owner):** a new list tag **kuunnelma** (migration 062), an adaptation tag like *elokuva* and *tv-sarja*; Lisää sovitus
+  adds it. Its id differs between databases, so the backend finds it by name (`ADAPTATION_TAGS`). The older tag *kuunnelmat*
+  (id 10) is left as it is.
+- **Filter (owner):** a chip **Kuunnelmat** (`?tyyppi=kuunnelmat`).
+- Muokkaa sovituksia: type *Kuunnelma* shows Sarja and Kanavat (no Käynnissä).
+
 ## Not now
 
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other

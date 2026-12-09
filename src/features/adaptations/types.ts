@@ -9,11 +9,11 @@ export interface AdaptationLine {
     /** "tmdb:movie/841", "wikipedia:fi:Dyyni_(vuoden_1984_elokuva)", "wikidata:Q114819" or, for an IMDb link matching
      * nothing, "imdb:tt0087182". */
     key: string;
-    /** 'ep': one episode of a TV series (Moment of Fear: The Accomplice). */
-    kind: 'film' | 'tv' | 'ep' | null;
+    /** 'ep': one episode of a TV series (Moment of Fear: The Accomplice); 'rad': a radio play, one play or a series. */
+    kind: 'film' | 'tv' | 'ep' | 'rad' | null;
     title_fi: string | null;
     orig_title: string | null;
-    /** An episode's series, from the source. */
+    /** The series an episode or a radio play belongs to. */
     series?: string | null;
     year_start: number | null;
     year_end: number | null;

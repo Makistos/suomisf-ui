@@ -26,7 +26,7 @@ test('the Hakemistot menu opens Sovitukset', async ({ page }) => {
     await page.getByRole('menuitem', { name: 'Sovitukset' }).click();
     await expect(page).toHaveURL(/\/sovitukset$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Sovitukset' })).toBeVisible({ timeout: 20000 });
-    await expect(page_(page).locator('.sv-lede')).toHaveText('Elokuvat ja tv-sarjat, jotka liittyvät bibliografian kirjoihin.');
+    await expect(page_(page).locator('.sv-lede')).toHaveText('Elokuvat, tv-sarjat ja kuunnelmat, jotka liittyvät bibliografian kirjoihin.');
     await expect(page).toHaveTitle(/Sovitukset/);
 });
 
@@ -79,7 +79,7 @@ test('an IMDb-only link and an unread link; outside links open in a new tab', as
 test('every control filters, is in the URL and survives a reload', async ({ page }) => {
     await open(page);
     const chips = page_(page).getByRole('group', { name: 'Tyyppi' });
-    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*9/, /Elokuvat\s*6/, /Tv-sarjat\s*2/]);
+    await expect(chips.getByRole('button')).toHaveText([/Kaikki\s*9/, /Elokuvat\s*6/, /Tv-sarjat\s*2/, /Kuunnelmat\s*0/]);
     await chips.getByRole('button', { name: /Tv-sarjat/ }).click();
     await expect(page).toHaveURL(/tyyppi=tv/);
     await expect(lines(page)).toHaveCount(2);

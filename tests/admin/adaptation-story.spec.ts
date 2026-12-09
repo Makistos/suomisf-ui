@@ -362,7 +362,7 @@ test.describe('Sovitukset page', () => {
         await expect(page.locator('.sv-work')).toHaveCount(1);
         await expect(page.locator('.sv-count')).toHaveText('1 novelli, 1 sovitus');
         // the type chips count within it
-        await expect(page.getByRole('group', { name: 'Tyyppi' }).getByRole('button')).toHaveText([/Kaikki\s*1/, /Elokuvat\s*1/, /Tv-sarjat\s*0/]);
+        await expect(page.getByRole('group', { name: 'Tyyppi' }).getByRole('button')).toHaveText([/Kaikki\s*1/, /Elokuvat\s*1/, /Tv-sarjat\s*0/, /Kuunnelmat\s*0/]);
         await page.reload();
         await expect(story(page)).toHaveCount(1, { timeout: 20000 });
         await expect(page.locator('.sv-count')).toHaveText('1 novelli, 1 sovitus');

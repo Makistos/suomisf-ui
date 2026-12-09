@@ -27,12 +27,15 @@ const clean = (f: EditFields): EditFields => ({
 const same = (a: unknown, b: unknown) =>
     Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => x === b[i]) : (a ?? null) === (b ?? null);
 
+/** Sarja shows for an episode and a radio play. */
+export const hasSeries = (kind: EditFields["kind"]) => kind === "ep" || kind === "rad";
+
 /** The overrides to send: only the fields that differ from the source (backend: the complete set; {} = all from the source). */
 export const overridesFor = (fields: EditFields, source: EditFields): Overrides => {
     const typed = clean(fields);
-    // Käynnissä shows only for a series and Sarja only for an episode: a hidden field keeps the source's value
+    // Käynnissä shows only for a TV series and Sarja only for an episode or a radio play: a hidden field keeps the source's value
     if (typed.kind !== "tv") typed.running = source.running;
-    if (typed.kind !== "ep") typed.series = source.series;
+    if (!hasSeries(typed.kind)) typed.series = source.series;
     const result: Record<string, unknown> = {};
     for (const field of FIELDS) {
         if (!same(typed[field], source[field])) result[field] = typed[field];
@@ -48,7 +51,7 @@ export const isOverridden = (field: OverrideField, fields: EditFields, source: E
 export const sourceText = (field: OverrideField, source: EditFields): string => {
     const value = source[field];
     if (field === "running") return value ? "Lähde: käynnissä" : "Lähde: päättynyt tai ei tietoa";
-    if (field === "kind") return value ? `Lähde: ${{ film: "elokuva", tv: "tv-sarja", ep: "tv-jakso" }[value as "film" | "tv" | "ep"]}` : "Lähteessä ei tietoa";
+    if (field === "kind") return value ? `Lähde: ${{ film: "elokuva", tv: "tv-sarja", ep: "tv-jakso", rad: "kuunnelma" }[value as "film" | "tv" | "ep" | "rad"]}` : "Lähteessä ei tietoa";
     if (Array.isArray(value)) return value.length ? `Lähde: ${value.join(", ")}` : "Lähteessä ei tietoa";
     return value === null || value === "" ? "Lähteessä ei tietoa" : `Lähde: ${value}`;
 };

@@ -17,9 +17,12 @@ export const adaptationYears = (line: AdaptationLine) => {
     return end && end !== start ? `${start}–${end}` : String(start);
 };
 
-/** "jakso sarjasta Moment of Fear" for an episode whose series is known. */
+/** "jakso sarjasta Moment of Fear" for an episode or a radio play whose series is known. */
 export const episodeOf = (line: Pick<AdaptationLine, "kind" | "series">) =>
-    line.kind === "ep" && line.series ? `jakso sarjasta ${line.series}` : "";
+    (line.kind === "ep" || line.kind === "rad") && line.series ? `jakso sarjasta ${line.series}` : "";
+
+/** A series and a radio play name their channels or broadcaster; a film or an episode its directors. */
+export const showsChannels = (kind: AdaptationLine["kind"]) => kind === "tv" || kind === "rad";
 
 /**
  * "Dyyni (Dune) · David Lynch · 1984" (a series: its channels and years; an episode: "The Accomplice · jakso sarjasta Moment
@@ -28,12 +31,12 @@ export const episodeOf = (line: Pick<AdaptationLine, "kind" | "series">) =>
  */
 export const adaptationLineText = (line: AdaptationLine) => {
     if (!line.read) return line.key.startsWith("imdb:") ? "IMDb-linkki, ei tietoja" : "Tietoja ei ole vielä haettu";
-    const who = (line.kind === "tv" ? line.channels : line.directors).join(", ");
+    const who = (showsChannels(line.kind) ? line.channels : line.directors).join(", ");
     return [adaptationTitle(line), episodeOf(line), who, adaptationYears(line)].filter(Boolean).join(" · ");
 };
 
 export type AdaptationFilters = {
-    tyyppi: "elokuvat" | "tv" | null;
+    tyyppi: "elokuvat" | "tv" | "kuunnelmat" | null;
     /** What the adaptation is based on: books (works and series) or short stories; null for both. */
     pohja: "kirjat" | "novellit" | null;
     kirjailija: string;
@@ -55,7 +58,7 @@ export const readFilters = (params: URLSearchParams): AdaptationFilters => {
     const tyyppi = params.get("tyyppi");
     const pohja = params.get("pohja");
     return {
-        tyyppi: tyyppi === "elokuvat" || tyyppi === "tv" ? tyyppi : null,
+        tyyppi: tyyppi === "elokuvat" || tyyppi === "tv" || tyyppi === "kuunnelmat" ? tyyppi : null,
         pohja: pohja === "kirjat" || pohja === "novellit" ? pohja : null,
         kirjailija: params.get("kirjailija") ?? "",
         ohjaaja: params.get("ohjaaja") ?? "",
@@ -87,9 +90,12 @@ const lineInYears = (line: AdaptationLine, r: YearRange) => {
     return line.year_start <= r.to && end >= r.from;
 };
 
+// Tv-sarjat includes single episodes
+const TYPE_KINDS: Record<NonNullable<AdaptationFilters["tyyppi"]>, AdaptationLine["kind"][]> =
+    { elokuvat: ["film"], tv: ["tv", "ep"], kuunnelmat: ["rad"] };
+
 const lineMatches = (line: AdaptationLine, f: AdaptationFilters) =>
-    // Tv-sarjat includes single episodes
-    (!f.tyyppi || (f.tyyppi === "tv" ? line.kind === "tv" || line.kind === "ep" : line.kind === "film"))
+    (!f.tyyppi || TYPE_KINDS[f.tyyppi].includes(line.kind))
     && (!f.ohjaaja || line.directors.some(d => has(d, f.ohjaaja.toLocaleLowerCase("fi"))))
     && (!f.sovitusvuosi || lineInYears(line, f.sovitusvuosi));
 

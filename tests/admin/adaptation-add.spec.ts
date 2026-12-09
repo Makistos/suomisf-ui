@@ -47,6 +47,23 @@ test('new work page: Lisää sovitus previews the Wikidata item, saves it and re
     await refetch;
 });
 
+test('Lisää sovitus of a single TV episode names its series and adds the tv-sarja tag', async ({ adminPage: page }) => {
+    // Moment of Fear: The Accomplice (1960), based on Conjure Wife (work 6016)
+    const episode = {
+        qid: 'Q142121972', kind: 'ep', title_fi: null, orig_title: 'The Accomplice', series: 'Moment of Fear', year_start: 1960,
+        year_end: null, running: false, directors: [], channels: [], existing: false, tag_to_add: 'tv-sarja', saved: false,
+        links_to_add: [{ source: 'wikidata', url: 'https://www.wikidata.org/wiki/Q142121972' }],
+    };
+    await answerAdd(page, 6016, [], 200, episode);
+    await page.goto('/works/6016');
+    await page.getByRole('button', { name: 'Lisää sovitus' }).first().click({ timeout: 20000 });
+    await dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' }).fill('Q142121972');
+    await dialog(page).getByRole('button', { name: 'Hae' }).click();
+    const preview = dialog(page).locator('.sv-add-preview');
+    await expect(preview).toContainText('The Accomplice · jakso sarjasta Moment of Fear · 1960');
+    await expect(preview).toContainText('Teokselle lisätään asiasana tv-sarja.');
+});
+
 test('Lisää sovitus takes a Wikipedia address and lists the article it adds', async ({ adminPage: page }) => {
     const sent: { qid: string; save: boolean }[] = [];
     const article = 'https://fi.wikipedia.org/wiki/Dyyni_(vuoden_1984_elokuva)';

@@ -23,6 +23,7 @@ import { refreshAdaptationViews } from "./utils/adaptation-queries";
 const KIND_OPTIONS = [
     { label: "Elokuva", value: "film" },
     { label: "Tv-sarja", value: "tv" },
+    { label: "Tv-jakso", value: "ep" },
     { label: "Ei tietoa", value: "" },
 ];
 
@@ -134,7 +135,7 @@ const AdaptationCard = ({ owner, line, onSaved, onStale, onCancel, onRemove }: C
             {locked && <p className="sv-ed-plain">Tiedot: <EditElsewhere via={line?.via} /></p>}
             <div className="sv-ed-grid">
                 <span id={`${id}-kind`} className="sv-ed-label">Tyyppi</span>
-                {/* three choices: buttons, not a dropdown (PrimeReact's Dropdown trigger has no name for axe) */}
+                {/* four choices: buttons, not a dropdown (PrimeReact's Dropdown trigger has no name for axe) */}
                 <SelectButton value={fields.kind ?? ""} options={KIND_OPTIONS} optionLabel="label" optionValue="value" allowEmpty={false}
                     disabled={locked} aria-labelledby={`${id}-kind`} onChange={e => {
                         const kind = e.value === "" ? null : e.value;

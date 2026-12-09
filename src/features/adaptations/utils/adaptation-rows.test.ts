@@ -21,6 +21,15 @@ describe('adaptationLineText', () => {
         expect(adaptationLineText(line({ kind: 'tv', orig_title: 'Game of Thrones', channels: ['HBO'], year_start: 2011, year_end: 2019 })))
             .toBe('Game of Thrones · HBO · 2011–2019');
     });
+    it('an episode names its series; director and year as for a film', () => {
+        expect(adaptationLineText(line({ kind: 'ep', orig_title: 'The Accomplice', series: 'Moment of Fear', year_start: 1960 })))
+            .toBe('The Accomplice · jakso sarjasta Moment of Fear · 1960');
+        expect(adaptationLineText(line({ kind: 'ep', title_fi: 'Kirous', orig_title: 'The Curse', series: 'Twilight Zone',
+            directors: ['John Brahm'], channels: ['CBS'], year_start: 1961 })))
+            .toBe('Kirous (The Curse) · jakso sarjasta Twilight Zone · John Brahm · 1961');
+        expect(adaptationLineText(line({ kind: 'ep', orig_title: 'The Accomplice', series: null, year_start: 1960 })))
+            .toBe('The Accomplice · 1960');
+    });
     it('an IMDb-only line and an unread line say so', () => {
         expect(adaptationLineText(line({ key: 'imdb:tt0087182', kind: null, read: false }))).toBe('IMDb-linkki, ei tietoja');
         expect(adaptationLineText(line({ read: false }))).toBe('Tietoja ei ole vielä haettu');
@@ -93,6 +102,11 @@ describe('filters', () => {
     const lineKeys = (f: Partial<ReturnType<typeof emptyFilters>>) =>
         filterItems(works, { ...emptyFilters(), ...f }).flatMap(w => w.lines.map(l => `${w.id}:${l.key}`));
 
+    it('Tv-sarjat keeps single episodes too; Elokuvat does not', () => {
+        const ep = [{ ...works[0], lines: [line({ key: 'wikidata:Q142121972', kind: 'ep' })] }];
+        expect(filterItems(ep, { ...emptyFilters(), tyyppi: 'tv' })).toHaveLength(1);
+        expect(filterItems(ep, { ...emptyFilters(), tyyppi: 'elokuvat' })).toHaveLength(0);
+    });
     it('tyyppi keeps lines of that kind', () => {
         expect(lineKeys({ tyyppi: 'tv' })).toEqual(['5332:tmdb:tv/19566', '4275:tmdb:tv/2048', '9001:tmdb:tv/94997', '9002:tmdb:tv/94997']);
     });

@@ -14,6 +14,10 @@ describe('suggestionsOf', () => {
         }))).toEqual([SHAWSHANK]);
     });
 
+    it('keeps a TV episode', () => {
+        const ep = { qid: 'Q142121972', label: 'The Accomplice', year: 1960, kind: 'tv-jakso' as const };
+        expect(suggestionsOf(rejection({ msg: 'x', suggestions: [ep] }))).toEqual([ep]);
+    });
     it('none for an answer without them, an odd list or no JSON', () => {
         expect(suggestionsOf(rejection({ msg: 'Tallennus epäonnistui.' }))).toEqual([]);
         expect(suggestionsOf(rejection({ msg: 'x', suggestions: 'Q1' }))).toEqual([]);
@@ -28,5 +32,7 @@ describe('suggestionText', () => {
         expect(suggestionText(SHAWSHANK)).toBe('Rita Hayworth – avain pakoon (1994, elokuva)');
         expect(suggestionText({ qid: 'Q987305', label: "Frank Herbert's Dune", year: null, kind: 'tv-sarja' }))
             .toBe("Frank Herbert's Dune (tv-sarja)");
+        expect(suggestionText({ qid: 'Q142121972', label: 'The Accomplice', year: 1960, kind: 'tv-jakso' }))
+            .toBe('The Accomplice (1960, tv-jakso)');
     });
 });

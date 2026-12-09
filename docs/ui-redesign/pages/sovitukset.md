@@ -401,6 +401,22 @@ Follow-up 1 (owner, 2026-12-07, after the Part 3 deploy):
   text lines, the TV icon's line weight), hidden from screen readers (the row says "novelli"). Works without covers keep
   the grey box.
 
+## Single TV episodes (owner, 2026-12-09; built 2026-12-09, not deployed)
+
+A work can be adapted as one episode of a series, not the whole series: Fritz Leiber's *Conjure Wife* (work 6016) as
+*Moment of Fear: The Accomplice* (1960, Wikidata Q142121972).
+
+- **Kind `ep`:** a Wikidata item of class *television series episode* (Q21191270) or *two-part episode* (Q21664088). The row
+  stores the series' name (P179) in `adaptation.series` (migration 061); the year is the air date (P577), people are its
+  directors (P57). No TMDb id is taken from an episode item: a TV id would be its series', and the line would join the whole
+  series.
+- **Line (owner):** episode first, then its series: "The Accomplice · jakso sarjasta Moment of Fear · 1960", with the TV icon
+  ("Tv-jakso"). Without a known series: "The Accomplice · 1960".
+- **Filter (owner):** no new chip; *Tv-sarjat* shows series and single episodes.
+- **Tag (owner):** adding an episode adds *tv-sarja*, as a series does.
+- Lisää sovitus suggests episodes among a book's derivative works ("(1960, tv-jakso)"); Muokkaa sovituksia offers *Tv-jakso*
+  as a type. The series name is not editable by hand.
+
 ## Not now
 
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other

@@ -44,7 +44,7 @@ export const isOverridden = (field: OverrideField, fields: EditFields, source: E
 export const sourceText = (field: OverrideField, source: EditFields): string => {
     const value = source[field];
     if (field === "running") return value ? "Lähde: käynnissä" : "Lähde: päättynyt tai ei tietoa";
-    if (field === "kind") return value ? `Lähde: ${value === "tv" ? "tv-sarja" : "elokuva"}` : "Lähteessä ei tietoa";
+    if (field === "kind") return value ? `Lähde: ${{ film: "elokuva", tv: "tv-sarja", ep: "tv-jakso" }[value as "film" | "tv" | "ep"]}` : "Lähteessä ei tietoa";
     if (Array.isArray(value)) return value.length ? `Lähde: ${value.join(", ")}` : "Lähteessä ei tietoa";
     return value === null || value === "" ? "Lähteessä ei tietoa" : `Lähde: ${value}`;
 };

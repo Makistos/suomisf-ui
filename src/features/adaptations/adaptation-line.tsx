@@ -11,6 +11,7 @@ export const LINK_LABEL = {
 
 const Icon = ({ line }: { line: AdaptationLine }) => {
     if (line.kind === "tv") return <TvIcon />;
+    if (line.kind === "ep") return <TvIcon label="Tv-jakso" />;
     if (line.kind === "film") return <i className="pi pi-video sv-icon" role="img" aria-label="Elokuva" />;
     return <i className="pi pi-question-circle sv-icon" role="img" aria-label="Ei tietoja" />;
 };

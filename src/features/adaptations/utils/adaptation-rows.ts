@@ -17,14 +17,19 @@ export const adaptationYears = (line: AdaptationLine) => {
     return end && end !== start ? `${start}–${end}` : String(start);
 };
 
+/** "jakso sarjasta Moment of Fear" for an episode whose series is known. */
+export const episodeOf = (line: Pick<AdaptationLine, "kind" | "series">) =>
+    line.kind === "ep" && line.series ? `jakso sarjasta ${line.series}` : "";
+
 /**
- * "Dyyni (Dune) · David Lynch · 1984" (a series: its channels and years). An IMDb link matching nothing and a link not read yet
- * say so, unless an admin typed details for it (then `read` is true).
+ * "Dyyni (Dune) · David Lynch · 1984" (a series: its channels and years; an episode: "The Accomplice · jakso sarjasta Moment
+ * of Fear · 1960"). An IMDb link matching nothing and a link not read yet say so, unless an admin typed details for it (then
+ * `read` is true).
  */
 export const adaptationLineText = (line: AdaptationLine) => {
     if (!line.read) return line.key.startsWith("imdb:") ? "IMDb-linkki, ei tietoja" : "Tietoja ei ole vielä haettu";
     const who = (line.kind === "tv" ? line.channels : line.directors).join(", ");
-    return [adaptationTitle(line), who, adaptationYears(line)].filter(Boolean).join(" · ");
+    return [adaptationTitle(line), episodeOf(line), who, adaptationYears(line)].filter(Boolean).join(" · ");
 };
 
 export type AdaptationFilters = {
@@ -83,7 +88,8 @@ const lineInYears = (line: AdaptationLine, r: YearRange) => {
 };
 
 const lineMatches = (line: AdaptationLine, f: AdaptationFilters) =>
-    (!f.tyyppi || line.kind === (f.tyyppi === "tv" ? "tv" : "film"))
+    // Tv-sarjat includes single episodes
+    (!f.tyyppi || (f.tyyppi === "tv" ? line.kind === "tv" || line.kind === "ep" : line.kind === "film"))
     && (!f.ohjaaja || line.directors.some(d => has(d, f.ohjaaja.toLocaleLowerCase("fi"))))
     && (!f.sovitusvuosi || lineInYears(line, f.sovitusvuosi));
 

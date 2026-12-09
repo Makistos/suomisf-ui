@@ -38,6 +38,7 @@ describe('sourceText', () => {
     it('what the source says, or that it says nothing', () => {
         expect(sourceText('directors', source)).toBe('Lähde: David Lynch');
         expect(sourceText('kind', source)).toBe('Lähde: elokuva');
+        expect(sourceText('kind', { ...source, kind: 'ep' })).toBe('Lähde: tv-jakso');
         expect(sourceText('year_start', source)).toBe('Lähde: 1984');
         expect(sourceText('channels', source)).toBe('Lähteessä ei tietoa');
         expect(sourceText('title_fi', { ...source, title_fi: null })).toBe('Lähteessä ei tietoa');

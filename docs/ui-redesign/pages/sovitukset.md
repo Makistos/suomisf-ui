@@ -436,6 +436,20 @@ Q3521267).
 - **Filter (owner):** a chip **Kuunnelmat** (`?tyyppi=kuunnelmat`).
 - Muokkaa sovituksia: type *Kuunnelma* shows Sarja and Kanavat (no Käynnissä).
 
+## Links joined by hand (owner report, 2026-12-10; fixed 2026-12-10, not deployed)
+
+Lines are built on every request and joined only by the ids the sources give (IMDb, TMDb). A link added on a card whose
+item names neither stood as a line of its own: Les Chapardeurs on Kätkijät (series 185) showed its TMDb link
+(tv/313383) and its Wikidata item (Q135968437, no TMDb or IMDb id) as two adaptations.
+
+- Saving a card whose links make several lines joins them: each extra line's row gets `joined_to` = the key of the line built
+  first (TMDb, Wikipedia, Wikidata, IMDb, Elonet, Internet Archive), migration 063. A never-read link (IMDb) gets a row for it.
+  A re-read keeps the join.
+- **Not joined** when the lines name different items of the same source (another IMDb title than the TMDb item's, another
+  TMDb film or Wikidata item): those stay separate, as before.
+- Dropping a link from the card splits it off again (its join points at a line it is no longer on).
+- Rows are shared, so a join holds on every work and series that has both links.
+
 ## Not now
 
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other

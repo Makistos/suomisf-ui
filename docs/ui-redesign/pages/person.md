@@ -67,8 +67,8 @@ The numbers 1–6 in the mockup screenshots match the sections below.
 1. **Header.** Mixed-case name in Roboto Slab, larger portrait (168 px, 96 px on phone) with credit under it,
    nationality and years on one line, roles as small soft chips.
    - **Pen names** (shown in the mockup since 2026-11-24, `?hd=king`, `?hd=hunter`), under the full name, each name a link to its record:
-     "Salanimi: Richard Bachman" (the record's `aliases`, the names this person used, followed by the free-text `other_names`;
-     "Salanimet" for several), and on a pen name's own record "Oikeat henkilöt: Tui T. Sutherland, Gillian Philip, …" (`real_names`;
+     "Pseudonyymi: Richard Bachman" (the record's `aliases`, the names this person used, followed by the free-text `other_names`;
+     "Pseudonyymit" for several), and on a pen name's own record "Oikeat henkilöt: Tui T. Sutherland, Gillian Philip, …" (`real_names`;
      Erin Hunter has eight, "Oikea henkilö" for one). Today's page shows the same data as "Myös:" and "Oikea henkilö:".
      A book published under a pen name says so in its row: "*Thinner* 1985, nimellä Richard Bachman".
    - **Roles come from the person's own contributions** (see "Counts and roles" below), never from the kind of book alone.

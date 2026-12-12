@@ -35,7 +35,7 @@ More: [role tabs, Mäkelä](../images/person-identity/roles.png) · [his transla
 
 ## What changes, section by section (numbers match the mockup)
 
-1. **The record:** name in Literata at 56 px, then a labelled list: Koko nimi, **Salanimi / Salanimet** (names this person used, as links, then
+1. **The record:** name in Literata at 56 px, then a labelled list: Koko nimi, **Pseudonyymi / Pseudonyymit** (was Salanimi, owner 2026-12-12) (names this person used, as links, then
    the free-text other names), **Oikea henkilö / Oikeat henkilöt** (on a pen name's record: Erin Hunter lists eight writers), Kansallisuus,
    Elinvuodet, Roolit, Tuotanto. **The agreed stats box becomes the "Tuotanto" line** ("30 kirjaa, 39 painosta, 80 novellia ja artikkelia,
    35 palkintoa"), and the role chips become plain text ("kirjailija, kirjoittaja, novellisti", the live page's names and order). Counts and roles follow the person plan's

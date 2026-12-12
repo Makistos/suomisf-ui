@@ -68,7 +68,7 @@ const PersonRecord = ({ person, roles, output, found }: { person: Person; roles:
                 <div><h1 className="pn-name">{name}</h1></div>
                 <dl className="pn-facts">
                     {person.fullname && person.fullname !== name && <><dt>Koko nimi</dt><dd>{person.fullname}</dd></>}
-                    {names((person.aliases ?? []) as Person[], "Salanimi", "Salanimet")}
+                    {names((person.aliases ?? []) as Person[], "Pseudonyymi", "Pseudonyymit")}
                     {person.other_names && <><dt>Muut nimet</dt><dd>{person.other_names}</dd></>}
                     {names(person.real_names ?? [], "Oikea henkilö", "Oikeat henkilöt")}
                     {person.nationality?.name && (

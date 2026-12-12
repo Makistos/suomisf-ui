@@ -133,8 +133,8 @@ test('books are sorted by title by default; the sort dropdown shows its value an
 
 test('pen names: a person who used one and a pen name shared by several writers', async ({ adminPage: page }) => {
     await openNew(page, KING);
-    await expect(fact(page, 'Salanimi')).toHaveText('Richard Bachman');
-    await expect(fact(page, 'Salanimi').getByRole('link')).toHaveAttribute('href', '/people/2712');
+    await expect(fact(page, 'Pseudonyymi')).toHaveText('Richard Bachman');
+    await expect(fact(page, 'Pseudonyymi').getByRole('link')).toHaveAttribute('href', '/people/2712');
     const kirous = page.locator('.pn-row', { has: page.getByRole('link', { name: 'Kirous', exact: true }) });
     await expect(kirous.locator('.pn-r-sub')).toContainText('nimellä Richard Bachman');
 

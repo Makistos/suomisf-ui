@@ -25,6 +25,8 @@ export interface IndexRow {
     type: number;
     authors: PersonBrief[];
     real_authors: PersonBrief[];
+    /** An edited book's editors (role Toimittaja): its author line names them. */
+    editors?: PersonBrief[];
     bookseries: { id: number; name: string; partof: { id: number; name: string } | null } | null;
     bookseriesnum: string | null;
     genres: { id: number; abbr: string; name: string }[];
@@ -47,7 +49,7 @@ export const naturalAuthors = (s: string | null) => {
         + (editor ? " (toim.)" : "");
 };
 
-const People = ({ people, sep = " & " }: { people: PersonBrief[]; sep?: string }) => (
+export const People = ({ people, sep = " & " }: { people: PersonBrief[]; sep?: string }) => (
     <>{people.map((p, i) => <Fragment key={p.id}>{i > 0 && sep}<Link to={`/people/${p.id}`}>{personName(p)}</Link></Fragment>)}</>
 );
 const Mark = ({ e }: { e: IndexEdition }) => (
@@ -81,7 +83,8 @@ export const WorkRow = ({ w, showAuthor, note, lead, hideSeries = false }: { w: 
                 <p className="bn-tline">
                     {lead}
                     {showAuthor && (
-                        <><span className="bn-a">{w.authors.length > 0 && !/\(toim\.\)/.test(w.author_str ?? "") ? <People people={w.authors} /> : naturalAuthors(w.author_str)}</span>: </>
+                        <><span className="bn-a">{w.authors.length > 0 && !/\(toim\.\)/.test(w.author_str ?? "") ? <People people={w.authors} />
+                            : w.authors.length === 0 && w.editors?.length ? <><People people={w.editors} /> (toim.)</> : naturalAuthors(w.author_str)}</span>: </>
                     )}
                     <Link className="bn-t" to={`/works/${w.id}`}>{w.title}</Link>
                     {w.subtitle && <span className="bn-sub"> {w.subtitle}</span>}

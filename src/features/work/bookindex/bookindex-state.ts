@@ -153,13 +153,17 @@ export const naturalAuthors = (s: string | null | undefined) => {
  * The same author can come back later on a page (sorted by the author string, a co-written book sits between),
  * so each group's key carries its position: repeated React keys left stale rows on screen.
  */
-export const groupByAuthor = <W extends { id: number; authors: Named[]; author_str: string | null }>(works: W[]) =>
-    works.reduce<{ key: string; name: string; id?: number; rows: W[] }[]>((acc, w) => {
+export const groupByAuthor = <W extends { id: number; authors: Named[]; author_str: string | null; editors?: Named[] }>(works: W[]) =>
+    works.reduce<{ key: string; name: string; id?: number; editors?: Named[]; rows: W[] }[]>((acc, w) => {
         const a = w.authors[0];
         const who = a ? `p${a.id}` : `s${w.author_str ?? ""}`;
         const last = acc[acc.length - 1];
         if (last && last.key.endsWith(`:${who}`)) last.rows.push(w);
-        else acc.push({ key: `${acc.length}:${who}`, name: a ? personName(a) : naturalAuthors(w.author_str) || "Tekijä ei tiedossa", id: a?.id, rows: [w] });
+        else acc.push({
+            key: `${acc.length}:${who}`, name: a ? personName(a) : naturalAuthors(w.author_str) || "Tekijä ei tiedossa", id: a?.id,
+            // an edited book's heading links its editors, as an author's heading links the author
+            ...(!a && w.editors?.length ? { editors: w.editors } : {}), rows: [w],
+        });
         return acc;
     }, []);
 

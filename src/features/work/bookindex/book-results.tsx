@@ -6,7 +6,7 @@ import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { apiQuery, groupByAuthor, IndexState, ROWS, SORTS, statsQuery } from "./bookindex-state";
 import { BookIndexStats } from "./book-index-stats";
-import { IndexPage, IndexRow, WorkRow } from "./work-row";
+import { IndexPage, IndexRow, People, WorkRow } from "./work-row";
 
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
 const plural = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
@@ -82,7 +82,8 @@ export const BookResults = ({ state, update, extra, summary, clear, empty, note 
                 groups.map(g => (
                     <Fragment key={g.key}>
                         {state.ryhmittely && (
-                            <h2 className="bn-group">{g.id ? <Link to={`/people/${g.id}`}>{g.name}</Link> : g.name}<small>{g.rows.length}</small></h2>
+                            <h2 className="bn-group">{g.id ? <Link to={`/people/${g.id}`}>{g.name}</Link>
+                                : g.editors ? <><People people={g.editors} /> (toim.)</> : g.name}<small>{g.rows.length}</small></h2>
                         )}
                         <ul className="bn-rows">{g.rows.map(w => <WorkRow key={w.id} w={w} showAuthor={!state.ryhmittely} note={note?.(w)} />)}</ul>
                     </Fragment>

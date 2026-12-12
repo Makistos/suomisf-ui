@@ -157,6 +157,17 @@ test('grouped by author the rows leave out the author; ungrouped each row starts
     await expect(row.locator('.bn-a').getByRole('link', { name: 'Ursula K. Le Guin' })).toHaveAttribute('href', /\/people\/\d+$/);
 });
 
+test('an edited book links its editor, on the group heading and on the row', async ({ adminPage: page }) => {
+    await openNew(page, '?nimi=Tuhansien+zombien');
+    const heading = page.locator('.bn-group').first();
+    await expect(heading).toContainText('Juri Nummelin (toim.)');
+    await expect(heading.getByRole('link', { name: 'Juri Nummelin' })).toHaveAttribute('href', '/people/939');
+    await openNew(page, '?nimi=Tuhansien+zombien&ryhmittely=ei');
+    const row = rows(page).filter({ has: page.getByRole('link', { name: 'Tuhansien zombien maa', exact: true }) });
+    await expect(row.locator('.bn-a')).toHaveText('Juri Nummelin (toim.)');
+    await expect(row.locator('.bn-a').getByRole('link', { name: 'Juri Nummelin' })).toHaveAttribute('href', '/people/939');
+});
+
 test('typing is kept when a chip is clicked before searching', async ({ adminPage: page }) => {
     await openNew(page);
     await page.getByLabel('Nimi', { exact: true }).fill('vasen');

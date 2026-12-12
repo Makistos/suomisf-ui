@@ -119,6 +119,12 @@ describe("groupByAuthor", () => {
         expect(groupByAuthor([w(1, null, "Halme, Jukka (toim.)")])[0]).toMatchObject({ name: "Jukka Halme (toim.)", id: undefined });
         expect(groupByAuthor([w(1, null, "")])[0].name).toBe("Tekijä ei tiedossa");
     });
+
+    it("gives an edited book's group its editors, so the heading can link them", () => {
+        const editors = [{ id: 5, name: "Nummelin, Juri", alt_name: "Juri Nummelin" }];
+        expect(groupByAuthor([{ ...w(1, null, "Nummelin, Juri (toim.)"), editors }])[0]).toMatchObject({ name: "Juri Nummelin (toim.)", editors });
+        expect(groupByAuthor([w(1, null, "Nummelin, Juri (toim.)")])[0].editors).toBeUndefined();
+    });
 });
 
 describe("printingLabel", () => {

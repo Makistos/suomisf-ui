@@ -162,10 +162,8 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded, byLink = 
                 </div>
             )}
             {byLink && (
-                <p className="sv-add-hint">Ei Wikidatassa eikä Wikipediassa?{" "}
-                    <Button type="button" label="Lisää linkillä" icon="pi pi-link" size="small" text disabled={busy}
-                        onClick={() => { setError(null); setSuggestions([]); setLinkMode(true); }} />
-                    {" "}(TMDb, IMDb, Elonet tai Internet Archive; tiedot voi kirjoittaa itse).</p>
+                <Button type="button" label="Lisää linkillä" icon="pi pi-link" size="small" text disabled={busy}
+                    onClick={() => { setError(null); setSuggestions([]); setLinkMode(true); }} />
             )}
             </>}
         </Dialog>

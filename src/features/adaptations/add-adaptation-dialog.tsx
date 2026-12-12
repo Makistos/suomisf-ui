@@ -14,6 +14,8 @@ import { adaptationTitle, adaptationYears, episodeOf, showsChannels } from "./ut
 import { LINK_LABEL } from "./adaptation-line";
 import { refreshAdaptationViews } from "./utils/adaptation-queries";
 import { suggestionsOf, suggestionText, type AdaptationSuggestion } from "./utils/adaptation-suggestions";
+import { errorText } from "./utils/adaptation-errors";
+import { AdaptationCard } from "./adaptation-card";
 
 const KIND_WORDS = { film: "elokuva", tv: "tv-sarja", ep: "tv-jakso", rad: "kuunnelma" } as const;
 
@@ -39,22 +41,17 @@ interface AddPreview {
 }
 
 
-/** postApiContent rejects with { response: the server's answer as JSON text, status }: its data.msg is the reason. */
-export const errorText = (e: unknown) => {
-    try {
-        const msg = JSON.parse((e as { response: string }).response)?.data?.msg;
-        if (typeof msg === "string" && msg) return msg;
-    } catch { /* not JSON: the general message */ }
-    return "Haku epäonnistui. Yritä uudelleen.";
-};
-
 /**
  * Lisää sovitus (sovitukset.md): a Wikidata id or a fi/en Wikipedia address in, the item's details and the links the owner (a work,
  * a book series or a short story) lacks as a preview, then Tallenna adds them (and the elokuva / tv-sarja tag). The backend reads Wikidata again
- * on save.
+ * on save. Lisää linkillä instead shows the Muokkaa sovituksia card for a new line (an item not in Wikidata): its type picks the tag.
  */
-export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
-    { owner: AdaptationOwner; visible: boolean; onHide: () => void; onAdded: () => void }) => {
+export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded, byLink = true }:
+    {
+        owner: AdaptationOwner; visible: boolean; onHide: () => void; onAdded: () => void;
+        /** Offer "Lisää linkillä" (an item not in Wikidata); Muokkaa sovituksia has its own. */
+        byLink?: boolean;
+    }) => {
     const words = OWNER_WORDS[owner.kind];
     const user = useMemo(() => getCurrenUser(), []);
     const queryClient = useQueryClient();
@@ -64,6 +61,8 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     // a book item's films and series, offered with its refusal
     const [suggestions, setSuggestions] = useState<AdaptationSuggestion[]>([]);
     const [busy, setBusy] = useState(false);
+    // the Muokkaa sovituksia card for a new line: TMDb, IMDb, Elonet or Internet Archive links and the details by hand
+    const [linkMode, setLinkMode] = useState(false);
 
     const send = async (save: boolean, text = qid): Promise<AddPreview | null> => {
         setBusy(true);
@@ -98,6 +97,7 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
         setPreview(null);
         setError(null);
         setSuggestions([]);
+        setLinkMode(false);
         onHide();
     };
     const nothingToAdd = preview !== null && preview.links_to_add.length === 0 && !preview.tag_to_add;
@@ -112,8 +112,21 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
     }
 
     return (
-        <Dialog header="Lisää sovitus" visible={visible} onHide={close} className="w-full md:w-30rem" blockScroll
-            footer={<Button type="button" label="Tallenna" icon="pi pi-check" disabled={!preview || nothingToAdd || busy} onClick={save} />}>
+        <Dialog header="Lisää sovitus" visible={visible} onHide={close} className={linkMode ? "w-full md:w-50rem" : "w-full md:w-30rem"} blockScroll
+            footer={linkMode ? undefined : <Button type="button" label="Tallenna" icon="pi pi-check" disabled={!preview || nothingToAdd || busy} onClick={save} />}>
+            {linkMode ? (
+                <>
+                    {error && <p className="sv-add-error" role="alert">{error}</p>}
+                    <section className="sv-ed-card" aria-label="Uusi sovitus">
+                        <AdaptationCard owner={owner} line={null} onStale={setError} onCancel={() => setLinkMode(false)} onRemove={() => {}}
+                            onSaved={() => {
+                                void refreshAdaptationViews(queryClient);
+                                onAdded();
+                                close();
+                            }} />
+                    </section>
+                </>
+            ) : <>
             <form className="sv-add" onSubmit={e => { e.preventDefault(); void fetchPreview(); }}>
                 <label htmlFor="sv-add-qid">Wikidata-tunniste tai Wikipedia-osoite</label>
                 <div className="sv-add-row">
@@ -148,6 +161,13 @@ export const AddAdaptationDialog = ({ owner, visible, onHide, onAdded }:
                     {nothingToAdd && <p>Ei lisättävää.</p>}
                 </div>
             )}
+            {byLink && (
+                <p className="sv-add-hint">Ei Wikidatassa eikä Wikipediassa?{" "}
+                    <Button type="button" label="Lisää linkillä" icon="pi pi-link" size="small" text disabled={busy}
+                        onClick={() => { setError(null); setSuggestions([]); setLinkMode(true); }} />
+                    {" "}(TMDb, IMDb, Elonet tai Internet Archive; tiedot voi kirjoittaa itse).</p>
+            )}
+            </>}
         </Dialog>
     );
 };

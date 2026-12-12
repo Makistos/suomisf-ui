@@ -450,7 +450,18 @@ item names neither stood as a line of its own: Les Chapardeurs on Kätkijät (se
 - Dropping a link from the card splits it off again (its join points at a line it is no longer on).
 - Rows are shared, so a join holds on every work and series that has both links.
 
-## Not now
+## First adaptation without Wikidata (owner report, 2026-12-12)
+
+A work, series or story without adaptations offered only Lisää sovitus, which takes a Wikidata id or Wikipedia address; Lisää
+linkillä sat in Muokkaa sovituksia, shown only once there is an adaptation, and the backend refused a link save on an owner
+without the elokuva / tv-sarja / kuunnelma tag.
+
+- Lisää sovitus has **Lisää linkillä** under the Wikidata field: the dialog shows the Muokkaa sovituksia card for a new line (TMDb,
+  IMDb, Elonet or Internet Archive links, details typed by hand); Peruuta goes back to the Wikidata field. Inside Muokkaa
+  sovituksia the nested Lisää sovitus leaves it out (the dialog has its own Lisää linkillä).
+- Saving a new line on an untagged owner adds the tag of the line's type: the Tyyppi typed, else the source's (a TMDb address says
+  film or tv). An IMDb, Elonet or IA link with no Tyyppi has no type: refused with "Valitse sovitukselle tyyppi…", nothing saved.
+
 
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other
 sources; a sort control on the page.

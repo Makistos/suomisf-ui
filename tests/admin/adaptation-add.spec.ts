@@ -182,6 +182,38 @@ test('new work page without adaptations: the button is in the admin box', async 
     await expect(page.locator('.wn-adminbox').getByRole('button', { name: 'Lisää sovitus' })).toBeVisible({ timeout: 20000 });
 });
 
+test('a work without adaptations gets its first one by link, without Wikidata', async ({ adminPage: page }) => {
+    const puts: { key: string | null; links: string[]; overrides: Record<string, unknown> }[] = [];
+    await page.route('**/api/works/4470/adaptations', async (route: Route) => {
+        if (route.request().method() !== 'PUT') return route.fallback();
+        puts.push(route.request().postDataJSON());
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/4470');
+    await page.locator('.wn-adminbox').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await dialog(page).getByRole('button', { name: 'Lisää linkillä' }).click();
+    const card = dialog(page).getByRole('region', { name: 'Uusi sovitus' });
+    await card.getByRole('textbox', { name: 'Linkki 1' }).fill('https://www.imdb.com/title/tt1234567/');
+    await card.getByRole('button', { name: 'Tv-sarja' }).click();
+    await card.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(dialog(page)).toBeHidden();
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toMatchObject({ key: null, links: ['https://www.imdb.com/title/tt1234567/'], overrides: { kind: 'tv' } });
+});
+
+test('Lisää linkillä: Peruuta goes back to the Wikidata field', async ({ adminPage: page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    await page.goto('/works/4470');
+    await page.locator('.wn-adminbox').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
+    await dialog(page).getByRole('button', { name: 'Lisää linkillä' }).click();
+    await expect(dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' })).toBeHidden();
+    await dialog(page).getByRole('region', { name: 'Uusi sovitus' }).getByRole('button', { name: 'Peruuta' }).click();
+    await expect(dialog(page).getByRole('textbox', { name: 'Wikidata-tunniste' })).toBeVisible();
+});
+
 test('old work page: the SpeedDial has Lisää sovitus', async ({ adminPage: page }) => {
     const sent: { qid: string; save: boolean }[] = [];
     await answerAdd(page, 2949, sent);

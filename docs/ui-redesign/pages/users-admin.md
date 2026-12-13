@@ -101,6 +101,28 @@ Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-
 | Users | 12 | 12 | 14 (the test users are added to the dev database) |
 | User 2: collection, wishlist, read | 986, 47, 27 | 986, 47, 27 | 984, 48, 0 (older database; no read marks) |
 
+## Tilastot rebuilt (owner, 2026-12-13): what the trial dropped, and more
+
+The trial's Tilastot kept four numbers and bars for genres, ten publishers and printing decades; the old *Tilastoja* had more, and the
+plan never decided to drop it. The owner asked for all of it back plus new statistics ("build all of them").
+
+- **Sub-tabs Kokoelma / Luetut** (`tilasto=luetut` in the URL, only on the Tilastot tab), as the old page had. Luetut counts works (a
+  read mark has no edition), Kokoelma editions; each note says which.
+- **Back from the old page:** short stories in the books (a fifth number); original language and work type as bars; *Julkaisut
+  vuosittain* (the stats page's chart: Finnish edition year or original year, by language, with a year range; it replaces the decade
+  bars); the publisher bars' genre filter and "Kaikki (N)"; every bar label opens the works behind it (`stats/filterworks` limited to
+  the user's owned or read works), as the old slices did; the read works' full set.
+- **New** (`GET /api/users/:id/stats/more?list=owned|read`): editions per condition K5–K1 (owned only); the ten most-collected
+  writers (links to their pages); the writers' nationalities (open the works); "130 / 964 teoksesta on palkittu" with *Näytä palkitut
+  teokset* (`filterworks?awarded=1`, new); book series with at least two of the user's works, as "7/9", the ten biggest, with how many
+  are complete. Checked on the three real collections (1 033, 443 and 49 books): all five say something even for the small one.
+- **Left out:** collection growth by date added (the dates start at the 2024 import); read share and opinions (the dev copy has no read
+  marks to check them against).
+- **Fixed on the way:** the owned genre counts included the wishlist (K0) and counted editions while the label said works; now owned
+  works, the same set the click-through lists.
+- The year chart's range starts at the oldest original year (1485 for one collection), which squashes the rest: the old page's chart
+  does the same; not changed.
+
 ## Shared principles used or added
 
 Uses: tabs with counts and state in the URL, filters above lists, large lists paged on the server, natural name order, genre colours,

@@ -56,13 +56,97 @@ test('tabs by name in the URL; search, condition chips and sort; paging', async 
     await expect(page.locator('.usr-paging')).toContainText('Näytetään 26–50');
 });
 
-test('statistics: four numbers, the value with its breakdown, bars for genres, publishers and years', async ({ adminPage: page }) => {
+test('statistics of the collection: numbers, the value, every bar opening its works, the controls and the years', async ({ adminPage: page }) => {
     await open(page, 'profile', '/users/2?nakyma=tilastot');
-    await expect(page.locator('.usr-numbers > div')).toHaveCount(4, { timeout: 20000 });
-    await expect(page.locator('.usr-bars h3')).toContainText(['Genret', 'Kustantajat', 'Painovuodet']);
-    await expect(page.locator('.usr-bar').first()).toBeVisible();
+    // editions, value, pages, shelf space, short stories in the books
+    await expect(page.locator('.usr-numbers > div')).toHaveCount(5, { timeout: 20000 });
+    await expect(page.locator('.usr-numbers')).toContainText('novellia kirjoissa');
+    await expect(page.locator('.usr-bars h3')).toContainText(['Genret', 'Kustantajat', 'Alkukieli', 'Teostyypit', 'Kunto', 'Kirjoittajat',
+        'Kirjoittajien kansallisuus', 'Kirjasarjat']);
+    await expect(page.getByRole('tab', { name: 'Kokoelma', selected: true }).last()).toBeVisible();
+    const block = (title: string) => page.locator('.usr-bars > div').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    const dialog = page.getByRole('dialog');
+
+    // a genre's label opens its owned works
+    await block('Genret').locator('.usr-bar-pick').first().click();
+    await expect(dialog).toBeVisible({ timeout: 20000 });
+    await expect(dialog.getByRole('link').first()).toBeVisible({ timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    for (const title of ['Kustantajat', 'Alkukieli', 'Teostyypit', 'Kirjoittajien kansallisuus']) {
+        await block(title).locator('.usr-bar-pick').first().click();
+        await expect(dialog.getByRole('link').first()).toBeVisible({ timeout: 20000 });
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+    }
+    await expect(block('Kirjoittajat').getByRole('link').first()).toHaveAttribute('href', /^\/people\/\d+$/);
+    await expect(block('Kirjasarjat').getByRole('link').first()).toHaveAttribute('href', /^\/bookseries\/\d+$/);
+    await expect(block('Kirjasarjat').locator('.usr-bar b').first()).toHaveText(/^\d+\/\d+$/);
+
+    // the publishers: one genre's, then all of them
+    const publishers = block('Kustantajat');
+    const shown = await publishers.locator('.usr-bar').count();
+    expect(shown).toBe(10);
+    await publishers.getByLabel('Genre').selectOption({ label: 'Fantasia' });
+    await expect(publishers.locator('.usr-snote').first()).toContainText('genressä Fantasia');
+    await publishers.getByLabel('Genre').selectOption('');
+    await publishers.getByLabel('Näytä').selectOption('kaikki');
+    await expect.poll(() => publishers.locator('.usr-bar').count()).toBeGreaterThan(10);
+
+    // Palkitut teokset lists the owned award winners
+    await expect(page.locator('.usr-value').filter({ hasText: 'on palkittu' })).toContainText(/\d+ \/ [\d ]+ teoksesta on palkittu/);
+    await page.getByRole('button', { name: 'Näytä palkitut teokset' }).click();
+    await expect(dialog.getByRole('link').first()).toBeVisible({ timeout: 20000 });
+    await page.keyboard.press('Escape');
+
+    // the years: Finnish editions or original years
+    await expect(page.getByText('Julkaisut vuosittain')).toBeVisible();
+    await page.getByRole('radio', { name: 'Alkuperäinen julkaisuvuosi' }).or(page.getByRole('button', { name: 'Alkuperäinen julkaisuvuosi' })).first().click();
+    await expect(page.getByText('Teoksia alkuperäisen julkaisuvuoden ja kielen mukaan.')).toBeVisible();
+
     await page.getByRole('button', { name: 'Kokoelman arvon erittely' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 20000 });
+    await expect(dialog).toBeVisible({ timeout: 20000 });
+});
+
+test('the statistics tab has no accessibility violations and fits a phone', async ({ adminPage: page }) => {
+    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await expect(page.locator('.usr-bars h3').first()).toBeVisible({ timeout: 20000 });
+    await page.waitForLoadState('networkidle');
+    await expectAccessible(page, { include: '[data-profile-page="uusi"]' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
+
+test('statistics of the read works: a tab of their own in the URL; empty says so', async ({ adminPage: page }) => {
+    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await page.getByRole('tab', { name: 'Luetut' }).last().click();
+    await expect(page).toHaveURL(/nakyma=tilastot&tilasto=luetut/);
+    // the test data has no read marks
+    await expect(page.getByText('Ei luettuja teoksia.')).toBeVisible({ timeout: 20000 });
+    await page.getByRole('tab', { name: 'Kokoelma' }).last().click();
+    await expect(page).not.toHaveURL(/tilasto=/);
+});
+
+test('statistics of the read works show works, not editions, and no condition or value', async ({ adminPage: page }) => {
+    const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/user/2/read/stats', r => r.fulfill(json({
+        total_read: 3, total_pages: 900, shelf_width_meters: 0.1, short_story_count: 4,
+        publisher_distribution: [{ id: 1, name: 'WSOY', count: 3, genres: { SF: 3 } }],
+        language_distribution: [{ id: 1, name: 'englanti', count: 3 }], worktype_distribution: [{ id: 1, name: 'Romaani', count: 3 }],
+        editions_by_year: [], origworks_by_year: [],
+    })));
+    await page.route('**/api/users/2/stats/read-genres', r => r.fulfill(json([{ id: 5, abbr: 'SF', name: 'Science Fiction', count: 3 }])));
+    await page.route('**/api/users/2/stats/more?list=read', r => r.fulfill(json({
+        conditions: [], authors: [{ id: 3112, name: 'Philip K. Dick', count: 2 }], nationalities: [{ id: 3, name: 'Yhdysvallat', count: 3 }],
+        works: 3, awarded_works: 1, series: [], series_count: 0, series_complete: 0,
+    })));
+    await open(page, 'profile', '/users/2?nakyma=tilastot&tilasto=luetut');
+    await expect(page.locator('.usr-numbers')).toContainText('3luettua teosta', { timeout: 20000 });
+    await expect(page.locator('.usr-numbers > div')).toHaveCount(3);
+    await expect(page.locator('.usr-bars h3')).toHaveText(['Genret', 'Kustantajat', 'Alkukieli', 'Teostyypit', 'Kirjoittajat',
+        'Kirjoittajien kansallisuus']);
+    await expect(page.getByRole('button', { name: 'Kokoelman arvon erittely' })).toHaveCount(0);
+    await expect(page.getByText('1 / 3 teoksesta on palkittu.')).toBeVisible();
 });
 
 test('the user list: sorted by collection size, search and chips in the URL, "–" for empty counts', async ({ adminPage: page }) => {

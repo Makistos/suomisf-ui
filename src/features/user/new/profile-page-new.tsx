@@ -6,12 +6,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { LoadError } from "@components/load-error";
 import { CollectionStatsDialog } from "../components/collection-stats-dialog";
-import type { CollectionComposition, GenreData } from "../components/user-collection-charts";
+import { ProfileStats } from "./profile-stats";
 import {
-    booksQuery, CONDITIONS, decadeBars, OPINIONS, parseProfileState, printing, ProfileState, ROWS, SORTS, TABS, withProfileState,
+    booksQuery, CONDITIONS, OPINIONS, parseProfileState, printing, ProfileState, ROWS, SORTS, TABS, withProfileState,
 } from "./user-state";
 
 interface Book {
@@ -21,7 +20,6 @@ interface Book {
 }
 interface ReadWork { work_id: number; title: string; author_str: string | null; pubyear: number | null; opinion: number | null; description: string | null }
 interface BooksPage { total: number; page: number; rows: number; list: string; counts: { owned: number; wishlist: number; read: number }; books: (Book & ReadWork)[] }
-interface ValueStats { total_owned: number; priced_count: number; total_value: number }
 
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
 const euros = (v: number) => `${v.toLocaleString("fi-FI", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -46,57 +44,6 @@ const exportCsv = async (userId: string, list: string) => {
     a.download = `${list}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
-};
-
-const Bars = ({ title, note, items, colours }: { title: string; note: string; items: { key: string; label: string; count: number }[]; colours?: boolean }) => {
-    if (items.length === 0) return null;
-    const most = Math.max(...items.map(i => i.count));
-    return (
-        <div>
-            <h3>{title}</h3>
-            <p className="usr-snote">{note}</p>
-            {items.map(i => (
-                <div className="usr-bar" key={i.key}>
-                    <span>{i.label}</span>
-                    <span className="usr-track" aria-hidden="true"><i style={{ width: `${(i.count / most) * 100}%`, ...(colours ? { background: getGenreColors([i.key])[0] ?? "#6C757D" } : {}) }} /></span>
-                    <b>{n(i.count)}</b>
-                </div>
-            ))}
-        </div>
-    );
-};
-
-const Stats = ({ userId, onValue }: { userId: string; onValue: () => void }) => {
-    const genres = useQuery<GenreData[]>({ queryKey: ["user", userId, "stats", "genres"], queryFn: () => fetchJson(`users/${userId}/stats/genres`) });
-    const comp = useQuery<CollectionComposition & ValueStats>({ queryKey: ["user", userId, "collection", "stats"], queryFn: () => fetchJson(`user/${userId}/collection/stats`) });
-    const readGenres = useQuery<GenreData[]>({ queryKey: ["user", userId, "stats", "read-genres"], queryFn: () => fetchJson(`users/${userId}/stats/read-genres`) });
-    if (comp.isError) return <div className="usr-err" role="alert">Tilastoja ei saatu haettua.<button type="button" onClick={() => comp.refetch()}>Yritä uudelleen</button></div>;
-    const c = comp.data;
-    if (!c) return <p className="usr-empty" role="status">Lasketaan tilastoja…</p>;
-    return (
-        <section aria-label="Tilastot">
-            <div className="usr-numbers">
-                <div><b>{n(c.total_owned)}</b><span>painosta kokoelmassa</span></div>
-                <div><b>{euros(c.total_value)}</b><span>kokoelman arvo</span></div>
-                <div><b>{n(c.total_pages)}</b><span>sivua</span></div>
-                <div><b>{c.shelf_width_meters.toLocaleString("fi-FI", { maximumFractionDigits: 1 })} m</b><span>hyllytilaa</span></div>
-            </div>
-            <div className="usr-value">
-                <p>Arvo on arvioitu {plural(c.priced_count, "painoksesta", "painoksesta")}, joille on löytynyt hinta.</p>
-                <button type="button" className="usr-link" onClick={onValue}>Kokoelman arvon erittely</button>
-            </div>
-            <div className="usr-bars">
-                <Bars title="Genret" note="Teoksia; teoksella voi olla useampi genre." colours
-                    items={[...(genres.data ?? [])].sort((a, b) => b.count - a.count).map(g => ({ key: g.abbr, label: g.name, count: g.count }))} />
-                <Bars title="Kustantajat" note="Painoksia; kymmenen suurinta."
-                    items={c.publisher_distribution.slice(0, 10).map(p => ({ key: String(p.id ?? p.name), label: p.name, count: p.count }))} />
-                <Bars title="Painovuodet" note="Painoksia vuosikymmenittäin."
-                    items={decadeBars(c.editions_by_year).map(d => ({ key: d.label, label: d.label, count: d.count }))} />
-                <Bars title="Luettujen genret" note="Luettuja teoksia; teoksella voi olla useampi genre." colours
-                    items={[...(readGenres.data ?? [])].sort((a, b) => b.count - a.count).map(g => ({ key: g.abbr, label: g.name, count: g.count }))} />
-            </div>
-        </section>
-    );
 };
 
 /** A user's profile in the identity style, under trial for admins (users-admin.md). */
@@ -161,7 +108,9 @@ export const ProfilePageNew = () => {
                     </div>
 
                     <section id="usr-panel" role="tabpanel" aria-labelledby={`usr-tab-${state.nakyma}`}>
-                        {state.nakyma === "tilastot" ? <Stats userId={userId} onValue={() => setValueOpen(true)} /> : (
+                        {state.nakyma === "tilastot" ? (
+                            <ProfileStats userId={userId} list={state.tilasto} onList={tilasto => update({ tilasto })} onValue={() => setValueOpen(true)} />
+                        ) : (
                             <>
                                 <form className="usr-filters" role="search" aria-label="Rajaa listaa" onSubmit={search} key={`${state.nakyma}|${state.haku}`}>
                                     <label className="usr-search">Hae

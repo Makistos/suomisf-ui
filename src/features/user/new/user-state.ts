@@ -22,8 +22,12 @@ export const OPINIONS: { value: Opinion; label: string; api: string }[] = [
 export const CONDITIONS = [5, 4, 3, 2, 1];
 export const ROWS = [25, 50] as const;
 
-export interface ProfileState { nakyma: Tab; haku: string; jarjestys: Sort; kunto: number[]; mielipide: Opinion | null; sivu: number; riveja: number }
-const DEFAULTS: ProfileState = { nakyma: "kokoelma", haku: "", jarjestys: "kirjoittaja", kunto: [], mielipide: null, sivu: 1, riveja: 25 };
+/** Tilastot of the owned editions or of the works marked read (?tilasto=luetut). */
+export type StatsList = "kokoelma" | "luetut";
+export interface ProfileState {
+    nakyma: Tab; haku: string; jarjestys: Sort; kunto: number[]; mielipide: Opinion | null; sivu: number; riveja: number; tilasto: StatsList;
+}
+const DEFAULTS: ProfileState = { nakyma: "kokoelma", haku: "", jarjestys: "kirjoittaja", kunto: [], mielipide: null, sivu: 1, riveja: 25, tilasto: "kokoelma" };
 
 const positive = (v: string | null) => (v && /^\d+$/.test(v) && Number(v) > 0 ? Number(v) : null);
 
@@ -40,6 +44,7 @@ export const parseProfileState = (p: URLSearchParams): ProfileState => {
         mielipide: OPINIONS.some(o => o.value === op) ? (op as Opinion) : null,
         sivu: positive(p.get("sivu")) ?? 1,
         riveja: (ROWS as readonly number[]).includes(rows) ? rows : DEFAULTS.riveja,
+        tilasto: p.get("tilasto") === "luetut" ? "luetut" : "kokoelma",
     };
 };
 
@@ -47,7 +52,7 @@ export const parseProfileState = (p: URLSearchParams): ProfileState => {
 export const withProfileState = (params: URLSearchParams, changes: Partial<ProfileState>) => {
     const old = parseProfileState(params);
     const s = { ...old, ...changes };
-    if ("nakyma" in changes && changes.nakyma !== old.nakyma) Object.assign(s, { haku: "", kunto: [], mielipide: null, jarjestys: "kirjoittaja", ...changes });
+    if ("nakyma" in changes && changes.nakyma !== old.nakyma) Object.assign(s, { haku: "", kunto: [], mielipide: null, jarjestys: "kirjoittaja", tilasto: "kokoelma", ...changes });
     if (!("sivu" in changes) && ["nakyma", "haku", "kunto", "mielipide", "jarjestys", "riveja"].some(k => k in changes)) s.sivu = 1;
     const p = new URLSearchParams();
     if (s.nakyma !== DEFAULTS.nakyma) p.set("nakyma", s.nakyma);
@@ -57,6 +62,7 @@ export const withProfileState = (params: URLSearchParams, changes: Partial<Profi
     if (s.mielipide) p.set("mielipide", s.mielipide);
     if (s.sivu > 1) p.set("sivu", String(s.sivu));
     if (s.riveja !== DEFAULTS.riveja) p.set("riveja", String(s.riveja));
+    if (s.nakyma === "tilastot" && s.tilasto !== DEFAULTS.tilasto) p.set("tilasto", s.tilasto);
     return p;
 };
 
@@ -77,13 +83,6 @@ export const printing = (version: number | null, editionnum: number | null) => {
     return [v, p].filter(Boolean).join(", ");
 };
 
-/** Years added up by decade for a bar chart, oldest first. */
-export const decadeBars = (years: { year: number; count: number }[]) => {
-    const by = new Map<number, number>();
-    for (const y of years) if (y.year) by.set(Math.floor(y.year / 10) * 10, (by.get(Math.floor(y.year / 10) * 10) ?? 0) + y.count);
-    return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([d, count]) => ({ label: `${d}-luku`, count }));
-};
-
 export interface UserRow { id: number; name: string; is_admin: boolean; owned: number; wishlist: number; read: number }
 export const userRows = (users: UserRow[]) => users;
 export type UserFilter = "kaikki" | "yllapitajat" | "kokoelma";
@@ -96,3 +95,10 @@ export const sortUsers = (rows: UserRow[], query: string, filter: UserFilter) =>
             && (filter !== "yllapitajat" || u.is_admin) && (filter !== "kokoelma" || u.owned > 0))
         .sort((a, b) => b.owned - a.owned || b.wishlist + b.read - (a.wishlist + a.read) || a.name.localeCompare(b.name, "fi"));
 };
+
+/** The publisher bars: all genres, or the editions in one genre (a book counts in each of its genres), biggest first. */
+export const publisherBars = <P extends { id?: number; name: string; count: number; genres?: Record<string, number> }>(publishers: P[], genre: string | null) =>
+    publishers
+        .map(p => ({ ...p, count: genre ? p.genres?.[genre] ?? 0 : p.count }))
+        .filter(p => p.count > 0)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "fi"));

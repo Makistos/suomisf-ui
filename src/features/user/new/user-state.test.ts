@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { booksQuery, decadeBars, parseProfileState, printing, sortUsers, userRows, withProfileState } from "./user-state";
+import { booksQuery, parseProfileState, printing, publisherBars, sortUsers, userRows, withProfileState } from "./user-state";
 
 const parse = (q: string) => parseProfileState(new URLSearchParams(q));
 
 describe("the profile's state", () => {
     it("opens on the collection, by author, 25 a page; the tab by name in the URL", () => {
-        expect(parse("")).toEqual({ nakyma: "kokoelma", haku: "", jarjestys: "kirjoittaja", kunto: [], mielipide: null, sivu: 1, riveja: 25 });
+        expect(parse("")).toEqual({ nakyma: "kokoelma", haku: "", jarjestys: "kirjoittaja", kunto: [], mielipide: null, sivu: 1, riveja: 25, tilasto: "kokoelma" });
         expect(parse("nakyma=luetut&mielipide=pidin&haku=asimov&jarjestys=uusin&sivu=2&riveja=50")).toMatchObject({
             nakyma: "luetut", mielipide: "pidin", haku: "asimov", jarjestys: "uusin", sivu: 2, riveja: 50 });
         expect(parse("nakyma=x&kunto=3,9,5&jarjestys=y")).toMatchObject({ nakyma: "kokoelma", kunto: [3, 5], jarjestys: "kirjoittaja" });
@@ -35,10 +35,27 @@ describe("printing", () => {
     });
 });
 
-describe("decadeBars", () => {
-    it("adds the years up by decade, oldest first", () => {
-        expect(decadeBars([{ year: 1974, count: 2 }, { year: 1979, count: 1 }, { year: 1982, count: 4 }])).toEqual([
-            { label: "1970-luku", count: 3 }, { label: "1980-luku", count: 4 }]);
+describe("publisherBars", () => {
+    const pubs: { id: number; name: string; count: number; genres?: Record<string, number> }[] = [
+        { id: 1, name: "WSOY", count: 40, genres: { SF: 25, F: 15 } },
+        { id: 2, name: "Otava", count: 30, genres: { F: 30 } },
+        { id: 3, name: "Karisto", count: 5 },
+    ];
+    it("lists all publishers biggest first without a genre", () => {
+        expect(publisherBars(pubs, null).map(p => [p.name, p.count])).toEqual([["WSOY", 40], ["Otava", 30], ["Karisto", 5]]);
+    });
+    it("counts the genre's editions only and leaves out publishers without any", () => {
+        expect(publisherBars(pubs, "F").map(p => [p.name, p.count])).toEqual([["Otava", 30], ["WSOY", 15]]);
+    });
+});
+
+describe("the Tilastot list in the URL", () => {
+    it("is kept as tilasto=luetut on the Tilastot tab and dropped elsewhere", () => {
+        const stats = withProfileState(new URLSearchParams("nakyma=tilastot"), { tilasto: "luetut" });
+        expect(stats.toString()).toBe("nakyma=tilastot&tilasto=luetut");
+        expect(parseProfileState(stats).tilasto).toBe("luetut");
+        expect(withProfileState(stats, { nakyma: "kokoelma" }).toString()).toBe("");
+        expect(parseProfileState(new URLSearchParams("tilasto=muu")).tilasto).toBe("kokoelma");
     });
 });
 

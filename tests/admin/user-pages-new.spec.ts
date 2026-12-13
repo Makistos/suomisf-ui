@@ -62,7 +62,7 @@ test('statistics of the collection: numbers, the value, every bar opening its wo
     await expect(page.locator('.usr-numbers > div')).toHaveCount(5, { timeout: 20000 });
     await expect(page.locator('.usr-numbers')).toContainText('novellia kirjoissa');
     await expect(page.locator('.usr-bars h3')).toContainText(['Genret', 'Kustantajat', 'Alkukieli', 'Teostyypit', 'Kunto', 'Kirjoittajat',
-        'Kirjoittajien kansallisuus', 'Kirjasarjat']);
+        'Kirjoittajien kansallisuus', 'Kirjasarjat', 'Kustantajasarjat']);
     await expect(page.getByRole('tab', { name: 'Kokoelma', selected: true }).last()).toBeVisible();
     const block = (title: string) => page.locator('.usr-bars > div').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     const dialog = page.getByRole('dialog');
@@ -82,6 +82,9 @@ test('statistics of the collection: numbers, the value, every bar opening its wo
     await expect(block('Kirjoittajat').getByRole('link').first()).toHaveAttribute('href', /^\/people\/\d+$/);
     await expect(block('Kirjasarjat').getByRole('link').first()).toHaveAttribute('href', /^\/bookseries\/\d+$/);
     await expect(block('Kirjasarjat').locator('.usr-bar b').first()).toHaveText(/^\d+\/\d+$/);
+    await expect(block('Kustantajasarjat').getByRole('link').first()).toHaveAttribute('href', /^\/pubseries\/\d+$/);
+    await expect(block('Kustantajasarjat').locator('.usr-bar b').first()).toHaveText(/^\d+\/\d+$/);
+    await expect(block('Kustantajasarjat').locator('.usr-snote')).toContainText(/sarjaa, joista vähintään kaksi kirjaa/);
 
     // the publishers: one genre's, then all of them
     const publishers = block('Kustantajat');
@@ -139,12 +142,14 @@ test('statistics of the read works show works, not editions, and no condition or
     await page.route('**/api/users/2/stats/more?list=read', r => r.fulfill(json({
         conditions: [], authors: [{ id: 3112, name: 'Philip K. Dick', count: 2 }], nationalities: [{ id: 3, name: 'Yhdysvallat', count: 3 }],
         works: 3, awarded_works: 1, series: [], series_count: 0, series_complete: 0,
+        pubseries: [{ id: 107, name: 'LIKE Scifi', have: 2, total: 69 }], pubseries_count: 1, pubseries_complete: 0,
     })));
     await open(page, 'profile', '/users/2?nakyma=tilastot&tilasto=luetut');
     await expect(page.locator('.usr-numbers')).toContainText('3luettua teosta', { timeout: 20000 });
     await expect(page.locator('.usr-numbers > div')).toHaveCount(3);
     await expect(page.locator('.usr-bars h3')).toHaveText(['Genret', 'Kustantajat', 'Alkukieli', 'Teostyypit', 'Kirjoittajat',
-        'Kirjoittajien kansallisuus']);
+        'Kirjoittajien kansallisuus', 'Kustantajasarjat']);
+    await expect(page.getByText('1 sarjaa, joista vähintään kaksi teosta; 0 kokonaan.', { exact: false })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Kokoelman arvon erittely' })).toHaveCount(0);
     await expect(page.getByText('1 / 3 teoksesta on palkittu.')).toBeVisible();
 });

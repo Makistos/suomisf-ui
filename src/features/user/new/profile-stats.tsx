@@ -19,10 +19,14 @@ export interface MoreStats {
     nationalities: Counted[];
     works: number;
     awarded_works: number;
-    series: { id: number; name: string; have: number; total: number }[];
+    series: SeriesCount[];
     series_count: number;
     series_complete: number;
+    pubseries: SeriesCount[];
+    pubseries_count: number;
+    pubseries_complete: number;
 }
+interface SeriesCount { id: number; name: string; have: number; total: number }
 interface BarItem { key: string; label: string; count: number; colour?: string; href?: string; pick?: () => void }
 
 const n = (v: number) => v.toLocaleString("fi-FI").replace(/\s/g, " ");
@@ -46,6 +50,28 @@ const Bars = ({ title, note, items, controls }: { title: string; note: string; i
                             : <span>{i.label}</span>}
                     <span className="usr-track" aria-hidden="true"><i style={{ width: `${(i.count / most) * 100}%`, ...(i.colour ? { background: i.colour } : {}) }} /></span>
                     <b>{n(i.count)}</b>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+/** How complete the user's series are: "7/9" beside each, linked to the series' page. */
+const SeriesBars = ({ title, unit, extra, series, count, complete, path }:
+    { title: string; unit: string; extra?: string; series: SeriesCount[]; count: number; complete: number; path: string }) => {
+    if (series.length === 0) return null;
+    return (
+        <div>
+            <h3>{title}</h3>
+            <p className="usr-snote">
+                {n(count)} sarjaa, joista vähintään kaksi {unit}; {n(complete)} kokonaan.
+                {count > series.length && " Kymmenen suurinta."}{extra && ` ${extra}`}
+            </p>
+            {series.map(s => (
+                <div className="usr-bar" key={s.id}>
+                    <Link to={`/${path}/${s.id}`}>{s.name}</Link>
+                    <span className="usr-track" aria-hidden="true"><i style={{ width: `${(s.have / s.total) * 100}%` }} /></span>
+                    <b aria-label={`${s.have} sarjan ${s.total}`}>{s.have}/{s.total}</b>
                 </div>
             ))}
         </div>
@@ -173,22 +199,11 @@ export const ProfileStats = ({ userId, list, onList, onValue }:
                     items={m.nationalities.map(x => ({
                         key: String(x.id), label: x.name, count: x.count, pick: () => drillTo(x.name, { nationality: String(x.id), role: "1" }),
                     }))} />
-                {m.series.length > 0 && (
-                    <div>
-                        <h3>Kirjasarjat</h3>
-                        <p className="usr-snote">
-                            {n(m.series_count)} sarjaa, joista vähintään kaksi teosta; {n(m.series_complete)} kokonaan.
-                            {m.series_count > m.series.length && " Kymmenen suurinta."}
-                        </p>
-                        {m.series.map(s => (
-                            <div className="usr-bar" key={s.id}>
-                                <Link to={`/bookseries/${s.id}`}>{s.name}</Link>
-                                <span className="usr-track" aria-hidden="true"><i style={{ width: `${(s.have / s.total) * 100}%` }} /></span>
-                                <b aria-label={`${s.have} sarjan ${s.total} teoksesta`}>{s.have}/{s.total}</b>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                <SeriesBars title="Kirjasarjat" unit="teosta" series={m.series} count={m.series_count}
+                    complete={m.series_complete} path="bookseries" />
+                <SeriesBars title="Kustantajasarjat" unit={owned ? "kirjaa" : "teosta"} series={m.pubseries} count={m.pubseries_count}
+                    complete={m.pubseries_complete} path="pubseries"
+                    extra="Sarjan koko on sen tässä tietokannassa olevat kirjat." />
             </div>
             {c.editions_by_year.length > 0 && (
                 <div className="usr-years">

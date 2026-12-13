@@ -116,6 +116,8 @@ plan never decided to drop it. The owner asked for all of it back plus new stati
   writers (links to their pages); the writers' nationalities (open the works); "130 / 964 teoksesta on palkittu" with *Näytä palkitut
   teokset* (`filterworks?awarded=1`, new); book series with at least two of the user's works, as "7/9", the ten biggest, with how many
   are complete. Checked on the three real collections (1 033, 443 and 49 books): all five say something even for the small one.
+- **Kustantajasarjat** (owner, 2026-12-13): publisher series like the book series: owned counts editions of the series' editions in
+  the database (a series is a run of volumes: LIKE Scifi 63/69), read counts works; at least two, the ten biggest, how many complete.
 - **Left out:** collection growth by date added (the dates start at the 2024 import); read share and opinions (the dev copy has no read
   marks to check them against).
 - **Fixed on the way:** the owned genre counts included the wishlist (K0) and counted editions while the label said works; now owned

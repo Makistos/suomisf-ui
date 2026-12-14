@@ -516,6 +516,9 @@ test('a person with one cover: a sentence, and a heading instead of tabs', async
     await expect(page.locator('.pn-summary')).toHaveText('Kansikuva kirjaan Siltavaltakunta (Danielle L. Jensen), Docendo 2019.');
     await expect(page.getByRole('tablist')).toHaveCount(0);
     await expect(page.locator('.pn-onegroup')).toHaveText(/Teokset\s*1/);
+    // the count sits apart from the label, small and grey as on the tabs
+    await expect(page.locator('.pn-onegroup small')).toHaveCSS('margin-left', '5px');
+    await expect(page.locator('.pn-onegroup small')).toHaveCSS('font-size', '13.5px');
 });
 
 test('the admin pencil opens the work in the edit dialog', async ({ adminPage: page }) => {

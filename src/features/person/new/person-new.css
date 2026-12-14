@@ -59,7 +59,7 @@
 .pn-tabs { position: sticky; top: 0; z-index: 5; background: var(--pn-paper); display: flex; flex-wrap: wrap; gap: 0 26px; border-bottom: 2px solid var(--pn-ink); }
 .pn-tabs button { border: 0; background: none; padding: 12px 0 10px; color: var(--pn-ink-2); font: 16px var(--pn-sans); white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; }
 .pn-tabs button[aria-selected="true"] { color: var(--pn-ink); font-weight: 700; border-bottom-color: var(--pn-blue); }
-.pn-tabs small, .pn-seg small, .pn-types small, .pn-group-h small { font-size: 13.5px; color: var(--pn-ink-3); margin-left: 5px; font-weight: 400; }
+.pn-tabs small, .pn-seg small, .pn-types small, .pn-group-h small, .pn-onegroup small { font-size: 13.5px; color: var(--pn-ink-3); margin-left: 5px; font-weight: 400; }
 .pn-onegroup { font: 600 24px var(--pn-serif); margin: 0; padding-bottom: 6px; }
 .pn-roles { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 14.5px; }
 .pn-roles > span { color: var(--pn-ink-3); }

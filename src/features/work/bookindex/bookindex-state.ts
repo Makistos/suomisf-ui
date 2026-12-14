@@ -149,21 +149,26 @@ export const naturalAuthors = (s: string | null | undefined) => {
 };
 
 /**
- * Author groups for one page, in the order the rows came: a new group whenever the first author changes.
+ * Author groups for one page, in the order the rows came: a new group whenever the authors change. A co-written book is
+ * a group of its own, headed by all its authors (the rows under a heading leave the author out, so the heading names them all).
  * The same author can come back later on a page (sorted by the author string, a co-written book sits between),
  * so each group's key carries its position: repeated React keys left stale rows on screen.
+ * `people`: the heading's linked names (the authors, else an edited book's editors, then `edited`).
  */
 export const groupByAuthor = <W extends { id: number; authors: Named[]; author_str: string | null; editors?: Named[] }>(works: W[]) =>
-    works.reduce<{ key: string; name: string; id?: number; editors?: Named[]; rows: W[] }[]>((acc, w) => {
-        const a = w.authors[0];
-        const who = a ? `p${a.id}` : `s${w.author_str ?? ""}`;
+    works.reduce<{ key: string; name: string; people?: Named[]; edited?: boolean; rows: W[] }[]>((acc, w) => {
+        const who = w.authors.length ? w.authors.map(a => `p${a.id}`).join("+") : `s${w.author_str ?? ""}`;
         const last = acc[acc.length - 1];
         if (last && last.key.endsWith(`:${who}`)) last.rows.push(w);
-        else acc.push({
-            key: `${acc.length}:${who}`, name: a ? personName(a) : naturalAuthors(w.author_str) || "Tekijä ei tiedossa", id: a?.id,
-            // an edited book's heading links its editors, as an author's heading links the author
-            ...(!a && w.editors?.length ? { editors: w.editors } : {}), rows: [w],
-        });
+        else {
+            const edited = !w.authors.length && !!w.editors?.length;
+            acc.push({
+                key: `${acc.length}:${who}`,
+                name: w.authors.length ? w.authors.map(personName).join(" & ") : naturalAuthors(w.author_str) || "Tekijä ei tiedossa",
+                ...(w.authors.length ? { people: w.authors } : edited ? { people: w.editors, edited } : {}),
+                rows: [w],
+            });
+        }
         return acc;
     }, []);
 

@@ -105,7 +105,7 @@ describe("groupByAuthor", () => {
     it("starts a group whenever the first author changes, in the order the rows came", () => {
         const groups = groupByAuthor([w(1, 7, "A"), w(2, 7, "A"), w(3, 8, "B")]);
         expect(groups.map(g => g.rows.map(r => r.id))).toEqual([[1, 2], [3]]);
-        expect(groups[0]).toMatchObject({ name: "A", id: 7 });
+        expect(groups[0]).toMatchObject({ name: "A", people: [{ id: 7 }] });
     });
 
     it("gives every group its own key when an author comes back later on the page", () => {
@@ -116,14 +116,27 @@ describe("groupByAuthor", () => {
     });
 
     it("names a work without a linked author by its author string", () => {
-        expect(groupByAuthor([w(1, null, "Halme, Jukka (toim.)")])[0]).toMatchObject({ name: "Jukka Halme (toim.)", id: undefined });
+        expect(groupByAuthor([w(1, null, "Halme, Jukka (toim.)")])[0]).toMatchObject({ name: "Jukka Halme (toim.)" });
+        expect(groupByAuthor([w(1, null, "Halme, Jukka (toim.)")])[0].people).toBeUndefined();
         expect(groupByAuthor([w(1, null, "")])[0].name).toBe("Tekijä ei tiedossa");
     });
 
     it("gives an edited book's group its editors, so the heading can link them", () => {
         const editors = [{ id: 5, name: "Nummelin, Juri", alt_name: "Juri Nummelin" }];
-        expect(groupByAuthor([{ ...w(1, null, "Nummelin, Juri (toim.)"), editors }])[0]).toMatchObject({ name: "Juri Nummelin (toim.)", editors });
-        expect(groupByAuthor([w(1, null, "Nummelin, Juri (toim.)")])[0].editors).toBeUndefined();
+        expect(groupByAuthor([{ ...w(1, null, "Nummelin, Juri (toim.)"), editors }])[0]).toMatchObject({ name: "Juri Nummelin (toim.)", people: editors, edited: true });
+        expect(groupByAuthor([w(1, null, "Nummelin, Juri (toim.)")])[0].people).toBeUndefined();
+    });
+
+    it("heads a co-written book with all its authors, in a group of its own", () => {
+        const a = { id: 7, name: "Cast, P. C.", alt_name: "P. C. Cast" };
+        const b = { id: 8, name: "Cast, Kristin", alt_name: "Kristin Cast" };
+        const groups = groupByAuthor([
+            { id: 1, authors: [a], author_str: "Cast, P. C." },
+            { id: 2, authors: [a, b], author_str: "Cast, P. C. & Cast, Kristin" },
+            { id: 3, authors: [a, b], author_str: "Cast, P. C. & Cast, Kristin" },
+        ]);
+        expect(groups.map(g => [g.name, g.rows.map(r => r.id)])).toEqual([["P. C. Cast", [1]], ["P. C. Cast & Kristin Cast", [2, 3]]]);
+        expect(groups[1].people).toEqual([a, b]);
     });
 });
 

@@ -157,6 +157,14 @@ test('grouped by author the rows leave out the author; ungrouped each row starts
     await expect(row.locator('.bn-a').getByRole('link', { name: 'Ursula K. Le Guin' })).toHaveAttribute('href', /\/people\/\d+$/);
 });
 
+test('a co-written book is headed by all its authors, each linked', async ({ adminPage: page }) => {
+    await openNew(page, '?nimi=Pako+tornista');
+    const heading = page.locator('.bn-group').filter({ hasText: 'Santa Montefiore' });
+    await expect(heading).toContainText('Santa Montefiore & Simon Sebag Montefiore');
+    await expect(heading.getByRole('link', { name: 'Santa Montefiore', exact: true })).toHaveAttribute('href', '/people/5883');
+    await expect(heading.getByRole('link', { name: 'Simon Sebag Montefiore' })).toHaveAttribute('href', '/people/5884');
+});
+
 test('an edited book links its editor, on the group heading and on the row', async ({ adminPage: page }) => {
     await openNew(page, '?nimi=Tuhansien+zombien');
     const heading = page.locator('.bn-group').first();

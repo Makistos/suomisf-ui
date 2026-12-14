@@ -89,7 +89,8 @@ else gets the current page.
   series (with its parent series); "Kirjoittanut …" for a pen name several writers share; translator, first publisher (linked), year and
   publisher's series; every printing's year linking to it (shown when there are several, or to carry the reader's mark), with a star for a
   printing the reader owns and a bookmark for one on their wishlist (computed for the logged-in user only); genres on the right. Grouped by
-  author, the rows leave out the author the heading names, as on the old list.
+  author, the rows leave out the author the heading names, as on the old list. A co-written book is a group of its own headed by all its
+  authors, each linked (owner report 2026-12-14: the heading named only the first).
 - **Text-only list (owner, 2026-11-26):** no covers and no Lista/Kannet switch; the list stays concise and close to the old one. Each work:
   the title with subtitle and "(original title, year)" (ungrouped: "Author: Title"); then the first printing: series, translator,
   publisher, year, publisher's series ("Suom. Risto Kalliomaa. Nide 1952."); then **every other printing on its own line**, ordered by

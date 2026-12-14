@@ -1,5 +1,4 @@
 import { Fragment, ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getApiContent } from "@services/user-service";
@@ -45,7 +44,7 @@ export const BookResults = ({ state, update, extra, summary, clear, empty, note 
     const first = data && data.total > 0 ? (data.page - 1) * data.rows + 1 : 0;
     const last = data ? Math.min(data.total, data.page * data.rows) : 0;
     const pages = data ? Math.max(1, Math.ceil(data.total / data.rows)) : 1;
-    const groups = state.ryhmittely ? groupByAuthor(works) : [{ key: "all", name: "", id: undefined, rows: works }];
+    const groups = state.ryhmittely ? groupByAuthor(works) : [{ key: "all", name: "", rows: works }];
 
     return (
         <section className="bn-results" aria-labelledby="bn-count" aria-busy={isFetching}>
@@ -82,8 +81,7 @@ export const BookResults = ({ state, update, extra, summary, clear, empty, note 
                 groups.map(g => (
                     <Fragment key={g.key}>
                         {state.ryhmittely && (
-                            <h2 className="bn-group">{g.id ? <Link to={`/people/${g.id}`}>{g.name}</Link>
-                                : g.editors ? <><People people={g.editors} /> (toim.)</> : g.name}<small>{g.rows.length}</small></h2>
+                            <h2 className="bn-group">{g.people ? <><People people={g.people} />{g.edited && " (toim.)"}</> : g.name}<small>{g.rows.length}</small></h2>
                         )}
                         <ul className="bn-rows">{g.rows.map(w => <WorkRow key={w.id} w={w} showAuthor={!state.ryhmittely} note={note?.(w)} />)}</ul>
                     </Fragment>

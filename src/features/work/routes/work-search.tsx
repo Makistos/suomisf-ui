@@ -9,7 +9,6 @@ import { Button } from 'primereact/button';
 import { Fieldset } from 'primereact/fieldset';
 import { Dropdown } from "primereact/dropdown";
 import { Divider } from 'primereact/divider';
-import _ from "lodash";
 import axios from "axios";
 
 import { getCurrenUser } from "../../../services/auth-service";
@@ -38,6 +37,10 @@ type FormData = {
     type?: number
 };
 
+/** Whether a Kirjahaku form has any field filled (an empty string or list is no condition). */
+export const hasSearchCondition = (data: Record<string, unknown>) =>
+    Object.values(data).some(v => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0));
+
 export const WorkSearchPage = () => {
     const user = getCurrenUser();
     const { control, handleSubmit, formState: { errors } } = useForm<FormData>();
@@ -53,20 +56,13 @@ export const WorkSearchPage = () => {
 
     const onSubmit: SubmitHandler<FormData> = data => {
         function search() {
-            if (Object.keys(data).length === 0 &&
-                _.pickBy(data, function (param) { return data[param].length > 0 }).length === 0) {
-                return;
-            }
+            // the server refuses a search without any condition (it would be every work)
+            if (!hasSearchCondition(data)) return;
             setLoading(true);
-            try {
-                axios.post(import.meta.env.VITE_API_URL + 'searchworks', data)
-                    .then((response) => {
-                        setWorks(response.data)
-                        setLoading(false);
-                    });
-            } catch (e) {
-                console.error(e);
-            }
+            axios.post(import.meta.env.VITE_API_URL + 'searchworks', data)
+                .then((response) => setWorks(response.data))
+                .catch((e) => console.error(e))
+                .finally(() => setLoading(false));
         }
         // console.log(data);
         search();

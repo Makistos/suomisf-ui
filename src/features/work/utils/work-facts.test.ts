@@ -5,7 +5,7 @@ import { Edition } from "@features/edition";
 import { Work } from "../types";
 import {
     editionLabel, groupLabel, laitosGroups, mergeGroupForRow, ownershipSummary, publisherLines, printingsSummary, seriesPosition,
-    subjectGroups, tagsByType, titleFit, yearRange, originFact, workCovers, mainCover,
+    shownTags, subjectGroups, tagsByType, titleFit, yearRange, originFact, workCovers, mainCover,
 } from "./work-facts";
 
 // Real API responses, trimmed (src/test/fixtures/works.json, captured 2026-11-24).
@@ -176,6 +176,18 @@ describe("titleFit", () => {
     });
     it("never goes below half size", () => {
         expect(titleFit("a".repeat(60))).toBe(0.5);
+    });
+});
+
+describe("shownTags", () => {
+    const tag = (id: number, name: string) => ({ id, name, type: { id: 1, name: "Aihe" } }) as never;
+    it("shows a Kokoomateos's own tags, then its parts' tags it lacks, each once (issue #111)", () => {
+        const work = { tags: [tag(1, "mars"), tag(2, "robotit")], parts_tags: [tag(2, "robotit"), tag(3, "aikamatkat"), tag(3, "aikamatkat")] };
+        expect(shownTags(work).map((t: { id: number }) => t.id)).toEqual([1, 2, 3]);
+    });
+    it("is the own tags for other works, and empty without any", () => {
+        expect(shownTags({ tags: [tag(1, "mars")] }).map((t: { id: number }) => t.id)).toEqual([1]);
+        expect(shownTags({})).toEqual([]);
     });
 });
 

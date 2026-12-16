@@ -676,3 +676,20 @@ test('Sovitukset: a facts row that jumps to the section under the printings; not
     await expect(page.locator('.wn-facts dt', { hasText: 'Sovitukset' })).toHaveCount(0);
     await expect(page.locator('section#sovitukset')).toHaveCount(0);
 });
+
+test('a Kokoomateos shows its parts\' tags with its own, each once (issue #111), on both work pages', async ({ adminPage: page }) => {
+    // Tarinoita muumilaaksosta: "kalastus" is on its parts only
+    await openNew(page, '/works/6876');
+    await openAbout(page);
+    const links = page.locator('.wn-subjects a');
+    await expect(links.filter({ hasText: /^kalastus$/ })).toHaveCount(1);
+    const names = await links.allInnerTexts();
+    expect(new Set(names).size).toBe(names.length);
+    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'vanha'));
+    await page.goto('/works/6876');
+    const tags = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Asiasanat', exact: true }) }).last();
+    await expect(tags).toBeVisible({ timeout: 20000 });
+    // five shown, the rest behind "+"
+    await tags.getByRole('button', { name: /^\+/ }).click();
+    await expect(tags.getByText('kalastus', { exact: true })).toHaveCount(1);
+});

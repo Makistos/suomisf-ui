@@ -51,6 +51,7 @@ import { OwnerAdaptations, useOwnerAdaptations } from "../../adaptations/work-ad
 import { withoutAdaptationLinks } from "../../adaptations/utils/adaptation-links";
 import { AddAdaptationDialog } from "../../adaptations/add-adaptation-dialog";
 import { EditAdaptationsDialog } from "../../adaptations/edit-adaptations-dialog";
+import { shownTags } from "../utils/work-facts";
 export interface WorkProps {
     work: Work,
     detailLevel?: string,
@@ -613,13 +614,13 @@ export function WorkPage({ id, editionId }: WorkPageProps) {
                                             </div>
 
                                             {/* An import that brought no tags still shows its date to admins. */}
-                                            {((workData.tags?.length ?? 0) > 0
+                                            {(shownTags(workData).length > 0
                                                 || (isAdmin(user) && workData.kirjasampo_imported)) && (
                                                 <div className="flex flex-column gap-2">
                                                     <h3 className="text-sm uppercase text-600 m-0">Asiasanat</h3>
-                                                    {(workData.tags?.length ?? 0) > 0 && (
+                                                    {shownTags(workData).length > 0 && (
                                                         <TagGroup
-                                                            tags={workData.tags}
+                                                            tags={shownTags(workData)}
                                                             overflow={5}
                                                             showOneCount
                                                         />

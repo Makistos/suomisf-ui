@@ -1,3 +1,4 @@
+import type { SfTag } from "@features/tag/types";
 import { Bookseries } from "../../bookseries";
 // import type { Country } from "../../../types/country";
 import { Person } from "../../person/types";
@@ -60,6 +61,8 @@ export interface Work {
     type: number,
     work_type: WorkType,
     contributions: Contribution[],
+    /** A Kokoomateos's parts' tags, each once and none of its own (issue #111); empty for other works. Shown, never saved. */
+    parts_tags?: SfTag[],
 }
 
 export interface WorkFormData {

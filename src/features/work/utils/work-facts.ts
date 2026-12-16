@@ -215,6 +215,13 @@ export const tagsByType = (tags: SfTag[] = []) => {
     return [...known, ...rest];
 };
 
+/** The work's tags as the page shows them: its own, then a Kokoomateos's parts' tags it doesn't have (issue #111), each once. */
+export const shownTags = (work: Pick<Work, "parts_tags"> & { tags?: SfTag[] }): SfTag[] => {
+    const own: SfTag[] = work.tags ?? [];
+    const ids = new Set(own.map(t => t.id));
+    return [...own, ...(work.parts_tags ?? []).filter(t => !ids.has(t.id) && ids.add(t.id))];
+};
+
 /** The subgenre goes into the record next to the genre (it answers the same question); the other types below the printings. */
 export const subjectGroups = (tags: SfTag[] = []) => {
     const groups = tagsByType(tags);

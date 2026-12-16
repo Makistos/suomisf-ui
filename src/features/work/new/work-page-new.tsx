@@ -31,7 +31,7 @@ import {
     fetchSimilarWorks, partsText, reasonText, scoreText, shownReasons, SimilarWork, tagTypesText,
 } from "../components/similar-works";
 import {
-    comparePrintings, laitosGroups, mainCover, originFact, printingsSummary, seriesPosition, subjectGroups, titleFit, workCovers,
+    comparePrintings, laitosGroups, mainCover, originFact, printingsSummary, seriesPosition, shownTags, subjectGroups, titleFit, workCovers,
 } from "../utils/work-facts";
 import { readViewState, rememberViewState, withViewState, WorkViewState } from "../utils/work-view-state";
 import { EditionTable } from "./edition-table";
@@ -207,7 +207,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
     const authors = peopleIn(work, 1);
     const editors = peopleIn(work, 3);
     const series = seriesPosition(work);
-    const { subgenre, rest: subjects } = subjectGroups(work.tags);
+    const { subgenre, rest: subjects } = subjectGroups(shownTags(work));
     const origin = originFact(work);
     const awards = [...(work.awards ?? [])].sort((a, b) => Number(a.year) - Number(b.year));
     const people = appearsIn(work.contributions);

@@ -11,11 +11,11 @@ import { WorkResultList } from "./work-result-list";
 const SEARCHES = [
     {
         value: "kirjasampo_tags", label: "Asiasanat tuomatta",
-        text: "Teokset, joilla on Kirjasampo-linkki mutta joihin ei ole vielä tuotu Kirjasampo-asiasanoja.",
+        text: "Teokset, joilla on Kirjasampo-linkki mutta joihin ei ole vielä tuotu Kirjasampo-asiasanoja. Kokoomateokset jätetään pois: niillä näkyvät osiensa asiasanat.",
     },
     {
         value: "kirjasampo_link", label: "Ei Kirjasampo-linkkiä",
-        text: "Teokset, joilla ei ole Kirjasampo-linkkiä. Asiasanalla puuttuu_kirjasammosta merkityt jätetään pois.",
+        text: "Teokset, joilla ei ole Kirjasampo-linkkiä. Kokoomateokset ja asiasanalla puuttuu_kirjasammosta merkityt jätetään pois.",
     },
 ];
 

@@ -93,3 +93,14 @@
     max-width: 8rem;
   }
 }
+
+/* Frozen (sticky) table columns are transparent by default and the
+   theme's stripe is too (2 % black over the card): give them the card's
+   solid colour, with the stripe on top on odd rows, so the numbers
+   scrolled under them don't show. */
+.stats-frozen-table .p-frozen-column {
+    background-color: var(--surface-card, #fff);
+}
+.stats-frozen-table .p-row-odd > .p-frozen-column {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.02));
+}

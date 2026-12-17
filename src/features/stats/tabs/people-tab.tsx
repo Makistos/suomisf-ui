@@ -13,6 +13,7 @@ import {
     YearColumnsChart, fromNationalities, genreOptions, statsParams, useChartTheme, useGenreIds,
     useStatsQuery,
 } from '../charts';
+import { PagesByPersonCard } from './pages-by-person-card';
 
 interface Role {
     id: number;
@@ -166,6 +167,11 @@ export const PeopleTab = () => {
                 <div className="col-12 lg:col-6">
                     <TranslatorLanguagesCard filters={filters} />
                 </div>
+                {material !== 'stories' && (
+                    <div className="col-12">
+                        <PagesByPersonCard genre={material === 'books' ? genre : undefined} />
+                    </div>
+                )}
             </div>
             {material === 'stories'
                 ? <StoriesDrilldownDialog drilldown={drilldown} onHide={() => setDrilldown(null)} />

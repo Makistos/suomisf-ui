@@ -213,3 +213,57 @@ test('an unknown user says so; on a phone the pages fit; no accessibility violat
     await page.goto('/users/99999999');
     await expect(page.getByText('Käyttäjää ei löytynyt')).toBeVisible({ timeout: 20000 });
 });
+
+test('statistics: pages per person from the owned printings or the read works, every control', async ({ adminPage: page }) => {
+    test.setTimeout(90000);
+    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    const card = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Sivumäärät henkilöittäin' }) }).last();
+    await expect(card.getByText(/omistamistasi painoksista/)).toBeVisible({ timeout: 20000 });
+    const people = card.getByText(/^[\d\s ]+ henkilöä$/);
+    const count = async () => Number((await people.innerText()).replace(/\D/g, ''));
+    const column = async (n: number) => card.locator('tbody tr').evaluateAll(
+        (trs, i) => trs.map(tr => Number((tr.children[i] as HTMLElement).innerText.replace(/\D/g, ''))), n);
+
+    // a collection starts from one work; most pages first
+    await expect(card.getByLabel('Vähintään teoksia:')).toHaveValue('1');
+    const all = await count();
+    expect(all).toBeGreaterThan(0);
+    const pages = await column(3);
+    expect(pages).toEqual([...pages].sort((a, b) => b - a));
+    await expect(card.locator('tbody a').first()).toHaveAttribute('href', /^\/people\/\d+$/);
+
+    const min = card.getByLabel('Vähintään teoksia:');
+    await card.locator('.p-inputnumber-button-up').click();
+    await expect(min).toHaveValue('2');
+    await expect.poll(count).toBeLessThanOrEqual(all);
+    await card.locator('.p-inputnumber-button-down').click();
+    await expect(min).toHaveValue('1');
+    await card.getByRole('columnheader', { name: 'Keskimäärin' }).click();
+    const avg = await column(4);
+    expect(avg).toEqual([...avg].sort((a, b) => a - b));
+
+    for (const [role, header, note] of [['Suomentajat', 'Suomentaja', /vain hänen suomentamansa painokset/], ['Toimittajat', 'Toimittaja', null],
+        ['Kirjoittajat', 'Kirjoittaja', null]] as const) {
+        await card.getByRole('button', { name: role }).click();
+        await expect(card.getByRole('columnheader', { name: header })).toBeVisible();
+        if (note) await expect(card.getByText(note)).toBeVisible();
+    }
+
+    // the read works: their own source and note
+    const asked: string[] = [];
+    await page.route('**/api/users/2/stats/pages?*list=read*', r => {
+        asked.push(r.request().url());
+        return r.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify([{ id: 3112, name: 'Dick, Philip K.', alt_name: 'Philip K. Dick', works: 2, pages: 500 }]) });
+    });
+    await page.route('**/api/user/2/read/stats', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        total_read: 2, total_pages: 500, shelf_width_meters: 0, short_story_count: 0, publisher_distribution: [],
+        language_distribution: [], worktype_distribution: [], editions_by_year: [], origworks_by_year: [],
+    }) }));
+    await page.getByRole('tab', { name: 'Luetut' }).last().click();
+    const readCard = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Sivumäärät henkilöittäin' }) }).last();
+    await expect(readCard.getByText(/luetuista teoksista/)).toBeVisible({ timeout: 20000 });
+    await expect(readCard.locator('tbody tr')).toHaveCount(1);
+    await expect(readCard.locator('tbody tr')).toContainText(['Philip K. Dick', '2', '500', '250'].join(''));
+    expect(asked.some(u => u.includes('role=1'))).toBe(true);
+});

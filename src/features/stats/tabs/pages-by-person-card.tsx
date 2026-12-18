@@ -35,18 +35,29 @@ export const pagesRows = (rows: PersonPages[], minWorks: number): PersonPagesRow
 
 const fmt = (n: number) => n.toLocaleString('fi-FI');
 
-/** Pages in total and per work for authors, translators or editors; genre follows the tab (books only). */
-export const PagesByPersonCard = ({ genre }: { genre?: string }) => {
+const SITE_NOTE = (role: number) => `Sivuja yhteensä ja teosta kohden. Kukin teos lasketaan kerran, ensimmäisen sivumäärällisen painoksen mukaan${role === 2 ? '; suomentajalle vain hänen suomentamansa painokset, joten useasti painettu suomennos lasketaan kerran' : ''}. Kokoomateokset ja teokset ilman sivumäärää jätetään pois.`;
+
+interface PagesByPersonCardProps {
+    /** The tab's genre (books only), for the site-wide list. */
+    genre?: string;
+    /** Another source with the same rows (the profile's), by role; default the site-wide one. */
+    path?: (role: number) => string;
+    subtitle?: (role: number) => string;
+    minWorks?: number;
+}
+
+/** Pages in total and per work for authors, translators or editors, with a minimum number of works. */
+export const PagesByPersonCard = ({ genre, path, subtitle = SITE_NOTE, minWorks: firstMin = DEFAULT_MIN_WORKS }: PagesByPersonCardProps) => {
     const [role, setRole] = useState(1);
-    const [minWorks, setMinWorks] = useState(DEFAULT_MIN_WORKS);
-    const data = useStatsQuery<PersonPages[]>(`stats/pagesbyperson${statsParams({ role, genre })}`);
+    const [minWorks, setMinWorks] = useState(firstMin);
+    const data = useStatsQuery<PersonPages[]>(path ? path(role) : `stats/pagesbyperson${statsParams({ role, genre })}`);
     const rows = useMemo(() => pagesRows(data.data ?? [], minWorks), [data.data, minWorks]);
     const column = ROLES.find(r => r.value === role)!.column;
 
     return (
         <StatCard
             title="Sivumäärät henkilöittäin"
-            subtitle={`Sivuja yhteensä ja teosta kohden. Kukin teos lasketaan kerran, ensimmäisen sivumäärällisen painoksen mukaan${role === 2 ? '; suomentajalle vain hänen suomentamansa painokset, joten useasti painettu suomennos lasketaan kerran' : ''}. Kokoomateokset ja teokset ilman sivumäärää jätetään pois.`}
+            subtitle={subtitle(role)}
             controls={<>
                 <SelectButton aria-label="Rooli" value={role} options={ROLES} optionLabel="label" optionValue="value"
                     allowEmpty={false} onChange={(e) => setRole(e.value)} />

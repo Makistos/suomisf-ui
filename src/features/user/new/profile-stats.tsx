@@ -6,6 +6,7 @@ import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
 import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { CollectionYearsCard } from "@features/stats/charts/collection-years-card";
+import { PagesByPersonCard } from "@features/stats/tabs/pages-by-person-card";
 import { Drilldown, WorksDrilldownDialog } from "@features/stats/charts/drilldown-dialogs";
 import type { CollectionComposition, GenreData } from "../components/user-collection-charts";
 import { publisherBars, StatsList } from "./user-state";
@@ -211,6 +212,13 @@ export const ProfileStats = ({ userId, list, onList, onValue }:
                         filterParam={filterParam} userId={userId} />
                 </div>
             )}
+            <div className="usr-years">
+                <PagesByPersonCard key={list} minWorks={1}
+                    path={role => `users/${userId}/stats/pages?role=${role}&list=${owned ? "owned" : "read"}`}
+                    subtitle={role => owned
+                        ? `Sivuja yhteensä ja teosta kohden omistamistasi painoksista. Kukin teos lasketaan kerran, ensimmäisen omistamasi sivumäärällisen painoksen mukaan${role === 2 ? "; suomentajalle vain hänen suomentamansa painokset" : ""}. Kokoomateokset ja painokset ilman sivumäärää jätetään pois.`
+                        : `Sivuja yhteensä ja teosta kohden luetuista teoksista. Kukin teos lasketaan kerran, sen ensimmäisen sivumäärällisen painoksen mukaan${role === 2 ? "; useasti suomennettu teos lasketaan kullekin suomentajalle, sillä lukumerkintä ei kerro suomennosta" : ""}. Kokoomateokset ja teokset ilman sivumäärää jätetään pois.`} />
+            </div>
             <WorksDrilldownDialog drilldown={drill} onHide={() => setDrill(null)} />
         </section>
     );

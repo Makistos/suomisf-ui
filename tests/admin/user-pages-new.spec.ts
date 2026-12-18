@@ -172,7 +172,7 @@ test('the user list: sorted by collection size, search and chips in the URL, "�
 test('the admin page: the tool buttons on top, one tool at a time in the URL, quick actions', async ({ adminPage: page }) => {
     await open(page, 'admin', '/admin');
     const tools = page.getByRole('navigation', { name: 'Työkalut' }).getByRole('button');
-    await expect(tools).toHaveCount(6, { timeout: 20000 });
+    await expect(tools).toHaveCount(7, { timeout: 20000 });
     // Palaute first, and the tool the page opens with (feedback.md 3)
     await expect(page.getByRole('region', { name: 'Palaute' })).toBeVisible();
     // the buttons come before the tool, and the tool has no heading of its own
@@ -183,6 +183,12 @@ test('the admin page: the tool buttons on top, one tool at a time in the URL, qu
     await tools.filter({ hasText: 'Sovitukset: linkit puuttuvat' }).click();
     await expect(page).toHaveURL(/tyokalu=sovituslinkit/);
     await expect(page.getByRole('region', { name: 'Sovitukset: linkit puuttuvat' }).getByRole('button', { name: 'Hae teoksia' })).toBeVisible();
+    // Kirjasampo: puuttuvat; start is not pressed: it would call kirjasampo.fi
+    await tools.filter({ hasText: 'Kirjasampo: puuttuvat' }).click();
+    await expect(page).toHaveURL(/tyokalu=kirjasampo-puuttuvat/);
+    const check = page.getByRole('region', { name: 'Kirjasampo: puuttuvat' });
+    await expect(check.getByRole('button', { name: 'Aloita tarkistus' })).toBeEnabled({ timeout: 20000 });
+    await expect(check.getByText(/Tarkistusta ei ole vielä tehty|Edellinen tarkistus/)).toBeVisible();
     await page.goto('/admin?tyokalu=linkkilahteet');
     await expect(page.getByRole('region', { name: 'Teosten linkkien lähteet' })).toBeVisible({ timeout: 20000 });
     await expect(tools.filter({ hasText: 'Teosten linkkien lähteet' })).toHaveAttribute('aria-current', 'true');

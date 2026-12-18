@@ -90,7 +90,8 @@ Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-
 - **Admin:** quick actions (Uusi teos, Uusi henkilö: the same forms as the menu; Muutokset; Käyttäjät); the tool buttons, each with
   a sentence, in a row above the chosen tool (owner, 2026-11-28: on top instead of the plan's list on the left; the tool has no heading
   of its own, as its button names it), only that tool rendered and loading its data (`tyokalu`: `keskeneraiset`, `kirjasampo`,
-  `asiasanaparit`, `linkkilahteet`); the tools themselves unchanged. On a narrow screen the row scrolls sideways.
+  `kirjasampo-puuttuvat` (2026-12-19, ../implementation/2026-12-19-kirjasampo-check.md), `asiasanaparit`, `linkkilahteet`);
+  the tools themselves unchanged. On a narrow screen the row scrolls sideways.
 - **Tests:** backend `tests/api/test_userbooks.py`; Vitest `user-state.test.ts`; Playwright `tests/admin/user-pages-new.spec.ts`,
   `tests/anon|user/user-pages-version.spec.ts` (including "Ei käyttöoikeutta" at `/admin`).
 

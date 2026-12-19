@@ -15,18 +15,22 @@ vi.mock("@services/auth-service", () => ({ getCurrenUser: () => ({ id: 1, name: 
 import { KirjasampoMissingCheck } from "./kirjasampo-missing-check";
 
 const FINDING = {
+    id: 11,
     work: { id: 7270, title: "Kadotuksen aika", author_str: "Laulumaa, Jarkko" },
     url: "https://www.kirjasampo.fi/fi/kulsa/abstractWork_7605259",
     kirjasampo_title: "Kadotuksen aika",
     title_only: false,
     linked: false,
+    tagged: true,
 };
 const LINKED_FINDING = {
+    id: 12,
     work: { id: 6286, title: "Salaperäisiä tarinoita", author_str: null },
     url: "https://www.kirjasampo.fi/fi/kulsa/x_1",
     kirjasampo_title: "Salaperäisiä tarinoita",
     title_only: true,
     linked: true,
+    tagged: false,
 };
 const FINISHED = {
     id: 2, status: "done", started_at: "2026-12-18T14:02:00", finished_at: "2026-12-18T17:10:00",
@@ -68,6 +72,10 @@ beforeEach(() => {
             };
             return { response: { id: 3 }, status: 200 };
         }
+        if (url === "kirjasampo/check/findings/11/apply") {
+            status = { ...IDLE, latest: { ...FINISHED, findings: [{ ...FINDING, linked: true, tagged: false }, LINKED_FINDING] } };
+            return { response: { linked: true, untagged: true }, status: 200 };
+        }
         throw new Error(`unexpected POST ${url}`);
     });
 });
@@ -91,8 +99,10 @@ describe("KirjasampoMissingCheck", () => {
         const ks = [...document.querySelectorAll<HTMLAnchorElement>("a")].find(a => a.href === FINDING.url);
         expect(ks?.target).toBe("_blank");
         expect(text()).toContain("vain nimi");
-        // A finding whose work has been linked since is struck through.
+        // A finding whose work has been linked and untagged since is struck through, without a button.
         expect(byText("Salaperäisiä tarinoita").some(el => el.closest("del"))).toBe(true);
+        expect(text()).toContain("(käsitelty)");
+        expect(button("Lisää linkki ja poista asiasana: Salaperäisiä tarinoita")).toBeFalsy();
         const person = [...document.querySelectorAll("a")].find(a => a.getAttribute("href") === "/people/8075");
         expect(person?.textContent).toBe("Laulumaa, Jarkko");
     });
@@ -126,6 +136,26 @@ describe("KirjasampoMissingCheck", () => {
         await waitFor(() => expect(button("Aloita tarkistus")).toBeTruthy());
         expect(api.postApiContent).toHaveBeenCalledWith("kirjasampo/check/stop", {}, expect.anything());
         expect(text()).toContain("keskeytetty");
+    });
+
+    it("links a found work and removes its tag from the finding's button", async () => {
+        render(<KirjasampoMissingCheck />);
+        await waitFor(() => expect(button("Lisää linkki ja poista asiasana: Kadotuksen aika")).toBeTruthy());
+        click(button("Lisää linkki ja poista asiasana: Kadotuksen aika")!);
+        await waitFor(() => expect(byText("Kadotuksen aika").some(el => el.closest("del"))).toBe(true));
+        expect(api.postApiContent).toHaveBeenCalledWith("kirjasampo/check/findings/11/apply", {}, expect.anything());
+        expect(button("Lisää linkki ja poista asiasana: Kadotuksen aika")).toBeFalsy();
+    });
+
+    it("a failed apply shows an alert and keeps the button", async () => {
+        api.postApiContent.mockImplementationOnce(async () => {
+            throw { status: 500, response: "Tietokantavirhe." };
+        });
+        render(<KirjasampoMissingCheck />);
+        await waitFor(() => expect(button("Lisää linkki ja poista asiasana: Kadotuksen aika")).toBeTruthy());
+        click(button("Lisää linkki ja poista asiasana: Kadotuksen aika")!);
+        await waitFor(() => expect(document.querySelector("[role=alert]")).toBeTruthy());
+        expect(button("Lisää linkki ja poista asiasana: Kadotuksen aika")?.disabled).toBe(false);
     });
 
     it("says when no check has been run", async () => {

@@ -97,8 +97,13 @@ title *Kirjasampo: puuttuvat*, next to *Kirjasampo-asiasanat tuomatta*:
   151 tarkistettu, 3 löytyi." and *Aloita tarkistus* (disabled while
   running).
 - **Findings of the last run:** work (link to the work page), author,
-  Kirjasampo title (link to Kirjasampo), *vain nimi* where so. Works
-  whose link has been added since are shown struck out.
+  Kirjasampo title (link to Kirjasampo), *vain nimi* where so.
+- **Lisää linkki ja poista asiasana** (owner, 2026-12-19) on each finding
+  not yet handled: `POST /api/kirjasampo/check/findings/<id>/apply` adds
+  the found link to the work (unless it has a Kirjasampo link) and removes
+  the tag, both logged as the admin who pressed it; again changes nothing.
+  On a *vain nimi* finding the button's tooltip says to check Kirjasampo
+  first. A handled finding (linked, tag gone) is struck out, "(käsitelty)".
 - People whose link was saved during the run: a count, with names.
 
 ## Tests
@@ -110,8 +115,12 @@ title *Kirjasampo: puuttuvat*, next to *Kirjasampo-asiasanat tuomatta*:
   work without author, failed call, stop, resume after a restart
   (pending items only), one call a minute.
 - API: start is admin-only, 409 while running; status for any admin.
+- Apply: link added and tag removed with logs; twice changes nothing; an
+  existing Kirjasampo link kept; admin-only, 404 for an unknown finding.
 - Frontend: running and idle states, start disabled while running,
-  findings list (Vitest); E2E opens the tool.
+  findings list, the apply button and its failure (Vitest); E2E opens the
+  tool (applying is covered by the backend and Vitest tests: the E2E data
+  has no findings).
 
 ## Docs
 

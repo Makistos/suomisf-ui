@@ -10,6 +10,7 @@ import { getCurrenUser } from "@services/auth-service";
 import { getApiContent, postApiContent } from "@services/user-service";
 
 interface Finding {
+    id: number;
     work: { id: number; title: string; author_str: string | null };
     url: string;
     kirjasampo_title: string | null;
@@ -17,6 +18,8 @@ interface Finding {
     title_only: boolean;
     // The work has a Kirjasampo link now.
     linked: boolean;
+    // The work still has the tag puuttuu_kirjasammosta.
+    tagged: boolean;
 }
 
 interface Check {
@@ -67,7 +70,7 @@ const LastRun = ({ run }: { run: Summary | null }) => {
     );
 };
 
-const Findings = ({ check }: { check: Check }) => (
+const Findings = ({ check, busy, onApply }: { check: Check; busy: boolean; onApply: (f: Finding) => void }) => (
     <section className="mt-4">
         <h3 className="text-lg">Löytyneet ({check.findings.length})</h3>
         {check.findings.length === 0 ? (
@@ -76,16 +79,30 @@ const Findings = ({ check }: { check: Check }) => (
             <ul className="pl-4">
                 {check.findings.map(f => {
                     const work = <Link to={`/works/${f.work.id}`}>{f.work.title}</Link>;
+                    const handled = f.linked && !f.tagged;
                     return (
-                        <li key={f.work.id} className="mb-2">
-                            {f.linked ? <del>{work}</del> : work}
+                        <li key={f.id} className="mb-2">
+                            {handled ? <del>{work}</del> : work}
                             {f.work.author_str && <span>, {f.work.author_str}</span>}
                             {": "}
                             <a href={f.url} target="_blank" rel="noopener noreferrer">
                                 {f.kirjasampo_title ?? f.url}
                             </a>
                             {f.title_only && <Tag className="ml-2" severity="warning" value="vain nimi" title="Löytyi nimellä; tekijää ei tarkistettu." />}
-                            {f.linked && <span className="ml-2 text-sm">(linkitetty)</span>}
+                            {handled ? (
+                                <span className="ml-2 text-sm">(käsitelty)</span>
+                            ) : (
+                                <Button
+                                    className="ml-2"
+                                    size="small"
+                                    outlined
+                                    label="Lisää linkki ja poista asiasana"
+                                    aria-label={`Lisää linkki ja poista asiasana: ${f.work.title}`}
+                                    title={f.title_only ? "Löytyi vain nimellä: tarkista ensin Kirjasammosta, että teos on sama." : undefined}
+                                    disabled={busy}
+                                    onClick={() => onApply(f)}
+                                />
+                            )}
                         </li>
                     );
                 })}
@@ -142,7 +159,8 @@ export const KirjasampoMissingCheck = () => {
             <p>
                 Etsii Kirjasammosta teoksia, joilla on asiasana <i>puuttuu_kirjasammosta</i>: ensin tekijän
                 Kirjasampo-sivulta, tekijättömät teokset nimellä. Kirjasampoon tehdään yksi haku minuutissa, joten
-                tarkistus kestää useita tunteja. Teoksia ei muuteta: lisää löytyneille linkki ja poista asiasana.
+                tarkistus kestää useita tunteja. Tarkistus ei muuta teoksia: löydön napista teokselle lisätään
+                Kirjasampo-linkki ja siltä poistetaan asiasana <i>puuttuu_kirjasammosta</i>.
             </p>
             {data.running && latest ? (
                 <div className="mb-3">
@@ -161,7 +179,7 @@ export const KirjasampoMissingCheck = () => {
             )}
             {error && <p role="alert">Toiminto epäonnistui. Yritä uudelleen.</p>}
             <LastRun run={data.last_finished} />
-            {latest && <Findings check={latest} />}
+            {latest && <Findings check={latest} busy={busy} onApply={f => post(`kirjasampo/check/findings/${f.id}/apply`)} />}
         </div>
     );
 };

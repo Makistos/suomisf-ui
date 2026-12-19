@@ -93,6 +93,9 @@ title *Kirjasampo: puuttuvat*, next to *Kirjasampo-asiasanat tuomatta*:
 - **Running:** "Tarkistus käynnissä: 57 / 151 (Laulumaa, Jarkko).
   Aloittanut Matti, 19.12. klo 14.02." and *Keskeytä*. The page re-reads
   the status every 30 s.
+- **Always:** "Tarkistettavana 206 teosta ja 126 tekijää. Tekijättömiä
+  teoksia 25; ne haetaan nimellä." (owner, 2026-12-19; status
+  `to_check`, counted now, as a check started now would build its items).
 - **Not running:** "Edellinen tarkistus: 19.12. klo 14.02–17.10,
   151 tarkistettu, 3 löytyi." and *Aloita tarkistus* (disabled while
   running).

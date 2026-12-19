@@ -37,13 +37,16 @@ const FINISHED = {
     started_by: { id: 1, name: "Matti" }, total: 151, done: 151, current: null, error: null,
     findings: [FINDING, LINKED_FINDING], people_linked: [{ id: 8075, name: "Laulumaa, Jarkko" }],
 };
+const TO_CHECK = { works: 206, authors: 126, without_author: 25 };
 const IDLE = {
     running: false,
+    to_check: TO_CHECK,
     latest: FINISHED,
     last_finished: { id: 2, status: "done", started_at: FINISHED.started_at, finished_at: FINISHED.finished_at, total: 151, done: 151, findings: 2 },
 };
 const RUNNING = {
     running: true,
+    to_check: TO_CHECK,
     latest: {
         ...FINISHED, id: 3, status: "running", finished_at: null, done: 57, current: "Rinneoja, Jasu",
         started_at: "2026-12-19T09:30:00", findings: [], people_linked: [],
@@ -67,7 +70,7 @@ beforeEach(() => {
         if (url === "kirjasampo/check/stop") {
             const stopped = { ...RUNNING.latest, status: "stopped", finished_at: "2026-12-19T10:00:00" };
             status = {
-                running: false, latest: stopped,
+                running: false, latest: stopped, to_check: TO_CHECK,
                 last_finished: { id: 3, status: "stopped", started_at: stopped.started_at, finished_at: stopped.finished_at, total: 151, done: 57, findings: 0 },
             };
             return { response: { id: 3 }, status: 200 };
@@ -93,6 +96,8 @@ describe("KirjasampoMissingCheck", () => {
         await waitFor(() => expect(text()).toContain("Edellinen tarkistus"));
         expect(text()).toMatch(/151 \/ 151 tarkistettu, 2 löytyi/);
         expect(button("Aloita tarkistus")?.disabled).toBe(false);
+        expect(text()).toContain("Tarkistettavana 206 teosta ja 126 tekijää.");
+        expect(text()).toContain("Tekijättömiä teoksia 25; ne haetaan nimellä.");
 
         const work = byText("Kadotuksen aika").find(el => el.closest("a")?.getAttribute("href") === "/works/7270");
         expect(work).toBeTruthy();
@@ -159,9 +164,11 @@ describe("KirjasampoMissingCheck", () => {
     });
 
     it("says when no check has been run", async () => {
-        status = { running: false, latest: null, last_finished: null };
+        status = { running: false, latest: null, last_finished: null, to_check: { works: 3, authors: 2, without_author: 0 } };
         render(<KirjasampoMissingCheck />);
         await waitFor(() => expect(text()).toContain("Tarkistusta ei ole vielä tehty."));
+        expect(text()).toContain("Tarkistettavana 3 teosta ja 2 tekijää.");
+        expect(text()).not.toContain("Tekijättömiä");
     });
 
     it("an already running check (409) just reloads the status", async () => {

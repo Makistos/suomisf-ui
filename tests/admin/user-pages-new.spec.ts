@@ -189,6 +189,7 @@ test('the admin page: the tool buttons on top, one tool at a time in the URL, qu
     const check = page.getByRole('region', { name: 'Kirjasampo: puuttuvat' });
     await expect(check.getByRole('button', { name: 'Aloita tarkistus' })).toBeEnabled({ timeout: 20000 });
     await expect(check.getByText(/Tarkistusta ei ole vielä tehty|Edellinen tarkistus/)).toBeVisible();
+    await expect(check.getByText(/Tarkistettavana [1-9]\d* teosta ja [1-9]\d* tekijää\./)).toBeVisible();
     await page.goto('/admin?tyokalu=linkkilahteet');
     await expect(page.getByRole('region', { name: 'Teosten linkkien lähteet' })).toBeVisible({ timeout: 20000 });
     await expect(tools.filter({ hasText: 'Teosten linkkien lähteet' })).toHaveAttribute('aria-current', 'true');

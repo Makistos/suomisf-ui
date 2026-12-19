@@ -49,6 +49,8 @@ interface Status {
     running: boolean;
     latest: Check | null;
     last_finished: Summary | null;
+    // What a check started now covers.
+    to_check: { works: number; authors: number; without_author: number };
 }
 
 const STATUS_KEY = ["kirjasampo-check"];
@@ -69,6 +71,13 @@ const LastRun = ({ run }: { run: Summary | null }) => {
         </p>
     );
 };
+
+const ToCheck = ({ counts }: { counts: Status["to_check"] }) => (
+    <p>
+        Tarkistettavana {counts.works} teosta ja {counts.authors} tekijää.
+        {counts.without_author > 0 && ` Tekijättömiä teoksia ${counts.without_author}; ne haetaan nimellä.`}
+    </p>
+);
 
 const Findings = ({ check, busy, onApply }: { check: Check; busy: boolean; onApply: (f: Finding) => void }) => (
     <section className="mt-4">
@@ -162,6 +171,7 @@ export const KirjasampoMissingCheck = () => {
                 tarkistus kestää useita tunteja. Tarkistus ei muuta teoksia: löydön napista teokselle lisätään
                 Kirjasampo-linkki ja siltä poistetaan asiasana <i>puuttuu_kirjasammosta</i>.
             </p>
+            <ToCheck counts={data.to_check} />
             {data.running && latest ? (
                 <div className="mb-3">
                     <p className="font-bold mb-1">

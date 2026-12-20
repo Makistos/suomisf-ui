@@ -2,8 +2,7 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new publisher page (docs/ui-redesign/pages/publishers.md, identity style) under trial: admins switch with the button or
-// Shift+U; everyone else gets the current page (tests/anon|user/publisher-version.spec.ts). The page lists the publisher's
+// The publisher page (docs/ui-redesign/pages/publishers.md, identity style). The page lists the publisher's
 // printings one a row (owner, 2026-11-26: a publisher publishes editions, not works), from GET /api/publishers/:id/editions,
 // with its facts, series and magazines from GET /api/publishers/:id/summary.
 type Summary = { name: string; fullname: string; editions: number; works: number; first_year: number; last_year: number;
@@ -19,8 +18,6 @@ const count = (page: Page) => page.locator('#pp-count');
 const fi = (v: number) => v.toLocaleString('fi-FI').replace(/\s/g, ' ');
 
 async function openNew(page: Page, path: string): Promise<Summary> {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.publisherPageVersion', 'uusi'));
     const summary = page.waitForResponse(r => /\/api\/publishers\/\d+\/summary$/.test(r.url()) && r.status() === 200);
     await page.goto(path);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
@@ -323,8 +320,6 @@ test('a publisher with a magazine has a Lehdet tab; one without falls back to th
 });
 
 test('an unknown publisher says so', async ({ adminPage: page }) => {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.publisherPageVersion', 'uusi'));
     await page.goto('/publishers/999999');
     await expect(page.getByRole('heading', { name: 'Kustantajaa ei löytynyt' })).toBeVisible({ timeout: 20000 });
 });

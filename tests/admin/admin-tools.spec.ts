@@ -1,6 +1,5 @@
 import { Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
 
@@ -24,7 +23,17 @@ const setLinks = async (page: Page, headers: Record<string, string>, workId: num
     expect(res.ok()).toBeTruthy();
 };
 
-const card = (page: Page, title: string) => page.locator('.p-card').filter({ hasText: title });
+// The admin page shows one tool at a time (?tyokalu=), in a region named after it.
+const SLUGS: Record<string, string> = {
+    'Satunnainen keskeneräinen teos': 'keskeneraiset', 'Kirjasampo-asiasanat tuomatta': 'kirjasampo',
+    'Sovitukset: linkit puuttuvat': 'sovituslinkit', 'Samankaltaiset asiasanat': 'asiasanaparit',
+    'Teosten linkkien lähteet': 'linkkilahteet',
+};
+const tool = (page: Page, title: string) => page.getByRole('region', { name: title });
+const openTool = async (page: Page, title: string) => {
+    await page.goto(`/admin?tyokalu=${SLUGS[title]}`);
+    return tool(page, title);
+};
 
 // The similar-tags row of the pair (a, b). Names are matched exactly:
 // "teatteri" is a substring of "teatteriryhmät", which is in another pair.
@@ -35,13 +44,10 @@ const pairRowOf = (similar: Locator, page: Page, a: string, b: string) =>
 
 /** Work ids of the works listed in a search result. */
 const listedWorkIds = async (page: Page, title: string) => {
-    const hrefs = await card(page, title).locator('h4 a').evaluateAll(
+    const hrefs = await tool(page, title).locator('h4 a').evaluateAll(
         links => links.map(a => a.getAttribute('href') ?? ''));
     return hrefs.map(href => Number(href.replace('/works/', '')));
 };
-
-// tests of the old pages (admins can still switch to them with Shift+U)
-test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'admin'); });
 
 test('the admin page opens from the Ylläpito menu', async ({ adminPage }) => {
     await adminPage.goto('/');
@@ -49,18 +55,14 @@ test('the admin page opens from the Ylläpito menu', async ({ adminPage }) => {
     await adminPage.getByRole('menuitem', { name: 'Ylläpitotyökalut' }).click();
     await expect(adminPage).toHaveURL(/\/admin$/);
     await expect(adminPage.getByRole('heading', { name: 'Ylläpito', level: 1 })).toBeVisible();
-    const titles = ['Satunnainen keskeneräinen teos', 'Kirjasampo-asiasanat tuomatta', 'Sovitukset: linkit puuttuvat',
-        'Samankaltaiset asiasanat', 'Teosten linkkien lähteet'];
-    for (const title of titles) {
-        await expect(card(adminPage, title)).toBeVisible();
-    }
-    // In this order; the link sources card is always last.
-    await expect(adminPage.locator('.p-card-title')).toHaveText(titles);
+    // The tool buttons in this order: Palaute first (with its unread count), the link sources last.
+    await expect(adminPage.getByRole('navigation', { name: 'Työkalut' }).locator('button b')).toHaveText([
+        /^Palaute/, 'Satunnainen keskeneräinen teos', 'Kirjasampo-asiasanat tuomatta', 'Kirjasampo: puuttuvat',
+        'Sovitukset: linkit puuttuvat', 'Samankaltaiset asiasanat', 'Teosten linkkien lähteet']);
 });
 
 test('random incomplete works lack the chosen data', async ({ adminPage }) => {
-    await adminPage.goto('/admin');
-    const search = card(adminPage, 'Satunnainen keskeneräinen teos');
+    const search = await openTool(adminPage, 'Satunnainen keskeneräinen teos');
     await search.getByLabel('Kuvaus').check();
     await search.getByRole('button', { name: 'Hae teoksia' }).click();
     await expect(search.getByText(/Löydetyt teokset/)).toBeVisible({ timeout: 20000 });
@@ -74,11 +76,11 @@ test('random incomplete works lack the chosen data', async ({ adminPage }) => {
 });
 
 test('Kirjasampo search lists linked works whose tags were never imported', async ({ adminPage }) => {
-    await adminPage.goto('/admin');
-    const search = card(adminPage, 'Kirjasampo-asiasanat tuomatta');
+    const search = await openTool(adminPage, 'Kirjasampo-asiasanat tuomatta');
     await search.getByLabel('Lukumäärä').fill('5');
     await search.getByRole('button', { name: 'Hae teoksia' }).click();
-    await expect(search.getByText(/\(5 näytetty, [\d\s ]+ yhteensä\)/)).toBeVisible({ timeout: 20000 });
+    // up to 5: kirjasampo-import.spec, which may run first, imports some of the seed's linked works
+    await expect(search.getByText(/\([1-5] näytetty, [\d\s ]+ yhteensä\)/)).toBeVisible({ timeout: 20000 });
 
     for (const id of await listedWorkIds(adminPage, 'Kirjasampo-asiasanat tuomatta')) {
         const work = await getWork(adminPage, id);
@@ -89,8 +91,7 @@ test('Kirjasampo search lists linked works whose tags were never imported', asyn
 
 // Sovitukset: works tagged elokuva (401) or tv-sarja (424) without a TMDb, IMDb or Wikidata link to read from.
 test('Sovituslinkit puuttuvat lists works with a Sovitukset tag and no TMDb, IMDb or Wikidata link', async ({ adminPage }) => {
-    await adminPage.goto('/admin');
-    const search = card(adminPage, 'Sovitukset: linkit puuttuvat');
+    const search = await openTool(adminPage, 'Sovitukset: linkit puuttuvat');
     await search.getByLabel('Lukumäärä').fill('5');
     await search.getByRole('button', { name: 'Hae teoksia' }).click();
     await expect(search.getByText(/\(5 näytetty, [\d\s ]+ yhteensä\)/)).toBeVisible({ timeout: 20000 });
@@ -122,8 +123,7 @@ test('a mistyped link source is combined into the right one and then deleted', a
     await setLinks(adminPage, headers, WORK_ID, [...original, ...testLinks]);
 
     try {
-        await adminPage.goto('/admin');
-        const sources = card(adminPage, 'Teosten linkkien lähteet');
+        const sources = await openTool(adminPage, 'Teosten linkkien lähteet');
         await sources.getByPlaceholder('Hae lähdettä...').fill(source);
         const row = (name: string) => sources.locator('tbody tr').filter({
             has: adminPage.getByRole('cell', { name, exact: true }),
@@ -172,8 +172,7 @@ test('a mistyped link source is combined into the right one and then deleted', a
 
 test('a suggested duplicate tag pair is dismissed and restored', async ({ adminPage, browserName }) => {
     test.setTimeout(90000);
-    await adminPage.goto('/admin');
-    const similar = card(adminPage, 'Samankaltaiset asiasanat');
+    const similar = await openTool(adminPage, 'Samankaltaiset asiasanat');
     await expect(similar.getByText(/Päivitetty/)).toBeVisible({ timeout: 20000 });
     // Each view button shows its count.
     for (const view of ['Kaksoiskappaleet', 'Liittyvät', 'Hylätyt']) {
@@ -204,8 +203,7 @@ test('a suggested duplicate tag pair is dismissed and restored', async ({ adminP
 });
 
 test('suggested tag pairs sort by tag name in Finnish order', async ({ adminPage }) => {
-    await adminPage.goto('/admin');
-    const similar = card(adminPage, 'Samankaltaiset asiasanat');
+    const similar = await openTool(adminPage, 'Samankaltaiset asiasanat');
     await expect(similar.getByText(/Päivitetty/)).toBeVisible({ timeout: 20000 });
     const firstTags = () => similar.locator('tbody tr td:first-child .p-tag').first().textContent();
     await similar.getByRole('columnheader', { name: /Asiasanat/ }).click();
@@ -221,8 +219,7 @@ test('suggested tag pairs sort by tag name in Finnish order', async ({ adminPage
 
 test('a suggested duplicate is marked related and back', async ({ adminPage, browserName }) => {
     test.setTimeout(90000);
-    await adminPage.goto('/admin');
-    const similar = card(adminPage, 'Samankaltaiset asiasanat');
+    const similar = await openTool(adminPage, 'Samankaltaiset asiasanat');
     await expect(similar.getByText(/Päivitetty/)).toBeVisible({ timeout: 20000 });
     const view = (name: string) => similar.locator('.p-selectbutton .p-button', { hasText: name });
 
@@ -246,8 +243,7 @@ test('a suggested duplicate is marked related and back', async ({ adminPage, bro
 
 test('a suggested pair is marked checked and hidden', async ({ adminPage, browserName }) => {
     test.setTimeout(90000);
-    await adminPage.goto('/admin');
-    const similar = card(adminPage, 'Samankaltaiset asiasanat');
+    const similar = await openTool(adminPage, 'Samankaltaiset asiasanat');
     await expect(similar.getByText(/Päivitetty/)).toBeVisible({ timeout: 20000 });
 
     // Rows the other tests don't use, one per browser.

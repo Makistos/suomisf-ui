@@ -1,5 +1,5 @@
 import { htmlToText } from "@utils/safe-html";
-/** One hit from GET /api/search/<term>. */
+/** The fields every search hit has; GET /api/searchhits adds facts (search-hits.ts). */
 export interface SearchItem {
     id: number;
     type: string;
@@ -51,16 +51,3 @@ export const SEARCH_MIN_LENGTH = 3;
 /** Path of the search results page for a term. */
 export const searchResultsPath = (term: string, titlesOnly: boolean) =>
     `/search?q=${encodeURIComponent(term.trim())}${titlesOnly ? "&titles=1" : ""}`;
-
-/** Group hits by type, in SEARCH_ITEM_TYPES order; unknown types last. */
-export const groupSearchItems = (items: SearchItem[]) => {
-    const order = Object.keys(SEARCH_ITEM_TYPES);
-    const groups = new Map<string, SearchItem[]>();
-    for (const item of items) {
-        groups.set(item.type, [...(groups.get(item.type) ?? []), item]);
-    }
-    const rank = (type: string) => (order.includes(type) ? order.indexOf(type) : order.length);
-    return [...groups.entries()]
-        .sort(([a], [b]) => rank(a) - rank(b))
-        .map(([type, groupItems]) => ({ type, items: groupItems }));
-};

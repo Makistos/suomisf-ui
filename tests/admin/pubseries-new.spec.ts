@@ -2,8 +2,8 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new publisher series list and page (docs/ui-redesign/pages/pubseries.md, identity style) under trial. The books are the
-// publisher page's edition rows (GET /api/pubseries/:id/editions). Sci-fi -sarja (WSOY) = 180, unnumbered; Kariston
+// The publisher series list and page (docs/ui-redesign/pages/pubseries.md, identity style). The books are the publisher
+// page's edition rows (GET /api/pubseries/:id/editions). Sci-fi -sarja (WSOY) = 180, unnumbered; Kariston
 // nuorisonkirjoja = 65, numbered.
 const SCIFI = 180;
 const KARISTO = 65;
@@ -11,15 +11,9 @@ const seriesPage = (page: Page) => page.locator('[data-pubseries-page="uusi"]');
 const listRows = (page: Page) => page.locator('.psr-table tbody tr');
 const books = (page: Page) => page.locator('.er-row');
 
-async function open(page: Page, key: 'List' | 'Page', url: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(`suomisf.pubseries${k}Version`, 'uusi'), key);
-    await page.goto(url);
-}
-
 test('the list loads without editions: name, linked publisher, books and years; trimmed names', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/api/pubseriesindex'));
-    await open(page, 'List', '/pubseries');
+    await page.goto('/pubseries');
     const data = await (await response).json();
     await expect(listRows(page)).toHaveCount(data.length, { timeout: 20000 });
     const scifi = listRows(page).filter({ has: page.getByRole('link', { name: 'Sci-fi -sarja', exact: true }) });
@@ -33,7 +27,7 @@ test('the list loads without editions: name, linked publisher, books and years; 
 });
 
 test('list filters and sorts live in the URL and survive reload', async ({ adminPage: page }) => {
-    await open(page, 'List', '/pubseries');
+    await page.goto('/pubseries');
     await expect(listRows(page).first()).toBeVisible({ timeout: 20000 });
     await page.getByRole('searchbox', { name: 'Kustantaja' }).fill('wsoy');
     await expect(page).toHaveURL(/kustantaja=wsoy/);
@@ -55,7 +49,7 @@ test('list filters and sorts live in the URL and survive reload', async ({ admin
 
 test('Sci-fi -sarja: linked publisher, facts, genres and authors; the books oldest first in decades, as a list', async ({ adminPage: page }) => {
     const summary = page.waitForResponse(r => r.url().includes(`/api/pubseries/${SCIFI}/summary`)).then(r => r.json());
-    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    await page.goto(`/pubseries/${SCIFI}`);
     const s = await summary;
     await expect(seriesPage(page).locator('h1')).toHaveText('Sci-fi -sarja', { timeout: 20000 });
     await expect(page.locator('.psr-kind')).toHaveText('Kustantajan sarja');
@@ -76,7 +70,7 @@ test('Sci-fi -sarja: linked publisher, facts, genres and authors; the books olde
 });
 
 test('a numbered series runs in number order with the number in front of each book', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/pubseries/${KARISTO}`);
+    await page.goto(`/pubseries/${KARISTO}`);
     await expect(page.locator('.psr-facts').first()).toContainText('numeroitu sarja', { timeout: 20000 });
     await expect(page.locator('#psr-books')).toContainText('sarjan numerojärjestyksessä');
     await expect(page.locator('.er-year')).toHaveCount(0);
@@ -86,7 +80,7 @@ test('a numbered series runs in number order with the number in front of each bo
 });
 
 test('order, Kannet and rows are in the URL; covers have title, author and year', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    await page.goto(`/pubseries/${SCIFI}`);
     await expect(books(page).first()).toBeVisible({ timeout: 20000 });
     await page.getByLabel('Järjestys').selectOption({ label: 'Kirjoittaja' });
     await expect(page).toHaveURL(/jarjestys=kirjoittaja/);
@@ -108,7 +102,7 @@ test('order, Kannet and rows are in the URL; covers have title, author and year'
 });
 
 test('admin tools: the edit form opens with the series loaded; delete is off while the series has books', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    await page.goto(`/pubseries/${SCIFI}`);
     const dial = page.locator('.fixed-dial');
     await dial.locator('button.p-speeddial-button').click();
     // disabled: clicking it asks nothing (the backend refuses a series that has books)
@@ -121,7 +115,7 @@ test('admin tools: the edit form opens with the series loaded; delete is off whi
 });
 
 test('an unknown series says so; on a phone both pages fit; no accessibility violations', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    await page.goto(`/pubseries/${SCIFI}`);
     await expect(books(page).first()).toBeVisible({ timeout: 20000 });
     const [site, own] = await page.evaluate(() => [
         getComputedStyle(document.body).backgroundColor,
@@ -132,7 +126,7 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
     await expectAccessible(page, { include: '[data-pubseries-page="uusi"]' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-    await open(page, 'List', '/pubseries');
+    await page.goto('/pubseries');
     await expect(page.getByLabel('Järjestys')).toBeVisible({ timeout: 20000 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -144,7 +138,7 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
 
 // Issue #99: as on the publisher page (#90), a genre in Genret filters the printings; only with two or more genres.
 test('a genre in Genret filters the printings, one at a time; a second click or the chip clears it (#99)', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/pubseries/${SCIFI}`);
+    await page.goto(`/pubseries/${SCIFI}`);
     const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja kirjoittajat' });
     const fantasy = genres.getByRole('button', { name: /^Fantasia/ });
     await expect(fantasy).toHaveAttribute('aria-pressed', 'false', { timeout: 20000 });

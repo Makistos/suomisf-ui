@@ -266,7 +266,7 @@ export const BookseriesPageNew = () => {
 
                     {adaptations.length > 0 && (
                         <section id="sovitukset" className="bsr-adaptations" aria-labelledby="sovitukset-h">
-                            <OwnerAdaptations lines={adaptations} variant="identity"
+                            <OwnerAdaptations lines={adaptations}
                                 action={admin && (
                                     <span className="sv-ed-actionrow">
                                         <EditAdaptationsButton owner={owner} onChanged={adaptationsChanged} />

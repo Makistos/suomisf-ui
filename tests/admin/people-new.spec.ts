@@ -2,16 +2,13 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new people list (docs/ui-redesign/pages/people-list.md, identity style) under trial, from GET /api/peopleindex.
-// Everyone else gets the current list (tests/anon|user/people-version.spec.ts).
+// The people list (docs/ui-redesign/pages/people-list.md, identity style), from GET /api/peopleindex.
 const newPage = (page: Page) => page.locator('[data-people-page="uusi"]');
 const rows = (page: Page) => page.locator('.ppl-table tbody tr');
 const count = (page: Page) => page.locator('#ppl-count');
 const total = (page: Page) => count(page).locator('b').innerText().then(t => Number(t.replace(/\D/g, '')));
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.peoplePageVersion', 'uusi'));
     await page.goto(`/people${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     await expect(count(page)).toContainText(/henkilö/, { timeout: 20000 });
@@ -106,8 +103,6 @@ test('a failed request says so, with retry and a way back to name order', async 
     let fail = true;
     await page.route('**/api/peopleindex?*', route => (fail && route.request().url().includes('sort=covers')
         ? route.fulfill({ status: 500, body: '{}' }) : route.fallback()));
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.peoplePageVersion', 'uusi'));
     await page.goto('/people?jarjestys=-kansia');
     await expect(page.getByRole('alert')).toContainText('Henkilöitä ei saatu haettua.', { timeout: 20000 });
     fail = false;

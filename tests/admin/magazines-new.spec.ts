@@ -2,16 +2,13 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new magazine list (docs/ui-redesign/pages/magazines.md, identity style) under trial. Everyone else gets the current list
-// (tests/anon|user/magazines-version.spec.ts).
+// The magazine list (docs/ui-redesign/pages/magazines.md, identity style).
 const newPage = (page: Page) => page.locator('[data-magazines-page="uusi"]');
 const rows = (page: Page) => page.locator('.mg-table tbody tr');
 type Mag = { id: number; name: string; type: { id: number; name: string }; issues: { id: number; year: number }[] };
 
 async function openNew(page: Page, query = '') {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/api/magazines')).then(r => r.json() as Promise<Mag[]>);
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.magazinesPageVersion', 'uusi'));
     await page.goto(`/magazines${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     const data = await response;
@@ -90,8 +87,6 @@ test('on a phone the rows are cards with a sort select; the page fits', async ({
 test('a failed request shows an error with retry; no accessibility violations', async ({ adminPage: page }) => {
     let fail = true;
     await page.route('**/api/magazines', route => (fail ? route.fulfill({ status: 500, body: '{}' }) : route.fallback()));
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.magazinesPageVersion', 'uusi'));
     await page.goto('/magazines');
     await expect(page.getByRole('alert')).toContainText('Lehtiä ei saatu haettua.', { timeout: 20000 });
     fail = false;

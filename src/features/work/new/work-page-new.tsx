@@ -23,7 +23,8 @@ import { appearsIn } from "@utils/appears-in";
 import { safeHtml } from "@utils/safe-html";
 import { thumbUrl } from "@utils/cover-url";
 import { Work } from "../types";
-import { useEffectiveWorkId, EditionListItem } from "../routes/work-page";
+import { useEffectiveWorkId } from "../utils/use-effective-work-id";
+import { EditionListItem } from "../components/edition-list-item";
 import { WorkReadControl } from "../components/work-read-control";
 import { isForeign } from "../utils/is-foreign";
 import { isAnthology } from "../utils/is-anthology";
@@ -460,7 +461,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
 
             {adaptations.length > 0 && (
                 <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
-                    <OwnerAdaptations lines={adaptations} variant="identity"
+                    <OwnerAdaptations lines={adaptations}
                         action={admin && (
                             <span className="sv-ed-actionrow">
                                 <EditAdaptationsButton owner={owner!} onChanged={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />

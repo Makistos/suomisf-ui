@@ -2,14 +2,12 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// Kirjaehdotukset in the identity style, under trial (docs/ui-redesign/pages/suggestions.md).
+// Kirjaehdotukset in the identity style (docs/ui-redesign/pages/suggestions.md).
 const newPage = (page: Page) => page.locator('[data-suggestion-page="uusi"]');
 const status = (page: Page) => page.locator('.sg-bar p[role="status"]');
 const total = async (page: Page) => Number((await status(page).innerText()).replace(/\s| /g, '').match(/^(\d+)teosta/)?.[1] ?? NaN);
 
 async function openNew(page: Page, query = '', expectWorks = true) {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.suggestionPageVersion', 'uusi'));
     await page.goto(`/suggestions${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     if (expectWorks) await expect(status(page)).toContainText('teosta sopii', { timeout: 20000 });

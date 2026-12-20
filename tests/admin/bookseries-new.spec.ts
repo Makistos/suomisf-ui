@@ -2,23 +2,17 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new book series list and page (docs/ui-redesign/pages/bookseries.md, identity style) under trial. The books are the book
-// index's rows (GET /api/bookindex?bookseries=…). Kiekkomaailma (Discworld) = 488; Soturikissat = 374 with ten subseries.
+// The book series list and page (docs/ui-redesign/pages/bookseries.md, identity style). The books are the book index's
+// rows (GET /api/bookindex?bookseries=…). Kiekkomaailma (Discworld) = 488; Soturikissat = 374 with ten subseries.
 const DISCWORLD = 488;
 const WARRIORS = 374;
 const seriesPage = (page: Page) => page.locator('[data-bookseries-page="uusi"]');
 const listRows = (page: Page) => page.locator('.bsr-table tbody tr');
 const books = (page: Page) => page.locator('.bn-row');
 
-async function open(page: Page, key: 'List' | 'Page', url: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(`suomisf.bookseries${k}Version`, 'uusi'), key);
-    await page.goto(url);
-}
-
 test('Discworld opens in reading order as a list; the header names the author, count, first Finnish year and publisher', async ({ adminPage: page }) => {
     const summary = page.waitForResponse(r => r.url().includes(`/api/bookseries/${DISCWORLD}/summary`)).then(r => r.json());
-    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    await page.goto(`/bookseries/${DISCWORLD}`);
     const s = await summary;
     await expect(seriesPage(page).locator('h1')).toHaveText('Kiekkomaailma', { timeout: 20000 });
     await expect(page.locator('.bsr-orig')).toHaveText('Discworld');
@@ -33,14 +27,14 @@ test('Discworld opens in reading order as a list; the header names the author, c
 });
 
 test('books that came out in Finnish before earlier volumes say so: Mort and Noitasiskokset', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    await page.goto(`/bookseries/${DISCWORLD}`);
     await expect(books(page).filter({ hasText: 'Mort' }).first().locator('.bsr-early')).toHaveText('ennen aiempia osia', { timeout: 20000 });
     await expect(books(page).filter({ hasText: 'Noitasiskokset' }).locator('.bsr-early')).toHaveText('ennen aiempia osia');
     await expect(books(page).filter({ hasText: 'Magian väri' }).locator('.bsr-early')).toHaveCount(0);
 });
 
 test('Suomennosjärjestys puts Noitasiskokset (1993) first; the order and Kannet are in the URL', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    await page.goto(`/bookseries/${DISCWORLD}`);
     await expect(books(page).first()).toBeVisible({ timeout: 20000 });
     await page.getByLabel('Järjestys').selectOption({ label: 'Suomennosjärjestys' });
     await expect(page).toHaveURL(/jarjestys=suomennos/);
@@ -59,7 +53,7 @@ test('Suomennosjärjestys puts Noitasiskokset (1993) first; the order and Kannet
 
 test('Soturikissat shows ten subseries with their counts, oldest first, and a subseries links back to it', async ({ adminPage: page }) => {
     const summary = page.waitForResponse(r => r.url().includes(`/api/bookseries/${WARRIORS}/summary`)).then(r => r.json());
-    await open(page, 'Page', `/bookseries/${WARRIORS}`);
+    await page.goto(`/bookseries/${WARRIORS}`);
     const s = await summary;
     const cards = page.locator('.bsr-subs li');
     await expect(cards).toHaveCount(10, { timeout: 20000 });
@@ -74,7 +68,7 @@ test('Soturikissat shows ten subseries with their counts, oldest first, and a su
 
 test('the list loads without works: names, parents, authors, books and years; filters and sorts in the URL', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/api/bookseriesindex'));
-    await open(page, 'List', '/bookseries');
+    await page.goto('/bookseries');
     const data = await (await response).json();
     await expect(listRows(page)).toHaveCount(data.length, { timeout: 20000 });
     const disc = listRows(page).filter({ has: page.getByRole('link', { name: 'Kiekkomaailma', exact: true }) });
@@ -103,7 +97,7 @@ test('the list loads without works: names, parents, authors, books and years; fi
 });
 
 test('admin tools: new and edit forms open; delete asks nothing while the series has books', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    await page.goto(`/bookseries/${DISCWORLD}`);
     const dial = page.locator('.fixed-dial');
     await dial.locator('button.p-speeddial-button').click({ timeout: 20000 });
     await dial.getByRole('menuitem', { name: 'Poista' }).dispatchEvent('click');
@@ -120,7 +114,7 @@ test('admin tools: new and edit forms open; delete asks nothing while the series
 });
 
 test('an unknown series says so; on a phone both pages fit; no accessibility violations', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${WARRIORS}`);
+    await page.goto(`/bookseries/${WARRIORS}`);
     await expect(books(page).first()).toBeVisible({ timeout: 20000 });
     const [site, own] = await page.evaluate(() => [
         getComputedStyle(document.body).backgroundColor,
@@ -131,7 +125,7 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
     await expectAccessible(page, { include: '[data-bookseries-page="uusi"]' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-    await open(page, 'List', '/bookseries');
+    await page.goto('/bookseries');
     await expect(page.getByLabel('Järjestys')).toBeVisible({ timeout: 20000 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -144,7 +138,7 @@ test('an unknown series says so; on a phone both pages fit; no accessibility vio
 // Issue #99: as on the publisher page (#90), a genre in Genret filters the books; only with two or more genres.
 const TARZAN = 410;
 test('a genre in Genret filters the books, one at a time; a second click or the chip clears it (#99)', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${TARZAN}`);
+    await page.goto(`/bookseries/${TARZAN}`);
     const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja linkit' });
     const sf = genres.getByRole('button', { name: /^Science Fiction/ });
     await expect(sf).toHaveAttribute('aria-pressed', 'false', { timeout: 20000 });
@@ -171,7 +165,7 @@ test('a genre in Genret filters the books, one at a time; a second click or the 
 });
 
 test('a series with one genre shows it as a plain bar, not a filter (#99)', async ({ adminPage: page }) => {
-    await open(page, 'Page', `/bookseries/${DISCWORLD}`);
+    await page.goto(`/bookseries/${DISCWORLD}`);
     const genres = seriesPage(page).getByRole('complementary', { name: 'Sarjan genret ja linkit' });
     await expect(genres.locator('.bsr-gbar')).toHaveCount(1, { timeout: 20000 });
     await expect(genres.getByRole('button', { name: /^Fantasia/ })).toHaveCount(0);

@@ -8,8 +8,6 @@ const covers = (page: Page) => page.locator('.sg-cards .sg-cover');
 const titles = (page: Page) => page.locator('.sg-cards .sg-t');
 
 async function openSuggestions(page: Page) {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.suggestionPageVersion', 'uusi'));
     await page.goto('/suggestions');
     await expect(page.locator('[data-suggestion-page="uusi"]')).toBeVisible({ timeout: 20000 });
     await expect(covers(page)).toHaveCount(10, { timeout: 20000 });
@@ -151,8 +149,6 @@ test.describe('on a touch screen', () => {
 test.describe('in the front page\'s latest additions', () => {
     const shelfCovers = (page: Page) => page.locator('.fn-shelf .fn-cz');
     async function openFront(page: Page) {
-        await page.goto('/faq');
-        await page.evaluate(() => localStorage.setItem('suomisf.frontPageVersion', 'uusi'));
         const latest = page.waitForResponse(r => new URL(r.url()).pathname === '/api/frontpage/latest');
         await page.goto('/');
         await expect(page.locator('[data-front-page="uusi"]')).toBeVisible({ timeout: 20000 });

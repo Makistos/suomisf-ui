@@ -24,7 +24,7 @@ import { BookResults } from "../../work/bookindex/book-results";
 import type { IndexRow } from "../../work/bookindex/work-row";
 import { SfTagForm } from "../components/sftag-form";
 import { SimilarTagsEditor } from "../components/similar-tags-editor";
-import { MergeTagsDialog } from "../routes/sftag";
+import { MergeTagsDialog } from "../components/merge-tags-dialog";
 import { ARTICLE_TYPES, groupOf, tagFacts, TagTab } from "./tags-state";
 import { StoryRows } from "@features/short/rows/story-rows";
 import type { StoryRowData } from "@features/short/rows/story-rows-utils";

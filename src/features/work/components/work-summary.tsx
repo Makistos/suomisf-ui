@@ -7,7 +7,7 @@ import { Tag } from "primereact/tag";
 import { OtherEdition } from "../../edition";
 import { GenreList } from "../../genre";
 import { LinkList } from "../../../components/link-list";
-import { WorkProps } from "../routes";
+import { WorkProps } from "../types";
 import { WorkTooltip } from "./work-tooltip";
 import { isForeign } from '../utils/is-foreign';
 import { editionIsOwned } from '@features/edition/utils/edition-is-owned';

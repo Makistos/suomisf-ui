@@ -1,23 +1,4 @@
 import { test, expect } from '../fixtures/guard';
-import { test as oldTest } from '../fixtures/old-pages';
-
-// the old page (admins' Shift+U)
-oldTest('Stats page renders every tab without errors', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-
-    await page.goto('/stats');
-    await expect(page.getByRole('heading', { name: 'Tilastoja' })).toBeVisible();
-    // Overview: headline tiles, no chart.
-    await expect(page.getByText('Teoksia', { exact: true })).toBeVisible({ timeout: 20000 });
-
-    for (const tabName of ['Julkaisut ajallisesti', 'Sisältö', 'Henkilöt', 'Kustantajat', 'Novellit', 'Lehdet', 'Kirjat esineinä', 'Palkinnot']) {
-        await page.getByRole('tab', { name: tabName }).click();
-        await expect(page.locator('.p-tabview-panel canvas').first()).toBeVisible({ timeout: 20000 });
-    }
-
-    expect(errors).toEqual([]);
-});
 
 test('the open tab is kept in the URL', async ({ page }) => {
     await page.goto('/stats?tab=lehdet');

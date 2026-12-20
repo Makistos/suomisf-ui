@@ -1,7 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
-import { test as oldTest } from '../fixtures/old-pages';
 
 // Sovitukset (docs/ui-redesign/pages/sovitukset.md). Data: the E2E seed in the backend's tests/scripts/setup_e2e_db.py:
 // Dyyni (works 2949, 2950, 5332 of series 620) share the 1984 film and 5332 has the 2000 series; Hohto has the 1980 film
@@ -134,23 +133,19 @@ test('phone: no sideways scroll, filters in a sheet; axe light and dark', async 
     await expect(sheet.getByRole('textbox', { name: 'Kirjailija' })).toBeVisible();
 });
 
-// The old (current) work page: a Sovitukset tab when the work has adaptation lines.
-// the old page (admins' Shift+U)
-oldTest('the old work page has a Sovitukset tab with the lines, only when there are any', async ({ page }) => {
+// The work page: a Sovitukset section when the work has adaptation lines.
+test('the work page has a Sovitukset section with the lines, only when there are any', async ({ page }) => {
     await page.goto('/works/2949');
-    const tab = page.getByRole('tab', { name: 'Sovitukset' });
-    await tab.click({ timeout: 20000 });
-    const panel = page.locator('.sv-embed');
-    await expect(panel.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/]);
-    await expect(panel.locator('.sv-credit')).toBeVisible();
-    await expect(panel.getByRole('link', { name: 'Kaikki sovitukset →' })).toHaveAttribute('href', '/sovitukset');
+    const section = page.locator('section#sovitukset');
+    await expect(section.locator('.sv-line')).toHaveText([/Dyyni \(Dune\)\s*·\s*David Lynch\s*·\s*1984/], { timeout: 20000 });
+    await expect(section.locator('.sv-credit')).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Kaikki sovitukset →' })).toHaveAttribute('href', '/sovitukset');
     await page.goto('/works/3653');
-    await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-    await expect(page.locator('.sv-embed .sv-line')).toHaveText([/Hohto \(The Shining\)/, /IMDb-linkki, ei tietoja/]);
+    await expect(page.locator('section#sovitukset .sv-line')).toHaveText([/Hohto \(The Shining\)/, /IMDb-linkki, ei tietoja/], { timeout: 20000 });
     // Ikuisuuden loppu: tagged elokuva, no links
     await page.goto('/works/4470');
-    await expect(page.getByRole('tab', { name: 'Painokset' })).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole('tab', { name: 'Sovitukset' })).toHaveCount(0);
+    await expect(page.locator('[data-work-page="uusi"] h1')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('section#sovitukset')).toHaveCount(0);
 });
 
 test('the year fields follow Back and Forward', async ({ page }) => {
@@ -186,9 +181,7 @@ test("a work's link list leaves out the TMDb and IMDb links its Sovitukset shows
     expect(await outsideSovitukset(page, 'themoviedb.org')).toBe(0);
     expect(await outsideSovitukset(page, 'imdb.com')).toBe(0);
     expect(await page.locator('a[href*="wikipedia.org"], a[href*="kansalliskirjasto"], a[href*="finna.fi"], a[href*="risingshadow"]').count()).toBeGreaterThan(0);
-    // new page, Dyyni: the side's Linkit has no TMDb link
-    await adminPage.goto('/');
-    await adminPage.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
+    // an admin, Dyyni: the side's Linkit has no TMDb link
     await adminPage.goto('/works/5332');
     await expect(adminPage.locator('section#sovitukset')).toBeVisible({ timeout: 20000 });
     expect(await outsideSovitukset(adminPage, 'themoviedb.org')).toBe(0);
@@ -199,8 +192,6 @@ test("a work's link list leaves out the TMDb and IMDb links its Sovitukset shows
 // (the section's query is refreshed with the work's). Ruohometsän kansa (4281) is tagged elokuva with no adaptation
 // links; the E2E backend has no TMDb token, so the line says the details are not read yet.
 test('a TMDb link saved in the work form shows in the section at once, and goes with the link', async ({ adminPage: page }) => {
-    await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
     await page.goto('/works/4281');
     await expect(page.locator('.wn-facts dt', { hasText: 'Tyyppi' })).toBeVisible({ timeout: 20000 });
     await expect(page.locator('section#sovitukset')).toHaveCount(0);

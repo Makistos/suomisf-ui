@@ -2,16 +2,13 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new award list (docs/ui-redesign/pages/awards.md, identity style) under trial. Everyone else gets the current list
-// (tests/anon|user/awards-version.spec.ts).
+// The award list (docs/ui-redesign/pages/awards.md, identity style).
 type ListAward = { id: number; name: string; domestic: boolean; categories: unknown[]; winner_count: number; first_year: number | null; last_year: number | null };
 const newPage = (page: Page) => page.locator('[data-awards-page="uusi"]');
 const rows = (page: Page) => page.locator('.aw-table tbody tr');
 
 async function openNew(page: Page, query = '') {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/api/awards')).then(r => r.json() as Promise<ListAward[]>);
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.awardsPageVersion', 'uusi'));
     await page.goto(`/awards${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     const data = await response;

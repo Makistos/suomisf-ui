@@ -147,16 +147,6 @@ export interface EditionOwner {
     description: string | null
 }
 
-export interface OwnedBook {
-    [index: string]: any,
-    book: Edition,
-    user: User,
-    condition: EditionOwnershipStatus,
-    best_price: number | null,
-    match_quality: string | null,
-    has_linked_products: boolean,
-}
-
 export interface EditionWishlistStatus {
     edition_id: number,
     user_id: number

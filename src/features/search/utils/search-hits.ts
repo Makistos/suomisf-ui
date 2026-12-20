@@ -1,6 +1,6 @@
 import { SEARCH_ITEM_TYPES, SearchItem, searchItemText } from "./search-items";
 
-/** One hit from GET /api/searchhits: the old search's fields plus facts (search.md, backend step 1). */
+/** One hit from GET /api/searchhits: the common hit fields plus facts (search.md, backend step 1). */
 export interface SearchHit extends SearchItem {
     score?: number;
     img?: string;

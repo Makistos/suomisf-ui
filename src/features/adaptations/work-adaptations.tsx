@@ -33,16 +33,14 @@ export const adaptationCount = (lines: AdaptationLine[]) => {
 
 /**
  * A work's, a series' or a story's Sovitukset: its lines (a work's inherited ones say where from), the TMDb credit when a line's
- * details came from TMDb, and a link to the Sovitukset page. Nothing without lines. "identity" adds the section heading
- * (new pages); "old" is the old page's tab. `action`: admin controls beside the heading (Muokkaa sovituksia, Lisää sovitus).
+ * details came from TMDb, and a link to the Sovitukset page. Nothing without lines. `action`: admin controls beside the
+ * section heading (Muokkaa sovituksia, Lisää sovitus).
  */
-export const OwnerAdaptations = ({ lines, variant, action }: { lines: AdaptationLine[]; variant: "identity" | "old"; action?: ReactNode }) => {
+export const OwnerAdaptations = ({ lines, action }: { lines: AdaptationLine[]; action?: ReactNode }) => {
     if (lines.length === 0) return null;
     return (
         <div className="sv sv-embed">
-            {variant === "identity"
-                ? <div className="sv-embed-hrow"><h2 id="sovitukset-h" className="sv-embed-h">Sovitukset</h2>{action}</div>
-                : action && <div className="sv-embed-hrow">{action}</div>}
+            <div className="sv-embed-hrow"><h2 id="sovitukset-h" className="sv-embed-h">Sovitukset</h2>{action}</div>
             {lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
             <p className="sv-embed-foot">
                 {lines.some(l => l.tmdb_data) && <TmdbCredit short />}

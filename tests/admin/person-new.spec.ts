@@ -2,10 +2,9 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new person page (docs/ui-redesign/pages/person-identity.md) under trial:
-// admins switch to it with a button or Shift+U; everyone else sees the
-// current page (tests/anon/person-version.spec.ts). The expected numbers are
-// the ones compared with the live site in docs/ui-redesign/pages/person.md.
+// The person page (docs/ui-redesign/pages/person-identity.md). The expected
+// numbers are the ones compared with the live site in
+// docs/ui-redesign/pages/person.md.
 const LE_GUIN = 2435;
 const MAKELA = 191;
 const KING = 2286;
@@ -20,8 +19,6 @@ const fact = (page: Page, label: string) => page.locator('.pn-facts dt', { hasTe
 const tab = (page: Page, name: RegExp) => page.getByRole('tab', { name });
 
 async function openNew(page: Page, id: number, query = '') {
-    await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.personPageVersion', 'uusi'));
     await page.goto(`/people/${id}${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }

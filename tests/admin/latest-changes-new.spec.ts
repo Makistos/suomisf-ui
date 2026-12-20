@@ -1,18 +1,11 @@
 import { test, expect } from '../fixtures/auth';
-import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new latest additions and changes pages (docs/ui-redesign/pages/latest-changes.md, identity style) under trial.
-
-async function open(page: Page, key: 'latest' | 'changes', url: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(`suomisf.${k}PageVersion`, 'uusi'), key);
-    await page.goto(url);
-}
+// The latest additions and changes pages (docs/ui-redesign/pages/latest-changes.md, identity style).
 
 test('latest works newest first, 20 at a time; "Näytä seuraavat 20" adds 20', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/bookindex?') && r.url().includes('sort=added')).then(r => r.json());
-    await open(page, 'latest', '/latest');
+    await page.goto('/latest');
     const data = await response;
     const rows = page.locator('.bn-row');
     await expect(rows).toHaveCount(20, { timeout: 20000 });
@@ -22,7 +15,7 @@ test('latest works newest first, 20 at a time; "Näytä seuraavat 20" adds 20', 
 });
 
 test('each tab by name in the URL: painokset, novellit, henkilöt, kannet', async ({ adminPage: page }) => {
-    await open(page, 'latest', '/latest?tyyppi=painokset');
+    await page.goto('/latest?tyyppi=painokset');
     await expect(page.getByRole('tab', { name: 'Painokset' })).toHaveAttribute('aria-selected', 'true', { timeout: 20000 });
     await expect(page.locator('.er-row')).toHaveCount(20, { timeout: 20000 });
     await expect(page.locator('.er-row .er-pub a').first()).toHaveAttribute('href', /\/publishers\/\d+$/);
@@ -41,7 +34,7 @@ test('each tab by name in the URL: painokset, novellit, henkilöt, kannet', asyn
 
 test('changes: day bars, a feed of days newest first, filters in the URL, the user for admins, Historia', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/changefeed')).then(r => r.json());
-    await open(page, 'changes', '/changes');
+    await page.goto('/changes');
     const feed = await response;
     await expect(page.locator('.lt-bars button')).toHaveCount(31, { timeout: 20000 });
     const days = page.locator('.lt-day');
@@ -66,7 +59,7 @@ test('changes: day bars, a feed of days newest first, filters in the URL, the us
 });
 
 test('a bar starts the feed from its day', async ({ adminPage: page }) => {
-    await open(page, 'changes', '/changes');
+    await page.goto('/changes');
     const bars = page.locator('.lt-bars button:not([disabled])');
     await expect(bars.first()).toBeVisible({ timeout: 20000 });
     const last = bars.last();
@@ -78,13 +71,13 @@ test('a bar starts the feed from its day', async ({ adminPage: page }) => {
 });
 
 test('on a phone both pages fit; no accessibility violations', async ({ adminPage: page }) => {
-    await open(page, 'changes', '/changes');
+    await page.goto('/changes');
     await expect(page.locator('.lt-feed li').first()).toBeVisible({ timeout: 20000 });
     await page.waitForLoadState('networkidle');
     await expectAccessible(page, { include: '[data-changes-page="uusi"]' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-    await open(page, 'latest', '/latest?tyyppi=painokset');
+    await page.goto('/latest?tyyppi=painokset');
     await expect(page.locator('.er-row').first()).toBeVisible({ timeout: 20000 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.setViewportSize({ width: 1280, height: 900 });

@@ -2,8 +2,7 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new publisher list (docs/ui-redesign/pages/publishers.md, list page, identity style) under trial: admins switch with the
-// button or Shift+U; everyone else gets the current page (tests/anon|user/publishers-version.spec.ts). GET /api/publisherindex
+// The publisher list (docs/ui-redesign/pages/publishers.md, list page, identity style). GET /api/publisherindex
 // gives every publisher with its edition count, years and magazines; filtering and sorting happen in the page.
 type Row = { id: number; name: string; fullname: string; editions: number; first_year: number | null; last_year: number | null;
     magazines: { id: number; name: string; issues: number }[] };
@@ -25,8 +24,6 @@ const loaded = async (page: Page, load: () => Promise<unknown>): Promise<Row[]> 
     return rows;
 };
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.publishersPageVersion', 'uusi'));
     const rows = await loaded(page, () => page.goto(`/publishers${query}`));
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     return rows;
@@ -152,8 +149,6 @@ test('a filter with no results says so and offers to clear', async ({ adminPage:
 test('a failed request shows an error with retry', async ({ adminPage: page }) => {
     let fail = true;
     await page.route('**/api/publisherindex', route => (fail ? route.fulfill({ status: 500, body: '{}' }) : route.fallback()));
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.publishersPageVersion', 'uusi'));
     await page.goto('/publishers');
     await expect(page.getByRole('alert')).toContainText('Kustantajia ei saatu haettua.', { timeout: 20000 });
     fail = false;

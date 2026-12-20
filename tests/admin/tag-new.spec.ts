@@ -2,8 +2,8 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new tag page (docs/ui-redesign/pages/tags.md, identity style) under trial. Its works are the book index's rows and paging
-// (GET /api/bookindex?tag=…); everyone else gets the current page (tests/anon|user/tags-version.spec.ts).
+// The tag page (docs/ui-redesign/pages/tags.md, identity style). Its works are the book index's rows and paging
+// (GET /api/bookindex?tag=…).
 const KYBERPUNK = 303;
 const STEAMPUNK = 305;
 const newPage = (page: Page) => page.locator('[data-tag-page="uusi"]');
@@ -11,8 +11,6 @@ const rows = (page: Page) => page.locator('.bn-row');
 const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) });
 
 async function openNew(page: Page, id = KYBERPUNK, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.tagPageVersion', 'uusi'));
     await page.goto(`/tags/${id}${query}`);
     await expect(newPage(page).locator('h1')).toBeVisible({ timeout: 20000 });
 }
@@ -121,8 +119,6 @@ test('admin tools: the dial opens the edit form with the similar-tag editor, and
 });
 
 test('an unknown tag says so', async ({ adminPage: page }) => {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.tagPageVersion', 'uusi'));
     await page.goto('/tags/99999999');
     await expect(page.getByText('Asiasanaa ei löytynyt')).toBeVisible({ timeout: 20000 });
 });

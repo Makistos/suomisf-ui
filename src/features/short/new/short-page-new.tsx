@@ -201,7 +201,7 @@ export const ShortPageNew = ({ id }: { id?: string | null }) => {
 
             {adaptations.length > 0 && owner && (
                 <section id="sovitukset" className="sn-adaptations" aria-labelledby="sovitukset-h">
-                    <OwnerAdaptations lines={adaptations} variant="identity"
+                    <OwnerAdaptations lines={adaptations}
                         action={admin && (
                             <span className="sv-ed-actionrow">
                                 <EditAdaptationsButton owner={owner} onChanged={adaptationsChanged} />

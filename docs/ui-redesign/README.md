@@ -16,10 +16,11 @@ These apply to every page in this rewrite, not only the ones built so far:
    identity style; its behaviour stays as agreed. The person and work pages are the reference implementations.
    "Write a page in identity style" means exactly this. When a page reaches a new stage, its **Identity** column in the
    status table is updated in the same change.
-2. **An admin-only trial first.** The new page is reached only by admins, with the shared switch
+2. **An admin-only trial first (until 2026-12-20).** The new page was reached only by admins, with the shared switch
    (`src/components/page-version-switch.tsx`): a button at the bottom left and **Shift+U**, the choice kept per page type in the browser.
-   Visitors and other users keep getting the current page, and the new page's code is lazy-loaded so they never download it.
-3. **The current page must not break.** It keeps working for everyone, unchanged except for bug fixes. If the new page needs an API change
+   Visitors and other users kept getting the current page, and the new page's code was lazy-loaded so they never downloaded it.
+   The switch went with the old pages (rule 6).
+3. **The current page must not break (until 2026-12-20).** It kept working for everyone, unchanged except for bug fixes. If the new page needs an API change
    that would break the current page, it gets a new route instead. Tests prove both: Playwright specs for the new page (`tests/admin/<page>-new.spec.ts`),
    and for visitors and users that they still get the current page (`tests/anon|user/<page>-version.spec.ts`); the full test suites
    (backend, Vitest, Playwright in Chromium and Firefox) pass before a trial is called done.
@@ -29,11 +30,15 @@ These apply to every page in this rewrite, not only the ones built so far:
    `.xx a:where(:not(.p-speeddial-action))`, its button reset as `.xx button:where(:not(.p-button))` (a plain `.xx button { color:
    inherit }` turned the dial's white "+" page ink on eleven trials, 2026-12-07), and sizes `.xx .fixed-dial .p-speeddial-button` as the
    current page does (3rem on person and work pages, PrimeReact's 4rem elsewhere). `src/components/identity-css.test.ts` checks every
-   identity stylesheet for all three, and a page with a dial is added to `tests/admin/identity-dial.spec.ts`, which compares the dial
-   (closed and open) with the current page's.
+   identity stylesheet for all three, and a page with a dial is added to `tests/admin/identity-dial.spec.ts`, which checks the dial
+   (closed and open) against the values the old pages had: 48 px on person, work, short story, magazine and issue pages, 64 px elsewhere,
+   the theme's colours, fixed in the bottom right corner.
 5. **Making it the default:** on 2026-12-08 the owner made every new page the default at once (branch `feature/new-ui-default`):
-   `PageVersionSwitch` shows everyone the new page, admins can still switch to the old one with Shift+U (remembered per page
-   type), and the switch button is gone. Removing an old page and its switch is a later, separate step.
+   `PageVersionSwitch` showed everyone the new page, admins could still switch to the old one with Shift+U (remembered per page
+   type), and the switch button was gone. Removing the old pages and the switch was a later, separate step (rule 6).
+6. **Old pages removed:** on 2026-12-20 the old pages, the switch and Shift+U were removed, with the backend endpoints only they
+   called ([implementation/2026-12-20-retire-old-pages.md](implementation/2026-12-20-retire-old-pages.md)). The last commit with
+   them is tagged `old-ui-last`.
 
 ## How to read and comment
 
@@ -51,38 +56,38 @@ These apply to every page in this rewrite, not only the ones built so far:
 | Page | Route | Plan | Status | Identity |
 |---|---|---|---|---|
 | Sovitukset (new) | `/sovitukset` | [sovitukset.md](pages/sovitukset.md) | Implemented 2026-12-05 on feature/sovitukset; book series adaptations built 2026-12-06 | Identity from the start (new page) |
-| Person | `/people/:id` | [person.md](pages/person.md) | Agreed; new page in admin-only trial (Shift+U), 2026-11-24; Lehdet tab rebuilt 2026-12-03 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-24 (Lehdet tab 2026-12-03) |
-| Work | `/works/:id` | [work.md](pages/work.md) | Agreed (revised 2026-11-23) | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-24 |
+| Person | `/people/:id` | [person.md](pages/person.md) | Agreed; new page in admin-only trial (Shift+U), 2026-11-24; Lehdet tab rebuilt 2026-12-03 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-24 (Lehdet tab 2026-12-03) |
+| Work | `/works/:id` | [work.md](pages/work.md) | Agreed (revised 2026-11-23) | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-24 |
 | Person: visual identity (alternative) | `/people/:id` | [person-identity.md](pages/person-identity.md) | Proposal; implemented for the admin trial | Style plan; see Person |
 | Work: visual identity (alternative) | `/works/:id` | [work-identity.md](pages/work-identity.md) | New page in admin-only trial (Shift+U), 2026-11-24 | Style plan; see Work |
 | Front page: visual identity (alternative) | `/` | [front-identity.md](pages/front-identity.md) | New page in admin-only trial (Shift+U), 2026-11-25 | Style plan; see Front page |
-| Edition link | `/editions/:id` | Part of [work.md](pages/work.md) (no separate page: it opens the work page with that edition highlighted) | Agreed | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, with the work page |
-| Short story | `/shorts/:id` | [short.md](pages/short.md) | Agreed; new page in admin-only trial (Shift+U) in the identity style, 2026-11-25 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-25 |
-| Front page | `/` | [front-page.md](pages/front-page.md) | Agreed (revised 2026-11-23) | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-25 |
-| Search (menu dropdown and results page) | `/search` | [search.md](pages/search.md) | Agreed; menu search box live for everyone, results page in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Search box live; results page admin trial, 2026-11-28 |
-| People list | `/people` | [people-list.md](pages/people-list.md) | Agreed; in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Book index, works by type, non-fiction | `/bookindex`, `/nonfiction` | [book-index.md](pages/book-index.md) | Agreed; `/bookindex` in admin-only trial, 2026-11-26 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial: `/bookindex` 2026-11-26, `/nonfiction` 2026-11-28 |
-| Short story index | `/shortstoryindex` | [short-index.md](pages/short-index.md) | Agreed; in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Magazines, magazine, issue | `/magazines`, `/magazines/:id`, `/issues/:id` | [magazines.md](pages/magazines.md) | Agreed; all three in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Book series | `/bookseries`, `/bookseries/:id` | [bookseries.md](pages/bookseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Publisher series | `/pubseries`, `/pubseries/:id` | [pubseries.md](pages/pubseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Publishers | `/publishers`, `/publishers/:id` | [publishers.md](pages/publishers.md) | Agreed; `/publishers` and `/publishers/:id` in admin-only trial, 2026-11-26 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-26 |
-| Awards | `/awards`, `/awards/:id` | [awards.md](pages/awards.md) | Agreed; both in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Tags | `/tags`, `/tags/:id` | [tags.md](pages/tags.md) | Agreed; both in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Latest additions, changes | `/latest`, `/changes` | [latest-changes.md](pages/latest-changes.md) | Agreed; both in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Statistics | `/stats` | [../stats-plan.md](../stats-plan.md) | Done 2026-10-13; identity frame in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
-| Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Account pages live; FAQ admin trial, 2026-11-28 |
-| Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-28 |
+| Edition link | `/editions/:id` | Part of [work.md](pages/work.md) (no separate page: it opens the work page with that edition highlighted) | Agreed | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, with the work page |
+| Short story | `/shorts/:id` | [short.md](pages/short.md) | Agreed; new page in admin-only trial (Shift+U) in the identity style, 2026-11-25 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-25 |
+| Front page | `/` | [front-page.md](pages/front-page.md) | Agreed (revised 2026-11-23) | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-25 |
+| Search (menu dropdown and results page) | `/search` | [search.md](pages/search.md) | Agreed; menu search box live for everyone, results page in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Search box live; results page admin trial, 2026-11-28 |
+| People list | `/people` | [people-list.md](pages/people-list.md) | Agreed; in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Book index, works by type, non-fiction | `/bookindex`, `/nonfiction` | [book-index.md](pages/book-index.md) | Agreed; `/bookindex` in admin-only trial, 2026-11-26 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial: `/bookindex` 2026-11-26, `/nonfiction` 2026-11-28 |
+| Short story index | `/shortstoryindex` | [short-index.md](pages/short-index.md) | Agreed; in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Magazines, magazine, issue | `/magazines`, `/magazines/:id`, `/issues/:id` | [magazines.md](pages/magazines.md) | Agreed; all three in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Book series | `/bookseries`, `/bookseries/:id` | [bookseries.md](pages/bookseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Publisher series | `/pubseries`, `/pubseries/:id` | [pubseries.md](pages/pubseries.md) | Agreed; both in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Publishers | `/publishers`, `/publishers/:id` | [publishers.md](pages/publishers.md) | Agreed; `/publishers` and `/publishers/:id` in admin-only trial, 2026-11-26 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-26 |
+| Awards | `/awards`, `/awards/:id` | [awards.md](pages/awards.md) | Agreed; both in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Tags | `/tags`, `/tags/:id` | [tags.md](pages/tags.md) | Agreed; both in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Latest additions, changes | `/latest`, `/changes` | [latest-changes.md](pages/latest-changes.md) | Agreed; both in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Statistics | `/stats` | [../stats-plan.md](../stats-plan.md) | Done 2026-10-13; identity frame in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Users, profile, admin | `/users`, `/users/:id`, `/admin` | [users-admin.md](pages/users-admin.md) | Agreed; all three in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
+| Login, password, FAQ | `/login`, `/register`, `/forgot-password`, `/faq` | [misc.md](pages/misc.md) | Agreed; account pages live for everyone, FAQ in admin-only trial, 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Account pages live; FAQ admin trial, 2026-11-28 |
+| Book suggestions (Kirjaehdotukset) | `/suggestions` | [suggestions.md](pages/suggestions.md) | Agreed 2026-11-28 | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-28 |
 | Palaute (messages to the admins) | dialog on every page, `/omat-viestit`, admin tool | [feedback.md](pages/feedback.md) | Built on branch `feature/palaute` 2026-11-30, not released | New feature (identity look), for everyone on release |
-| Work card (hover popup) | on `/suggestions`, front page latest additions | [work-popup.md](pages/work-popup.md) | Agreed and built 2026-11-29 (#102) | Default, 2026-12-08 (old page behind Shift+U for admins); before: Admin trial, 2026-11-29 (on the trial pages) |
+| Work card (hover popup) | on `/suggestions`, front page latest additions | [work-popup.md](pages/work-popup.md) | Agreed and built 2026-11-29 (#102) | Old page removed, 2026-12-20; before: Default, 2026-12-08; Admin trial, 2026-11-29 (on the trial pages) |
 | Admin edit dialogs (forms) | dialogs on work, edition, person, story and other pages | [forms.md](pages/forms.md) | Done 2026-11-29 (steps 1–6: no lost edits; labels, rows, editor; every form regrouped; pickers and prices; identity look and footer; wiki) | Default, 2026-11-29 (no trial, decided) |
 
 Status values: **Not started** → **Reviewed** (current page looked at, problems listed) → **Proposal** (layout and mockup) →
 **Agreed** (open questions answered) → **In progress** → **Done** (with the commit or PR).
 
 Identity values (how far the page is in the identity style): **Not started** → **Admin trial** (built in identity style behind the
-admin-only switch, with the date) → **Default** (everyone gets it; the old page behind Shift+U for admins, with the date) →
+admin-only switch, with the date) → **Default** (everyone gets it, with the date; until 2026-12-20 the old page stayed behind Shift+U for admins) →
 **Old page removed** (with the date). The statistics page was
 finished in the older style and is still **Not started** here.
 

@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { getCurrenUser } from "@services/auth-service";
 import { isAdmin } from "@features/user";
-import { TABS } from "../routes/stats";
+import { TABS } from "../tabs/stats-tabs";
 
 /**
  * The statistics in the identity style, under trial for admins: the same tabs and charts as the current page (docs/stats-plan.md,

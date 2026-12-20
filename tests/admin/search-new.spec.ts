@@ -2,12 +2,10 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The search results page in the identity style, under trial (docs/ui-redesign/pages/search.md).
+// The search results page in the identity style (docs/ui-redesign/pages/search.md).
 const newPage = (page: Page) => page.locator('[data-search-page="uusi"]');
 
 async function openNew(page: Page, query: string) {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.searchPageVersion', 'uusi'));
     await page.goto(`/search?${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }

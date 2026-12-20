@@ -2,15 +2,12 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new book index (docs/ui-redesign/pages/book-index.md, identity style) under trial: admins switch with the button or
-// Shift+U; everyone else gets the current page (tests/anon|user/bookindex-version.spec.ts). GET /api/bookindex pages on the server.
+// The book index (docs/ui-redesign/pages/book-index.md, identity style). GET /api/bookindex pages on the server.
 const newPage = (page: Page) => page.locator('[data-bookindex-page="uusi"]');
 const rows = (page: Page) => page.locator('.bn-row');
 const count = (page: Page) => page.locator('#bn-count');
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.bookindexPageVersion', 'uusi'));
     await page.goto(`/bookindex${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     await expect(count(page)).toContainText(/teos/, { timeout: 20000 });
@@ -283,8 +280,6 @@ test('a search with no results says so and offers to clear', async ({ adminPage:
 test('a failed request shows an error with retry', async ({ adminPage: page }) => {
     let fail = true;
     await page.route('**/api/bookindex?*', route => (fail ? route.fulfill({ status: 500, body: '{}' }) : route.fallback()));
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.bookindexPageVersion', 'uusi'));
     await page.goto('/bookindex?tekija=Le+Guin');
     await expect(page.getByRole('alert')).toContainText('Kirjoja ei saatu haettua.', { timeout: 20000 });
     fail = false;

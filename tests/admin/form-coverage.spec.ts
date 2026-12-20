@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures/auth';
 import { Locator, Page } from '@playwright/test';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 // Create, update and delete through the admin dialogs where no test did it yet (docs/ui-redesign/pages/forms.md, "Pickers and the
 // prices dialog", tests 1–9). Each test makes its own E2E_TEST_ records or uses a work no other spec saves, and puts the data back.
@@ -21,10 +20,6 @@ async function api(page: Page, method: string, path: string, data?: unknown) {
 }
 const getJson = async (page: Page, path: string) => (await api(page, 'GET', path)).json();
 
-async function trial(page: Page, key: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(k, 'uusi'), key);
-}
 async function dial(page: Page, label: string) {
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await page.locator(`a.p-speeddial-action[aria-label="${label}"]`).click();
@@ -46,7 +41,6 @@ async function pickFromPerson(page: Page, d: Locator, person: string, nth = 0) {
 }
 
 test('a story: update from its page, then delete it from the admin menu', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.shortPageVersion');
     const title = `E2E_TEST_story_${Date.now()}`;
     const created = await api(page, 'POST', 'shorts', { data: {
         title, orig_title: '', pubyear: '', lang: null, type: { id: 1 }, notes: '', genres: [], tags: [],
@@ -94,7 +88,6 @@ test('an issue: update, add and remove a story in its contents, then delete it',
     await expect.poll(async () => (await getJson(page, `magazines/${magazineId}`)).issues?.length ?? 0, { timeout: 20000 }).toBe(1);
     const issueId = (await getJson(page, `magazines/${magazineId}`)).issues[0].id;
 
-    await page.evaluate(() => localStorage.setItem('suomisf.issuePageVersion', 'uusi'));
     await page.goto(`/issues/${issueId}`);
     // update
     await dial(page, 'Muokkaa');
@@ -131,7 +124,6 @@ test('an issue: update, add and remove a story in its contents, then delete it',
 });
 
 test('an award row: change an existing row and save it', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto(`/works/${AWARDS_WORK}`);
     await dial(page, 'Palkinnot');
     let d = dialog(page, 'Palkinnot');
@@ -174,7 +166,6 @@ test('an award row: change an existing row and save it', async ({ adminPage: pag
 });
 
 test('a new subject tag from the work form (Lisää uusi), then removed and deleted', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     const tag = `e2e_test_tag_${Date.now()}`;
     await page.goto(`/works/${TAG_WORK}`);
     await dial(page, 'Muokkaa');
@@ -209,7 +200,6 @@ test('a new subject tag from the work form (Lisää uusi), then removed and dele
 });
 
 test('the stories in a work: reorder and remove, saved', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     const ids = async () => ((await getJson(page, `works/shorts/${STORIES_WORK}`)) as { id: number }[]).map(s => s.id);
     const original = await ids();
     expect(original.length).toBeGreaterThanOrEqual(3);
@@ -235,7 +225,6 @@ test('the stories in a work: reorder and remove, saved', async ({ adminPage: pag
 });
 
 test('the stories in one printing: add and remove, saved', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     const editionId = (await getJson(page, `works/${EDITION_WORK}`)).editions[0].id;
     const ids = async () => ((await getJson(page, `editions/${editionId}/shorts`)) as { id: number }[]).map(s => s.id);
     const original = await ids();
@@ -266,7 +255,6 @@ test('the stories in one printing: add and remove, saved', async ({ adminPage: p
 });
 
 test('an omnibus: reorder and change an explanation, saved', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     type Item = { work: { id: number }; explanation: string | null };
     const contents = async () => (await getJson(page, `works/${OMNIBUS_WORK}/omnibus`)) as Item[];
     expect(await contents()).toEqual([]);
@@ -302,11 +290,11 @@ test('an omnibus: reorder and change an explanation, saved', async ({ adminPage:
 });
 
 test('prices: edit and delete a price added by hand', async ({ adminPage: page }) => {
-    await oldPages(page, 'work');
     const bookId = `e2e-edit-${Date.now()}`;
-    await page.goto(`/works/${PRICES_WORK}`);
-    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
-    await page.locator('button:has(.pi-euro)').first().click();
+    // one row per printing: the default grouping merges this work's three printings into a row without a menu
+    await page.goto(`/works/${PRICES_WORK}?ryhmittely=kaikki`);
+    await page.locator('.wn-kebab').first().click({ timeout: 20000 });
+    await page.locator('.p-menu li[role="menuitem"][aria-label="Hinnat"]').click();
     // by its title: the text inside changes when the edit form opens
     const prices = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: /^Hinnat/ }) });
     await prices.getByRole('button', { name: 'Lisää hinta' }).click();
@@ -350,7 +338,6 @@ test("a person's image: choose one and save (the image search and the save are s
         if (route.request().url().endsWith('/images')) saved = route.request().postDataJSON();
         return route.fulfill({ status: 200, json: 'ok' });
     });
-    await trial(page, 'suomisf.personPageVersion');
     await page.goto(`/people/${PERSON}`);
     await dial(page, 'Kuva');
     const d = page.getByRole('dialog', { name: 'Valitse kuva' });

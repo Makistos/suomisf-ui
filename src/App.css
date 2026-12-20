@@ -151,12 +151,12 @@ div.container {
    Headings, bylines, buttons, tabs, menus, paging, cover images and tag
    chips keep their own look, and links inside bold text stay bold. */
 main a:not(.p-button, .p-tabview-nav-link, .p-menuitem-link, .p-paginator-page,
-  .p-speeddial-action, .image-accordion-cover-link):not(:has(img, .p-tag)):not(:is(h1, h2, h3, h4, h5, h6, .byline) a):not(:is(b, strong, th, dt, .font-bold, .font-semibold) a) {
+  .p-speeddial-action):not(:has(img, .p-tag)):not(:is(h1, h2, h3, h4, h5, h6, .byline) a):not(:is(b, strong, th, dt, .font-bold, .font-semibold) a) {
   font-weight: 500;
 }
 
 main a:not(.p-button, .p-tabview-nav-link, .p-menuitem-link, .p-paginator-page,
-  .p-speeddial-action, .image-accordion-cover-link):not(:has(img, .p-tag)):not(:is(h1, h2, h3, h4, h5, h6, .byline) a):is(:hover, :focus-visible) {
+  .p-speeddial-action):not(:has(img, .p-tag)):not(:is(h1, h2, h3, h4, h5, h6, .byline) a):is(:hover, :focus-visible) {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -238,17 +238,8 @@ body {
     transform: none;
   }
 
-  .initialsbutton {
-    min-height: 32px;
-  }
-
   a > .p-tag {
     padding: 6px 10px;
-  }
-
-  div.three-column a {
-    display: inline-block;
-    padding-block: 5px;
   }
 }
 
@@ -283,29 +274,6 @@ body {
 
 .App-link {
   color: #61dafb;
-}
-
-@media only screen and (max-width: 960px) {
-  div.three-column {
-    column-count: 1;
-    width: 100%;
-    padding-right: 15px;
-    padding-left: 15px;
-    margin-right: auto;
-    margin-left: auto;
-  }
-}
-@media only screen and (min-width: 961px) {
-  div.three-column {
-    column-count: 3;
-    width: 100%;
-    padding-right: 15px;
-    padding-left: 15px;
-    margin-right: auto;
-    margin-left: auto;
-    break-inside: avoid;
-    -webkit-column-break-inside: avoid;
-  }
 }
 
 /* PrimeReact */
@@ -394,12 +362,6 @@ body {
   font-size: 8;
   color: var(--text-color-secondary);
   font-weight: 400;
-}
-
-.maintitle {
-  margin-bottom: 0rem;
-  margin-top: 4rem;
-  padding-bottom: 0rem;
 }
 
 .persondetails {
@@ -530,10 +492,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
   }
 } */
 
-.initialsbutton {
-  min-width: 2rem;
-}
-
 /* div.three-column {
   column-count: 3;
 } */
@@ -646,227 +604,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
   clip-path: polygon(0% 0%, 0% 100%, 50% 75%, 100% 100%, 100% 0%);
 }
 
-.book-attribution {
-  font-size: 0.8em;
-  color: var(--text-color-secondary);
-  font-style: italic;
-  margin-top: -1.5em;
-  padding-top: 0em;
-  margin-bottom: 2em;
-  justify-items: end;
-  float: right;
-}
-
-.award-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-    overflow-x: hidden;
-}
-
-.award-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.work-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-    overflow-x: hidden;
-}
-
-.work-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.work-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-    overflow-x: hidden;
-}
-
-.work-page h1 {
-    color: var(--primary-color);
-}
-
-.work-page .p-dataview .p-dataview-content {
-    background: transparent;
-}
-
-.work-page .edition-card {
-    background: var(--surface-card);
-    border-radius: var(--border-radius);
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    transition: box-shadow 0.2s;
-}
-
-.work-page .edition-card:hover {
-    box-shadow: 0 0 1rem rgba(0,0,0,0.1);
-}
-
-.work-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.work-page .text-sm {
-    font-size: 0.875rem;
-}
-
-.work-page .uppercase {
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.person-page {
-    width: 100%;
-    padding: 1rem;
-    background: var(--surface-ground);
-    overflow-x: hidden;
-}
-
-.person-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.person-page .p-card .p-card-content {
-    padding: 1.5rem;
-}
-
-.person-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-    overflow-x: hidden;
-}
-
-@media screen and (max-width: 768px) {
-    .person-page {
-        padding: 0.25rem;
-    }
-
-    .person-page .p-card {
-        margin-bottom: 0.75rem;
-    }
-
-    .person-page .p-card .p-card-body {
-        padding: 0.75rem;
-    }
-
-    .person-page .p-card .p-card-content {
-        padding: 0;
-    }
-
-    .person-page .p-tabview .p-tabview-panels {
-        padding: 0.5rem;
-    }
-
-    .work-page {
-        padding: 0.25rem;
-    }
-
-    .work-page .p-card {
-        margin-bottom: 0.75rem;
-    }
-
-    .work-page .p-card .p-card-body {
-        padding: 0.75rem;
-    }
-
-    .work-page .p-card .p-card-content {
-        padding: 0;
-    }
-
-    .work-page .p-tabview .p-tabview-panels {
-        padding: 0.5rem;
-    }
-}
-
-.person-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.person-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-}
-
-.person-page h1 {
-    color: var(--primary-color);
-}
-
-.person-page .p-dataview .p-dataview-content {
-    background: transparent;
-}
-
-.person-page .work-item,
-.person-page .short-item {
-    background: var(--surface-card);
-    border-radius: var(--border-radius);
-    padding: 1.5rem;
-    margin-bottom: 1rem;
-    transition: box-shadow 0.2s;
-}
-
-.person-page .work-item:hover,
-.person-page .short-item:hover {
-    box-shadow: 0 0 1rem rgba(0,0,0,0.1);
-}
-
-.person-page .award-item {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-    border-bottom: 1px solid var(--surface-border);
-}
-
-.person-page .award-item:last-child {
-    border-bottom: none;
-}
-
-.person-page .text-xs {
-    font-size: 0.75rem;
-}
-
-.person-page .surface-200 .text-xs {
-    background: var(--surface-300);
-    border-radius: 1rem;
-    padding: 0 0.5rem;
-}
-
-.person-page .surface-100 .text-xs {
-    background: var(--surface-200);
-    border-radius: 1rem;
-    padding: 0 0.5rem;
-}
-
-/* SpeedDial positioning */
-.work-page .p-speeddial,
-.person-page .p-speeddial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.work-page .p-speeddial .p-speeddial-button,
-.person-page .p-speeddial .p-speeddial-button {
-    width: 3rem;
-    height: 3rem;
-}
-
-/* Optional: Add animation for smooth appearance */
-.work-page .p-speeddial-list,
-.person-page .p-speeddial-list {
-    transition: all 0.2s ease-in-out;
-}
-
 /* Remove existing speeddial classes that might conflict */
 .speeddial .p-speeddial-circle,
 .speeddial .p-speeddial-semi-circle,
@@ -874,89 +611,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
     position: unset;
     left: unset;
     top: unset;
-}
-
-.person-page img.border-circle {
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--surface-border);
-}
-
-.person-page .non-sf-tab .pi-book {
-    opacity: 0.6;
-}
-
-.person-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.person-page .p-speeddial-button {
-    width: 3rem;
-    height: 3rem;
-}
-
-.bookseries-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.bookseries-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.bookseries-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.bookseries-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-}
-
-.bookseries-page h1 {
-    color: var(--primary-color);
-}
-
-.publisher-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.publisher-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.publisher-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.publisher-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-}
-
-.publisher-page h1 {
-    color: var(--primary-color);
-}
-
-.publisher-page .p-tabview-panels {
-    overflow-x: hidden;
-}
-
-.publisher-page .p-tabview .p-tabview-nav {
-    width: 100%;
-}
-
-.publisher-page .p-tabview .p-tabview-nav li {
-    flex: none;
 }
 
 .p-tabview-panels {
@@ -971,39 +625,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
     flex: none;
 }
 
-.pubseries-page {
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.pubseries-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.pubseries-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.pubseries-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-    overflow-x: hidden;
-}
-
-.pubseries-page .p-tabview .p-tabview-nav {
-    width: 100%;
-}
-
-.pubseries-page .p-tabview .p-tabview-nav li {
-    flex: none;
-}
-
-.pubseries-page h1 {
-    color: var(--primary-color);
-}
-
 .tag-era {
     background-color: #92400e;
     color: #ffffff;
@@ -1012,103 +633,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
 .tag-list {
     background-color: #7c3aed;
     color: #ffffff;
-}
-
-.sftag-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.sftag-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.sftag-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.sftag-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-    overflow-x: hidden;
-}
-
-.sftag-page .p-tabview .p-tabview-nav {
-    width: 100%;
-}
-
-.sftag-page .p-tabview .p-tabview-nav li {
-    flex: none;
-}
-
-.sftag-page h1 {
-    color: var(--primary-color);
-}
-
-.short-page {
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.short-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-
-.short-page .p-card {
-    margin-bottom: 2rem;
-}
-
-.short-page .p-tabview .p-tabview-panels {
-    padding: 1.5rem;
-    overflow-x: hidden;
-}
-
-.short-page .p-tabview .p-tabview-nav {
-    width: 100%;
-}
-
-.short-page .p-tabview .p-tabview-nav li {
-    flex: none;
-}
-
-.issue-page .p-speeddial-button {
-    width: 3rem;
-    height: 3rem;
-}
-
-.issue-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-.issue-page {
-    width: 100%;
-    padding: 2rem;
-    background: var(--surface-ground);
-}
-
-.magazine-page .p-speeddial-button {
-    width: 3rem;
-    height: 3rem;
-}
-
-.magazine-page .fixed-dial {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
-    z-index: 1000;
-}
-.magazine-page {
-    min-width: 50%;
-    padding: 2rem;
-    background: var(--surface-ground);
 }
 
 .edition-list-item + .edition-list-item {
@@ -1132,65 +656,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
     }
 }
 
-/* ── Alternative front page ─────────────────────────────────────── */
-
-.home-alt-page {
-    /* Without an explicit width, this shrink-wraps to its content's
-       preferred width instead of filling up to max-width, because it's a
-       flex item in a `justify-content: center` row (App.tsx's
-       ".grid col-12 justify-content-center" wrapper) - centering doesn't
-       stretch children. That let any child with a wide "natural" content
-       width (e.g. the image accordion's expanded description panel) grow
-       this element - and the whole centered page along with it. */
-    width: 100%;
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 2.5rem 1.5rem 3rem;
-}
-
-.home-alt-heading {
-    font-family: "Roboto Slab", serif !important;
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    color: var(--primary-color);
-    margin-top: 0;
-    margin-bottom: 1rem;
-}
-
-@media screen and (max-width: 768px) {
-    .home-alt-heading {
-        font-size: 1.35rem;
-        line-height: 1.8rem;
-    }
-    .home-alt-page {
-        padding: 1.25rem 1rem 2rem;
-    }
-}
-
-.home-alt-intro {
-    font-size: 1.05rem;
-    line-height: 1.85;
-    color: var(--text-color);
-    max-width: 65ch;
-    margin: 0;
-}
-
-.home-alt-intro a {
-    color: var(--primary-color);
-}
-
-.home-alt-intro a:hover {
-    opacity: 0.8;
-}
-
-/* Clipped long text (CollapsibleHtml); the mask fades it out without
-   depending on the background colour behind it. */
-.collapsible-html-collapsed {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-    mask-image: linear-gradient(to bottom, #000 70%, transparent);
-}
-
 .html-content a {
     color: var(--primary-color);
 }
@@ -1201,254 +666,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
 
 .html-content a:hover {
     opacity: 0.8;
-}
-
-.home-alt-section-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-}
-
-.home-alt-section-title {
-    font-size: 0.75rem !important;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-color-secondary);
-    font-weight: 700 !important;
-    font-family: "Roboto", sans-serif !important;
-    margin: 0 0 1rem;
-}
-
-.home-alt-see-more {
-    font-size: 0.85rem;
-    color: var(--primary-color);
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.home-alt-see-more:hover {
-    text-decoration: underline;
-}
-
-/* Cover strip */
-
-.home-alt-covers {
-    display: flex;
-    gap: 0.625rem;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-
-.home-alt-cover-item {
-    flex-shrink: 0;
-}
-
-.home-alt-cover-item img {
-    display: block;
-    height: 160px;
-    width: auto;
-    /* Until the cover loads its width would be 0, so the row reflowed as
-       each image arrived. Reserve the median cover shape (2:3); the real
-       ratio takes over once the image has loaded. */
-    aspect-ratio: auto 2 / 3;
-    border-radius: 2px;
-    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.18);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.home-alt-cover-item img:hover {
-    transform: translateY(-4px);
-    box-shadow: 4px 8px 14px rgba(0, 0, 0, 0.24);
-}
-
-.home-alt-cover-fallback {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.3rem;
-    padding: 0.5rem;
-    width: 90px;
-    height: 160px;
-    background: var(--surface-100);
-    border: 1px solid var(--surface-border);
-    border-radius: 2px;
-    font-size: 0.7rem;
-    text-align: center;
-    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.1);
-    transition: transform 0.15s ease;
-}
-
-.home-alt-cover-fallback:hover {
-    transform: translateY(-4px);
-}
-
-.home-alt-cover-author {
-    color: var(--text-color-secondary);
-    font-size: 0.65rem;
-    line-height: 1.2;
-}
-
-.home-alt-cover-title {
-    color: var(--text-color);
-    font-weight: 600;
-    line-height: 1.3;
-    word-break: break-word;
-}
-
-/* Image accordion */
-
-.image-accordion {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-    align-items: flex-start;
-}
-
-.image-accordion-item {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: stretch;
-    border-radius: 2px;
-}
-
-.image-accordion-cover-link {
-    display: block;
-    flex: 0 0 auto;
-}
-
-.image-accordion-cover {
-    display: block;
-    width: auto;
-    aspect-ratio: auto 2 / 3; /* see .home-alt-cover-item img */
-    border-radius: 2px;
-    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.18);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.image-accordion-item .image-accordion-cover:hover {
-    transform: translateY(-4px);
-    box-shadow: 4px 8px 14px rgba(0, 0, 0, 0.24);
-}
-
-.image-accordion-cover-fallback {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.3rem;
-    padding: 0.5rem;
-    width: 90px;
-    background: var(--surface-100);
-    border: 1px solid var(--surface-border);
-    border-radius: 2px;
-    font-size: 0.7rem;
-    text-align: center;
-    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.1);
-}
-
-.image-accordion-cover-author {
-    color: var(--text-color-secondary);
-    font-size: 0.65rem;
-    line-height: 1.2;
-}
-
-.image-accordion-cover-title {
-    color: var(--text-color);
-    font-weight: 600;
-    line-height: 1.3;
-    word-break: break-word;
-}
-
-.image-accordion-overlay {
-    position: absolute;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    display: flex;
-    align-items: flex-start;
-    background: var(--surface-card, var(--surface-0, #fff));
-    border-radius: 2px;
-    box-shadow: 4px 8px 20px rgba(0, 0, 0, 0.28);
-    padding: 0.5rem;
-    margin: -0.5rem;
-}
-
-.image-accordion-details {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 0 0.5rem 0 1.25rem;
-}
-
-.image-accordion-details-title {
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--text-color);
-    margin-bottom: 0.15rem;
-}
-
-.image-accordion-details-author {
-    color: var(--text-color-secondary);
-    font-size: 0.85rem;
-    margin-bottom: 0.5rem;
-}
-
-.image-accordion-details-description {
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: var(--text-color);
-}
-
-/* Stats */
-
-.home-alt-stats {
-    display: flex;
-    gap: 2rem;
-    flex-wrap: wrap;
-}
-
-.home-alt-stat {
-    margin: 0;
-    padding: 0.5rem 0 0.5rem;
-    border-top: 2px solid var(--primary-color);
-    min-width: 72px;
-}
-
-.home-alt-stat dt {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-color-secondary);
-    margin-bottom: 0.2rem;
-    font-family: "Roboto", sans-serif;
-}
-
-.home-alt-stat dd {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0;
-    font-family: "Roboto Slab", serif;
-}
-
-/* Footer nav */
-
-.home-alt-footer-nav {
-    display: flex;
-    gap: 1.5rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.home-alt-footer-nav a {
-    color: var(--text-color-secondary);
-    font-size: 0.875rem;
-    text-decoration: none;
-}
-
-.home-alt-footer-nav a:hover {
-    text-decoration: underline;
-    color: var(--text-color);
 }
 
 /* Read-status control (work page): small, borderless thumb buttons with the
@@ -1610,32 +827,6 @@ body .p-datatable.trophy-table .p-datatable-tbody > tr > td {
 .change-diff del {
   background: color-mix(in srgb, var(--red-500) 18%, transparent);
   border-radius: 3px;
-}
-
-/* Similar works dialog (admins): a small cover or an empty slot of the
-   same size, so the titles line up. */
-.similar-works-cover {
-    flex: 0 0 auto;
-    width: 3.5rem;
-    height: 5rem;
-    object-fit: cover;
-    border-radius: 2px;
-    background: var(--surface-200);
-}
-
-/* The "Miksi samankaltainen?" question mark after a similar work's
-   title: small, on the title's line. */
-.similar-works-why.p-button {
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    vertical-align: middle;
-}
-
-/* Score values under each similar work: tabular figures line up. */
-.similar-works-values {
-    font-variant-numeric: tabular-nums;
-    line-height: 1.5;
 }
 
 .change-chip {

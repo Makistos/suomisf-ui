@@ -8,7 +8,7 @@ import { getGenreColors } from "@features/genre/utils/genre-colors";
 import { CollectionYearsCard } from "@features/stats/charts/collection-years-card";
 import { PagesByPersonCard } from "@features/stats/tabs/pages-by-person-card";
 import { Drilldown, WorksDrilldownDialog } from "@features/stats/charts/drilldown-dialogs";
-import type { CollectionComposition, GenreData } from "../components/user-collection-charts";
+import type { CollectionComposition, GenreData } from "../types/collection";
 import { publisherBars, StatsList } from "./user-state";
 
 interface ValueStats { total_owned: number; priced_count: number; total_value: number }

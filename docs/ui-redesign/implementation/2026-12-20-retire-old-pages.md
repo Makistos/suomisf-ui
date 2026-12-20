@@ -1,7 +1,10 @@
 # Retiring the old pages
 
-**Status (2026-12-20):** plan only. The old pages stay for a while; nothing
-here is done until the owner says go.
+**Status (2026-12-20):** carried out the same day on `feature/retire-old-pages`
+in both repos (the owner: "remove the old version now"), not yet merged.
+Steps 1 and 4 went into the deletion (old-only CSS deleted, not moved).
+Gap left open: the owned-books PDF export (the new profile page has
+"Lataa CSV" only).
 
 **Goal:** remove the old pages and the version switch once the new identity
 pages have proven themselves. Since 2026-12-08 (merge `691b06e`) the new
@@ -11,10 +14,10 @@ fallback behind Shift+U, but they still cost: about 56 files / 8,400 lines
 largest copy-paste cluster (the three contributor editors and
 image-gallery), and changes such as Sovitukset were made to both work pages.
 
-**Decision (owner, 2026-12-20):** keep the old pages for now; plan the
-deletion. Steps 1–5 can be done any time and keep the old pages working;
-steps 6–12 are the deletion, on one branch per repo
-(`feature/retire-old-pages`).
+**Decision (owner, 2026-12-20, morning):** keep the old pages for now;
+plan the deletion. **Later the same day:** remove them now. Steps 1–5 can
+be done any time and keep the old pages working; steps 6–12 are the
+deletion, on one branch per repo (`feature/retire-old-pages`).
 
 ## Before deletion (old pages keep working)
 

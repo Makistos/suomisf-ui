@@ -2,16 +2,14 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new short story index (docs/ui-redesign/pages/short-index.md, identity style, the book index's pattern) under trial, from
-// GET /api/shortindex. Everyone else gets the current search (tests/anon|user/shortindex-version.spec.ts).
+// The short story index (docs/ui-redesign/pages/short-index.md, identity style, the book index's pattern), from GET
+// /api/shortindex.
 const newPage = (page: Page) => page.locator('[data-shortindex-page="uusi"]');
 const rows = (page: Page) => page.locator('.sr-row');
 const count = (page: Page) => page.locator('#bn-count');
 const total = (page: Page) => count(page).locator('b').innerText().then(t => Number(t.replace(/\D/g, '')));
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.shortindexPageVersion', 'uusi'));
     await page.goto(`/shortstoryindex${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     await expect(count(page)).toContainText(/novelli/, { timeout: 20000 });

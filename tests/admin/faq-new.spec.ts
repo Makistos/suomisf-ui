@@ -2,12 +2,10 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// Tietoja sivustosta in the identity style, under trial (docs/ui-redesign/pages/misc.md 5–6).
+// Tietoja sivustosta in the identity style (docs/ui-redesign/pages/misc.md 5–6).
 const newPage = (page: Page) => page.locator('[data-faq-page="uusi"]');
 
 async function openNew(page: Page, url = '/faq') {
-    await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.faqPageVersion', 'uusi'));
     await page.goto(url);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }

@@ -2,13 +2,11 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new award page (docs/ui-redesign/pages/awards.md, identity style) under trial. Hugo = 2, Grand Master = 1, Tähtivaeltaja = 8.
+// The award page (docs/ui-redesign/pages/awards.md, identity style). Hugo = 2, Grand Master = 1, Tähtivaeltaja = 8.
 const newPage = (page: Page) => page.locator('[data-award-page="uusi"]');
 
 async function openNew(page: Page, id = 2, query = '') {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith(`/api/awards/${id}`)).then(r => r.json());
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.awardPageVersion', 'uusi'));
     await page.goto(`/awards/${id}${query}`);
     await expect(newPage(page).locator('h1')).toBeVisible({ timeout: 20000 });
     return response;

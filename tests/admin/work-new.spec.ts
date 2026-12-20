@@ -693,3 +693,14 @@ test('a Kokoomateos shows its parts\' tags with its own, each once (issue #111),
     await tags.getByRole('button', { name: /^\+/ }).click();
     await expect(tags.getByText('kalastus', { exact: true })).toHaveCount(1);
 });
+
+test('an anthology names its editor where others name the author, with no Toimittanut row; a work with an author keeps the row', async ({ adminPage: page }) => {
+    await openNew(page, '/works/391'); // Kauhujen kirja: edited by Douglas E. Winter, no author
+    await expect(page.locator('.wn-byline')).toHaveText('Douglas E. Winter (toim.)');
+    await expect(page.locator('.wn-byline').getByRole('link', { name: 'Douglas E. Winter' })).toHaveAttribute('href', /^\/people\/\d+$/);
+    await expect(page.locator('.wn-facts dt', { hasText: 'Toimittanut' })).toHaveCount(0);
+
+    await openNew(page, '/works/50'); // Ihmisen paluu: Jack Vance, edited by Markku Sadelehto
+    await expect(page.locator('.wn-byline')).toHaveText('Jack Vance');
+    await expect(fact(page, 'Toimittanut')).toHaveText('Markku Sadelehto');
+});

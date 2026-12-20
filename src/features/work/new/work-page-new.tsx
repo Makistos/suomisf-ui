@@ -206,6 +206,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
 
     const authors = peopleIn(work, 1);
     const editors = peopleIn(work, 3);
+    const editedOnly = authors.length === 0 && editors.length > 0;
     const series = seriesPosition(work);
     const { subgenre, rest: subjects } = subjectGroups(shownTags(work));
     const origin = originFact(work);
@@ -293,6 +294,8 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                                 {sharedAlias.length > 0 && <small> (kirjoittanut <PeopleLinks people={sharedAlias} />)</small>}
                             </p>
                         )}
+                        {/* An anthology names its editors where others name the author, as the old page and the book index do. */}
+                        {editedOnly && <p className="wn-byline"><PeopleLinks people={editors} /> (toim.)</p>}
                         <h1 className="wn-title" style={{ "--wn-title-fit": titleFit(work.title) } as CSSProperties}>{work.title}{work.subtitle && <span className="wn-subtitle">{work.subtitle}</span>}</h1>
                         {foreign && <p className="wn-orig">{work.orig_title}</p>}
                         <dl className="wn-facts">
@@ -312,7 +315,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
                                     <dd>{subgenre.map((t, i) => <Fragment key={t.id}>{i > 0 && ", "}<Link to={`/tags/${t.id}`}>{t.name}</Link></Fragment>)}</dd>
                                 </>
                             )}
-                            {editors.length > 0 && <><dt>Toimittanut</dt><dd><PeopleLinks people={editors} /></dd></>}
+                            {editors.length > 0 && !editedOnly && <><dt>Toimittanut</dt><dd><PeopleLinks people={editors} /></dd></>}
                             {awards.length > 0 && (
                                 <>
                                     <dt>Palkinnot</dt>

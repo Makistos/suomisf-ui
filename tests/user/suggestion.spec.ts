@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 
-// Kirjaehdotukset for a logged-in user (the new page; the old wizard is behind the admins' Shift+U).
+// Kirjaehdotukset for a logged-in user.
 test('a logged-in user gets ten suggestions and a genre narrows them, without errors', async ({ userPage }) => {
     const errors: string[] = [];
     userPage.on('pageerror', (e) => errors.push(e.message));

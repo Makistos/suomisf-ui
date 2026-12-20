@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/auth';
 
-// A logged-in user who isn't an admin gets the current publisher page and no switch.
+// A logged-in user who isn't an admin: the publisher's edition list API.
 // The count of the reader's own printings comes with the edition list, for its filters, only for a logged-in user.
 test('the publisher\'s edition list gives a logged-in user their own counts', async ({ userPage: page }) => {
     const token = await page.evaluate(() => JSON.parse(localStorage.getItem('user') ?? '{}').access_token);

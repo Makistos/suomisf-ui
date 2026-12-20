@@ -2,14 +2,11 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new front page (docs/ui-redesign/pages/front-identity.md, behaviour from
-// front-page.md) under trial: admins switch to it with the button or Shift+U;
-// everyone else sees the current page (tests/anon|user/front-version.spec.ts).
+// The front page (docs/ui-redesign/pages/front-identity.md, behaviour from
+// front-page.md).
 const newPage = (page: Page) => page.locator('[data-front-page="uusi"]');
 
 async function openNew(page: Page) {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.frontPageVersion', 'uusi'));
     await page.goto('/');
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }

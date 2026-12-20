@@ -2,16 +2,14 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// /nonfiction in the identity style (book-index.md, step 4): the new book index with the type fixed to Tietokirja, paged on the
-// server, as an admin-only trial. Everyone else gets the current list (tests/anon|user/nonfiction-version.spec.ts).
+// /nonfiction in the identity style (book-index.md, step 4): the book index with the type fixed to Tietokirja,
+// paged on the server.
 const newPage = (page: Page) => page.locator('[data-bookindex-page="uusi"][data-kind="tietokirjat"]');
 const rows = (page: Page) => page.locator('.bn-row');
 const count = (page: Page) => page.locator('#bn-count');
 const total = (page: Page) => count(page).locator('b').innerText().then(t => Number(t.replace(/\D/g, '')));
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.nonfictionPageVersion', 'uusi'));
     await page.goto(`/nonfiction${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     await expect(count(page)).toContainText(/teos/, { timeout: 20000 });

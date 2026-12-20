@@ -14,12 +14,6 @@ const FILM_TEXT = /Rita Hayworth – avain pakoon \(The Shawshank Redemption\)\s
 const TMDB = 'https://www.themoviedb.org/movie/278';
 const IMDB = 'https://www.imdb.com/title/tt0111161/';
 
-type VersionKey = 'suomisf.workPageVersion' | 'suomisf.shortPageVersion';
-async function version(page: Page, key: VersionKey, value: 'uusi' | 'vanha') {
-    await page.goto('/faq');
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
-}
-
 // Two tests save story 935's links (a second line or link on it would break the others' exact lines): one at a time.
 test.describe.configure({ mode: 'serial' });
 
@@ -28,8 +22,7 @@ const filmCard = (page: Page) => editDialog(page).getByRole('region', { name: /^
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
 test.describe('story page', () => {
-    test('new page: the Sovitukset section with both admin buttons, counted in the facts', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
+    test('the Sovitukset section with both admin buttons, counted in the facts', async ({ adminPage: page }) => {
         await page.goto(`/shorts/${STORY}`);
         const section = page.locator('section#sovitukset');
         await expect(section.getByRole('heading', { name: 'Sovitukset' })).toBeVisible({ timeout: 20000 });
@@ -44,20 +37,7 @@ test.describe('story page', () => {
         await expectAccessible(page);
     });
 
-    test('old page: the Sovitukset tab, and the SpeedDial items', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.shortPageVersion', 'vanha');
-        await page.goto(`/shorts/${STORY}`);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-        await expect(page.locator('.sv-embed .sv-line')).toHaveText([FILM_TEXT]);
-        await expect(page.locator('main.person-page .p-card').locator(`a[href="${TMDB}"]`)).toHaveCount(0);
-        await page.locator('.fixed-dial .p-speeddial-button').click();
-        await expect(page.locator('a.p-speeddial-action[aria-label="Lisää sovitus"]')).toBeVisible();
-        await page.locator('a.p-speeddial-action[aria-label="Muokkaa sovituksia"]').click();
-        await expect(filmCard(page)).toBeVisible();
-        await expectAccessible(page, { include: '.p-dialog' });
-    });
-
-    test('a link added in the story form shows on both story pages; the adaptation links stay out of the list', async ({ adminPage: page }) => {
+    test('a link added in the story form shows on the story page; the adaptation links stay out of the list', async ({ adminPage: page }) => {
         test.setTimeout(90_000);
         const url = 'https://example.org/e2e-story-link';
         const site = 'E2E_TEST linkki';
@@ -68,7 +48,6 @@ test.describe('story page', () => {
             await expect(form.getByRole('region', { name: 'Linkit' })).toBeVisible();
             return form;
         };
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);
         let form = await openForm();
         const links = form.getByRole('region', { name: 'Linkit' });
@@ -90,15 +69,8 @@ test.describe('story page', () => {
             await expect(facts.getByRole('link', { name: site })).toHaveAttribute('href', url, { timeout: 20000 });
             await expect(facts.locator(`a[href="${TMDB}"], a[href="${IMDB}"]`)).toHaveCount(0);
             await expect(page.locator('section#sovitukset .sv-line')).toHaveText([FILM_TEXT]);
-
-            await version(page, 'suomisf.shortPageVersion', 'vanha');
-            await page.goto(`/shorts/${STORY}`);
-            const card = page.locator('main.person-page .p-card');
-            await expect(card.getByRole('link', { name: site })).toHaveAttribute('href', url, { timeout: 20000 });
-            await expect(card.locator(`a[href="${TMDB}"], a[href="${IMDB}"]`)).toHaveCount(0);
         } finally {
             // leave the story's links as seeded
-            await version(page, 'suomisf.shortPageVersion', 'uusi');
             await page.goto(`/shorts/${STORY}`);
             form = await openForm();
             await form.getByRole('button', { name: `Poista linkki ${site}` }).click();
@@ -108,7 +80,7 @@ test.describe('story page', () => {
         await expect(page.locator('.sn-facts').getByRole('link', { name: site })).toHaveCount(0, { timeout: 20000 });
     });
 
-    test('old page: an adaptation link saved in the story form shows in the Sovitukset tab at once, not among the links', async ({ adminPage: page }) => {
+    test('an adaptation link saved in the story form shows in the Sovitukset section at once, not among the links', async ({ adminPage: page }) => {
         test.setTimeout(90_000);
         // the E2E backend has no TMDb token: the new line says its details are not read yet
         const url = 'https://www.themoviedb.org/movie/9980002';
@@ -119,17 +91,17 @@ test.describe('story page', () => {
             await expect(form.getByRole('region', { name: 'Linkit' })).toBeVisible();
             await page.waitForLoadState('networkidle');
         };
-        await version(page, 'suomisf.shortPageVersion', 'vanha');
         await page.goto(`/shorts/${STORY}`);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-        const lines = page.locator('.sv-embed .sv-line');
-        await expect(lines).toHaveText([FILM_TEXT]);
+        const lines = page.locator('section#sovitukset .sv-line');
+        await expect(lines).toHaveText([FILM_TEXT], { timeout: 20000 });
         await openForm();
         const links = form.getByRole('region', { name: 'Linkit' });
         await links.getByRole('button', { name: 'Lisää linkki' }).click();
         await links.getByRole('textbox', { name: 'Osoite' }).nth(2).fill(url);
         // the site picked from the dropdown, not typed
         await links.locator('.p-autocomplete-dropdown').nth(2).click();
+        // a click while the panel is still opening can miss the option (mouseup lands on the form): wait until it is open
+        await expect(page.locator('.p-autocomplete-panel')).toHaveClass(/p-connected-overlay-enter-done/);
         await page.locator('.p-autocomplete-panel').getByRole('option', { name: 'e2e-sovitukset' }).click();
         await expect(links.getByRole('combobox', { name: 'Sivusto' }).nth(2)).toHaveValue('e2e-sovitukset');
         await form.getByRole('button', { name: 'Tallenna' }).click();
@@ -138,11 +110,10 @@ test.describe('story page', () => {
             // no reload: the page's refresh after the save reads the story's adaptations again
             await expect(lines).toHaveCount(2, { timeout: 10000 });
             await expect(lines.filter({ hasText: 'Tietoja ei ole vielä haettu' }).getByRole('link', { name: 'TMDb' })).toHaveAttribute('href', url);
-            await expect(page.locator('main.person-page .p-card').locator(`a[href="${url}"]`)).toHaveCount(0);
+            await expect(page.locator('.sn-facts').locator(`a[href="${url}"]`)).toHaveCount(0);
         } finally {
             // leave the story's links as seeded (a fresh page: the cleanup must not depend on what is tested above)
             await page.reload();
-            await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
             await openForm();
             await expect(links.getByRole('textbox', { name: 'Osoite' }).nth(2)).toHaveValue(url);
             await links.locator('.form-rows-remove').nth(2).click();
@@ -164,7 +135,6 @@ test.describe('story page', () => {
                 tag_to_add: 'elokuva', saved: !!data.save,
             }) });
         });
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
         const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
@@ -202,7 +172,6 @@ test.describe('story page', () => {
                 links_to_add: [], tag_to_add: null, saved: !!data.save,
             }) });
         });
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
         const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
@@ -227,7 +196,6 @@ test.describe('story page', () => {
     });
 
     test('Muokkaa sovituksia on the story: its links editable, the type buttons, the remove confirmation', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -253,8 +221,7 @@ test.describe('story page', () => {
         await card.getByRole('button', { name: 'Peruuta' }).click();
     });
 
-    test('new page of a story without adaptations: no section, Lisää sovitus in the SpeedDial', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
+    test('a story without adaptations: no section, Lisää sovitus in the SpeedDial', async ({ adminPage: page }) => {
         await page.goto(`/shorts/${PLAIN_STORY}`);
         await expect(page.locator('[data-short-page="uusi"] h1')).toBeVisible({ timeout: 20000 });
         await expect(page.locator('section#sovitukset')).toHaveCount(0);
@@ -263,7 +230,7 @@ test.describe('story page', () => {
         await expect(page.getByRole('dialog', { name: 'Lisää sovitus' })).toContainText('Novellille lisätään');
     });
 
-    test('a visitor (the new page, the default) sees the Sovitukset section but no admin controls', async ({ page }) => {
+    test('a visitor sees the Sovitukset section but no admin controls', async ({ page }) => {
         await page.goto(`/shorts/${STORY}`);
         const section = page.locator('section#sovitukset');
         await expect(section.locator('.sv-line')).toHaveText([FILM_TEXT], { timeout: 20000 });
@@ -274,7 +241,6 @@ test.describe('story page', () => {
 
     test('phone: the section fits the screen', async ({ adminPage: page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await version(page, 'suomisf.shortPageVersion', 'uusi');
         await page.goto(`/shorts/${STORY}`);
         await expect(page.locator('section#sovitukset .sv-line')).toHaveText([FILM_TEXT], { timeout: 20000 });
         expect(await noSidewaysScroll(page)).toBe(true);
@@ -284,8 +250,7 @@ test.describe('story page', () => {
 test.describe('collection page', () => {
     const fromStory = new RegExp(`${FILM_TEXT.source}[\\s\\S]*Novellista: ${STORY_TITLE}`);
 
-    test('new work page: the story\'s line with "Novellista", counted in the facts', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'uusi');
+    test('the work page: the story\'s line with "Novellista", counted in the facts', async ({ adminPage: page }) => {
         await page.goto(`/works/${COLLECTION}`);
         const section = page.locator('section#sovitukset');
         await expect(section.locator('.sv-line')).toHaveText([fromStory], { timeout: 20000 });
@@ -294,15 +259,7 @@ test.describe('collection page', () => {
         await expectAccessible(page, { include: 'section#sovitukset' });
     });
 
-    test('old work page: the Sovitukset tab names the story', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'vanha');
-        await page.goto(`/works/${COLLECTION}`);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-        await expect(page.locator('.sv-embed .sv-line')).toHaveText([fromStory]);
-    });
-
     test('the collection\'s Muokkaa sovituksia: the story\'s line greyed, edited on the story page', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${COLLECTION}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -317,7 +274,6 @@ test.describe('collection page', () => {
 
     test('phone: the collection section with the story note fits the screen', async ({ adminPage: page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${COLLECTION}`);
         await expect(page.locator('section#sovitukset .sv-via')).toBeVisible({ timeout: 20000 });
         expect(await noSidewaysScroll(page)).toBe(true);

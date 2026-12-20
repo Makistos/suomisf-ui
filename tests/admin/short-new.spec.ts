@@ -2,15 +2,12 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new short story page (docs/ui-redesign/pages/short.md, in the identity style of the work and person pages)
-// under trial: admins switch with the button or Shift+U; everyone else gets the current page (tests/anon|user/short-version.spec.ts).
+// The short story page (docs/ui-redesign/pages/short.md, in the identity style of the work and person pages).
 const POE = 714;      // Kielivä sydän: three books, four printings, four translations, original years 1843 and 1850
 const OMELAS = 1028;  // Jotka Omelasista poistuvat: one book, one magazine, a Hugo
 const newPage = (page: Page) => page.locator('[data-short-page="uusi"]');
 
 async function openNew(page: Page, id: number) {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.shortPageVersion', 'uusi'));
     await page.goto(`/shorts/${id}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }
@@ -112,7 +109,8 @@ test('the admin tools: SpeedDial with Muokkaa, Palkinnot and Poista', async ({ a
     await expect(awards).toBeVisible();
     await awards.locator('.p-dialog-header-close').click();
     await dial.locator('button.p-speeddial-button').click();
-    await dial.locator('.p-speeddial-action').nth(2).click();
+    // by label: a story without adaptations also has Lisää sovitus before Poista
+    await dial.locator('.p-speeddial-action[aria-label="Poista"]').click();
     await expect(page.getByText('Haluatko varmasti poistaa novellin?')).toBeVisible();
     await page.locator('.p-confirm-dialog-reject').click();
     await expect(page.getByText('Novellia ei poistettu')).toBeVisible();

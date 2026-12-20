@@ -1,10 +1,9 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { selectOption } from '../fixtures/dropdown';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
-// "Vihreä matka": one edition, so the page has a single price button.
+// "Vihreä matka": one edition, so the printings table has a single row.
 const WORK_ID = 10;
 
 const dialAction = (page: Page, label: string) =>
@@ -19,15 +18,17 @@ async function getEdition(): Promise<Edition> {
 
 async function openWork(page: Page) {
     await page.goto(`/works/${WORK_ID}`);
-    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
+    await expect(page.locator('[data-work-page="uusi"]')).toBeVisible({ timeout: 20000 });
+}
+// The printing's own prices, from its admin menu in the printings table.
+async function openEditionPrices(page: Page) {
+    await page.locator('.wn-kebab').click({ timeout: 20000 });
+    await page.locator('.p-menu li[role="menuitem"][aria-label="Hinnat"]').click();
 }
 
 // The shop search and the price fetch would reach the shops' sites, so
 // those two calls are answered here; linking the product and saving the
 // fetched price go to the backend as usual.
-
-// tests of the old pages (admins can still switch to them with Shift+U)
-test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
 
 test('admin links a shop product, fetches its price and saves it', async ({ adminPage }) => {
     const edition = await getEdition();
@@ -59,7 +60,7 @@ test('admin links a shop product, fetches its price and saves it', async ({ admi
     }));
 
     await openWork(adminPage);
-    await adminPage.locator('.fixed-dial .p-speeddial-button').click();
+    await adminPage.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await dialAction(adminPage, 'Hinnat').click();
     const dialog = adminPage.getByRole('dialog').filter({ hasText: 'Linkitetyt tuotteet' });
 
@@ -76,7 +77,7 @@ test('admin links a shop product, fetches its price and saves it', async ({ admi
     await expect(dialog).not.toBeVisible();
 
     // The saved price is listed under the edition.
-    await adminPage.locator('button:has(.pi-euro)').click();
+    await openEditionPrices(adminPage);
     const prices = adminPage.getByRole('dialog').filter({ hasText: 'Lisää hinta' });
     await expect(prices.getByRole('row').filter({ hasText: seller })).toBeVisible({ timeout: 20000 });
 });
@@ -84,7 +85,7 @@ test('admin links a shop product, fetches its price and saves it', async ({ admi
 test('admin adds a price by hand in the edition prices dialog', async ({ adminPage }) => {
     const bookId = `e2e-manual-${Date.now()}`;
     await openWork(adminPage);
-    await adminPage.locator('button:has(.pi-euro)').click();
+    await openEditionPrices(adminPage);
     const prices = adminPage.getByRole('dialog').filter({ hasText: 'Lisää hinta' });
     await prices.getByRole('button', { name: 'Lisää hinta' }).click();
 

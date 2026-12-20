@@ -14,17 +14,11 @@ const FILM_TEXT = /Spiderwickin kronikat \(The Spiderwick Chronicles\)\s*·\s*Ma
 const TMDB = 'https://www.themoviedb.org/movie/8204';
 const IMDB = 'https://www.imdb.com/title/tt0416236/';
 
-async function version(page: Page, key: 'suomisf.workPageVersion' | 'suomisf.bookseriesPageVersion', value: 'uusi' | 'vanha') {
-    await page.goto('/faq');
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, value]);
-}
-
 const editDialog = (page: Page) => page.getByRole('dialog', { name: 'Muokkaa sovituksia' });
 const filmCard = (page: Page) => editDialog(page).getByRole('region', { name: /^Spiderwickin kronikat/ });
 
 test.describe('series page', () => {
-    test('new page: the Sovitukset section with both admin buttons; adaptation links leave the link list', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
+    test('the Sovitukset section with both admin buttons; adaptation links leave the link list', async ({ adminPage: page }) => {
         await page.goto(`/bookseries/${SERIES}`);
         const section = page.locator('section#sovitukset');
         await expect(section.getByRole('heading', { name: 'Sovitukset' })).toBeVisible({ timeout: 20000 });
@@ -36,22 +30,6 @@ test.describe('series page', () => {
         const links = page.locator('.bsr-side ul');
         await expect(links.getByRole('link')).toHaveText(['Wikipedia']);
         await expectAccessible(page);
-    });
-
-    test('old page: the Sovitukset tab, and the SpeedDial items', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.bookseriesPageVersion', 'vanha');
-        await page.goto(`/bookseries/${SERIES}`);
-        await expect(page.locator('main.bookseries-page h1')).toBeVisible({ timeout: 20000 });
-        // the adaptation links are in the Sovitukset tab, not in the link list
-        const card = page.locator('main.bookseries-page .p-card');
-        await expect(card.getByRole('link', { name: 'Wikipedia' })).toBeVisible();
-        await expect(card.locator(`a[href="${TMDB}"]`)).toHaveCount(0);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click();
-        await expect(page.locator('.sv-embed .sv-line')).toHaveText([FILM_TEXT]);
-        await page.locator('.fixed-dial .p-speeddial-button').click();
-        await expect(page.locator('a.p-speeddial-action[aria-label="Lisää sovitus"]')).toBeVisible();
-        await page.locator('a.p-speeddial-action[aria-label="Muokkaa sovituksia"]').click();
-        await expect(filmCard(page)).toBeVisible();
     });
 
     test('Lisää sovitus on the series page previews, saves to the series and refreshes the section', async ({ adminPage: page }) => {
@@ -66,7 +44,6 @@ test.describe('series page', () => {
                 tag_to_add: 'tv-sarja', saved: !!data.save,
             }) });
         });
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
         await page.goto(`/bookseries/${SERIES}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
         const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
@@ -86,7 +63,6 @@ test.describe('series page', () => {
     });
 
     test('Muokkaa sovituksia on the series page: the series\' links editable, the works showing it counted', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
         await page.goto(`/bookseries/${SERIES}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -117,7 +93,6 @@ test.describe('series page', () => {
                     year_start: 2008, year_end: null, running: false, directors: ['Mark Waters'], channels: [], existing: true,
                     links_to_add: [], tag_to_add: null, saved: false }) });
         });
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
         await page.goto(`/bookseries/${SERIES}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Lisää sovitus' }).click({ timeout: 20000 });
         const dialog = page.getByRole('dialog', { name: 'Lisää sovitus' });
@@ -129,8 +104,7 @@ test.describe('series page', () => {
         expect(sent).toEqual([{ qid: 'Q1213431', save: false }, { qid: 'Q1123465', save: false }]);
     });
 
-    test('new page of a series without adaptations: no section, Lisää sovitus in the SpeedDial', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
+    test('a series without adaptations: no section, Lisää sovitus in the SpeedDial', async ({ adminPage: page }) => {
         await page.goto('/bookseries/488');
         await expect(page.locator('[data-bookseries-page="uusi"] h1')).toBeVisible({ timeout: 20000 });
         await expect(page.locator('section#sovitukset')).toHaveCount(0);
@@ -141,7 +115,6 @@ test.describe('series page', () => {
 
     test('phone: the section fits the screen', async ({ adminPage: page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await version(page, 'suomisf.bookseriesPageVersion', 'uusi');
         await page.goto(`/bookseries/${SERIES}`);
         const section = page.locator('section#sovitukset');
         await expect(section.locator('.sv-line')).toHaveText([FILM_TEXT], { timeout: 20000 });
@@ -151,8 +124,7 @@ test.describe('series page', () => {
 
 test.describe('work pages', () => {
     for (const workId of [OWN_AND_SERIES, SUB_SERIES_WORK]) {
-        test(`new work page ${workId}: the series' line once, "Kirjasarjan sovitus", counted in the facts`, async ({ adminPage: page }) => {
-            await version(page, 'suomisf.workPageVersion', 'uusi');
+        test(`work page ${workId}: the series' line once, "Kirjasarjan sovitus", counted in the facts`, async ({ adminPage: page }) => {
             await page.goto(`/works/${workId}`);
             const section = page.locator('section#sovitukset');
             await expect(section.locator('.sv-line')).toHaveText([new RegExp(`${FILM_TEXT.source}[\\s\\S]*Kirjasarjan sovitus: Spiderwickin kronikat`)],
@@ -162,13 +134,6 @@ test.describe('work pages', () => {
             await expect(section.getByRole('button', { name: 'Muokkaa sovituksia' })).toBeVisible();
         });
     }
-
-    test('old work page: the Sovitukset tab names the series', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'vanha');
-        await page.goto(`/works/${SUB_SERIES_WORK}`);
-        await page.getByRole('tab', { name: 'Sovitukset' }).click({ timeout: 20000 });
-        await expect(page.locator('.sv-embed .sv-line')).toHaveText([new RegExp(`${FILM_TEXT.source}[\\s\\S]*Kirjasarjan sovitus: Spiderwickin kronikat`)]);
-    });
 
     test('a work\'s Muokkaa sovituksia: the series\' links greyed, the work\'s copy of one removable, details read-only', async ({ adminPage: page }) => {
         test.setTimeout(60_000);
@@ -184,7 +149,6 @@ test.describe('work pages', () => {
             sent.push(route.request().postDataJSON());
             await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify((editData as { response?: unknown }).response ?? editData) });
         });
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${OWN_AND_SERIES}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -224,7 +188,6 @@ test.describe('work pages', () => {
             for (const line of lines) line.links = line.links.filter(l => l.url !== IMDB);
             await route.fulfill({ response: resp, json: body });
         });
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${OWN_AND_SERIES}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -236,7 +199,6 @@ test.describe('work pages', () => {
     });
 
     test('a work whose line is only the series\': listed greyed, edited on the series page', async ({ adminPage: page }) => {
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${SUB_SERIES_WORK}`);
         await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
         const card = filmCard(page);
@@ -248,7 +210,6 @@ test.describe('work pages', () => {
 
     test('phone: the work section with the series note fits the screen', async ({ adminPage: page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await version(page, 'suomisf.workPageVersion', 'uusi');
         await page.goto(`/works/${SUB_SERIES_WORK}`);
         await expect(page.locator('section#sovitukset .sv-via')).toBeVisible({ timeout: 20000 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

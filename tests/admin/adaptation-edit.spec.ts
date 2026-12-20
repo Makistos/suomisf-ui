@@ -50,8 +50,6 @@ const dialog = (page: Page) => page.getByRole('dialog', { name: 'Muokkaa sovituk
 const card = (page: Page, name: string) => dialog(page).getByRole('region', { name });
 
 async function openNewPage(page: Page) {
-    await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'uusi'));
     await page.goto('/works/5332');
     await page.locator('section#sovitukset').getByRole('button', { name: 'Muokkaa sovituksia' }).click({ timeout: 20000 });
     await expect(dialog(page)).toBeVisible();
@@ -215,17 +213,6 @@ for (const keep of [false, true]) {
         expect(sent).toEqual([{ method: 'POST', body: { key: 'tmdb:movie/841', remove_tag: !keep } }]);
     });
 }
-
-test('old work page: the SpeedDial has Muokkaa sovituksia', async ({ adminPage: page }) => {
-    await page.route('**/api/works/2949/adaptations/edit', (route: Route) =>
-        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([FILM]) }));
-    await page.goto('/');
-    await page.evaluate(() => localStorage.setItem('suomisf.workPageVersion', 'vanha'));
-    await page.goto('/works/2949');
-    await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
-    await page.locator('a.p-speeddial-action[aria-label="Muokkaa sovituksia"]').click();
-    await expect(card(page, /^Dyyni \(Dune\)/)).toBeVisible();
-});
 
 test('phone: the open card fits the screen', async ({ adminPage: page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

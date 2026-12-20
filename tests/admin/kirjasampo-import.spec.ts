@@ -1,6 +1,5 @@
 import { Page, Request } from '@playwright/test';
 import { test, expect } from '../fixtures/auth';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 const API_URL = 'http://localhost:5001/api/';
 
@@ -30,6 +29,9 @@ const openDialog = async (page: Page, workId: number) => {
     return dialog;
 };
 
+// The work page renders its sidebar twice (wide and narrow screens); the aside is the wide one.
+const side = (page: Page) => page.getByRole('complementary', { name: 'Lisätiedot' });
+
 const isImport = (r: Request) => r.method() === 'POST' && r.url().endsWith('/tags/import');
 
 const importedAt = async (page: Page, workId: number): Promise<string | null> =>
@@ -47,9 +49,6 @@ const saveAndCheckDate = async (page: Page, workId: number, button: string) => {
     expect(new Date(after!).getTime()).toBeGreaterThan(before ? new Date(before).getTime() : 0);
     return body;
 };
-
-// tests of the old pages (admins can still switch to them with Shift+U)
-test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
 
 test('admin imports Kirjasampo tags, choosing a type and skipping one', async ({ adminPage, page }) => {
     const stamp = Date.now();
@@ -113,16 +112,16 @@ test('admin imports Kirjasampo tags, choosing a type and skipping one', async ({
     const created: PreviewTag[] = await (await adminPage.request.get(`${API_URL}filter/tags/${added}`)).json();
     expect(created.map(t => [t.name, t.type?.name])).toEqual([[added, 'Paikka']]);
 
-    // The work shows five tags and hides the rest behind "+ n".
-    await adminPage.getByRole('button', { name: /^\+ \d+$/ }).click();
+    // The tags are behind "Asiasanat ja kuvaus".
+    await adminPage.getByRole('button', { name: 'Asiasanat ja kuvaus' }).click();
     await expect(adminPage.getByRole('link', { name: added })).toBeVisible({ timeout: 20000 });
     await expect(adminPage.getByRole('link', { name: skipped })).toHaveCount(0);
 
-    // Admins (only) see the import date under the tags.
+    // Admins (only) see the import date in the Ylläpitäjille box.
     const today = new Date().toLocaleDateString('fi-FI');
-    await expect(adminPage.getByText(`Tuotu Kirjasammosta ${today}`)).toBeVisible();
+    await expect(side(adminPage).getByText(`Tuotu Kirjasammosta ${today}`)).toBeVisible();
 
-    // a visitor (the new work page) sees the tags but not the import date
+    // a visitor sees the tags but not the import date
     await page.goto(`/works/${WORK_ID}`);
     await page.getByRole('button', { name: 'Asiasanat ja kuvaus' }).click({ timeout: 20000 });
     await expect(page.getByRole('link', { name: added })).toBeVisible();
@@ -153,7 +152,7 @@ test('a Kirjasampo page without tags can be marked imported', async ({ adminPage
     expect(body).toEqual([]);
 
     // The work still has no tags, but the admin sees the import date.
-    await expect(adminPage.getByText(/^Tuotu Kirjasammosta /)).toBeVisible({ timeout: 20000 });
+    await expect(side(adminPage).getByText(/^Tuotu Kirjasammosta /)).toBeVisible({ timeout: 20000 });
 });
 
 test('a tag is skipped for this work only, and another added by hand', async ({ adminPage }) => {

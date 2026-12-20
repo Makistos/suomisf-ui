@@ -1,6 +1,5 @@
 import { test, expect } from '../fixtures/guard';
 import { Page } from '@playwright/test';
-import { test as oldTest } from '../fixtures/old-pages';
 
 // The suggestions' hit rows; the last row, "Näytä kaikki N tulosta", opens the results page.
 const hitRows = (page: Page) => page.locator('.p-autocomplete-item').filter({ has: page.locator('.sbx-item') });
@@ -47,45 +46,20 @@ test('main search finds a person and opens their page', async ({ page }) => {
     await expect(page).toHaveURL(/\/people\/368$/);
 });
 
-// the old page (admins' Shift+U)
-oldTest('Enter opens a results page with every hit, grouped by type', async ({ page }) => {
+// The results page itself: search-new.spec.ts.
+test('Enter opens the results page for the term', async ({ page }) => {
     await page.goto('/');
     const search = page.getByPlaceholder('Etsi');
     // Enter right after typing, before the suggestions have even been fetched.
     await search.fill('maailma');
     await search.press('Enter');
     await expect(page).toHaveURL(/\/search\?q=maailma&titles=1$/);
-    await expect(page.getByRole('heading', { name: 'Haku: maailma', level: 1 })).toBeVisible();
-
-    // More than the menu's 50 suggestions, in groups with jump links.
-    const works = page.getByRole('region', { name: /^Teokset/ });
-    await expect(works.getByRole('listitem').first()).toBeVisible({ timeout: 20000 });
-    const total = Number((await page.getByText(/^\d[\d\s ]* tulosta/).innerText()).replace(/\D/g, ''));
-    expect(total).toBeGreaterThan(50);
-    expect(await page.getByRole('listitem').count()).toBe(total);
-    await expect(page.getByRole('navigation', { name: 'Tulosryhmät' }).getByRole('link', { name: /^Teokset \(\d+\)$/ })).toBeVisible();
+    await expect(page.locator('[data-search-page="uusi"]')).toBeVisible({ timeout: 20000 });
 
     // The suggestions for the submitted term don't pop up over the page.
     await page.waitForTimeout(1500);
     await expect(page.locator('.p-autocomplete-panel')).toHaveCount(0);
     await expect(search).toHaveValue('');
-
-    await works.getByRole('link').first().click();
-    await expect(page).toHaveURL(/\/works\/\d+$/);
-});
-
-// the old page (admins' Shift+U)
-oldTest('the results page toggles "Vain nimet"', async ({ page }) => {
-    await page.goto('/search?q=Vihre%C3%A4%20matka&titles=1');
-    const items = page.getByRole('listitem');
-    await expect(items).toHaveCount(1, { timeout: 20000 });
-    // The checkbox follows the URL, so it changes only after the navigation.
-    const toggle = page.locator('#searchPageTitlesOnly');
-    await toggle.click();
-    await expect(toggle).not.toBeChecked();
-    await expect(page).toHaveURL(/\/search\?q=Vihre/);
-    await expect(page).not.toHaveURL(/titles=1/);
-    await expect(async () => expect(await items.count()).toBeGreaterThan(1)).toPass({ timeout: 20000 });
 });
 
 test('Enter on a too short term or on a highlighted suggestion does not open the results page', async ({ page }) => {
@@ -119,15 +93,14 @@ test('suggestions are grouped by type, three each, one line per hit with the mat
     expect(await page.evaluate(() => (window as unknown as { notReloaded?: boolean }).notReloaded)).toBe(true);
 });
 
-// the old page (admins' Shift+U)
-oldTest('"Näytä kaikki N tulosta" opens the results page for the term', async ({ page }) => {
+test('"Näytä kaikki N tulosta" opens the results page for the term', async ({ page }) => {
     await page.goto('/');
     await page.getByPlaceholder('Etsi').fill('asimov');
     const all = page.locator('.sbx-all');
     await expect(all).toHaveText(/Näytä kaikki 21 tulosta/, { timeout: 20000 });
     await all.click();
     await expect(page).toHaveURL(/\/search\?q=asimov&titles=1$/);
-    await expect(page.getByRole('heading', { name: 'Haku: asimov', level: 1 })).toBeVisible();
+    await expect(page.locator('[data-search-page="uusi"]')).toBeVisible({ timeout: 20000 });
 });
 
 test('on a phone the open suggestions fit the screen', async ({ page }) => {

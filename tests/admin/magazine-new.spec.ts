@@ -2,14 +2,12 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new magazine page (docs/ui-redesign/pages/magazines.md, identity style) under trial. Tähtivaeltaja = 47.
+// The magazine page (docs/ui-redesign/pages/magazines.md, identity style). Tähtivaeltaja = 47.
 const newPage = (page: Page) => page.locator('[data-magazine-page="uusi"]');
 const years = (page: Page) => page.locator('.mg-year');
 
 async function openNew(page: Page, id = 47, query = '') {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith(`/api/magazines/${id}`)).then(r => r.json());
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.magazinePageVersion', 'uusi'));
     await page.goto(`/magazines/${id}${query}`);
     await expect(newPage(page).locator('h1')).toBeVisible({ timeout: 20000 });
     return response;

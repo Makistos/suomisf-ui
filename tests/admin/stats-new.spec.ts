@@ -2,13 +2,11 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The statistics page in the identity style, under trial: the current tabs and charts (docs/stats-plan.md) in the identity frame,
+// The statistics page in the identity style: the current tabs and charts (docs/stats-plan.md) in the identity frame,
 // the open tab in the URL as before (?tab=…).
 const newPage = (page: Page) => page.locator('[data-stats-page="uusi"]');
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.statsPageVersion', 'uusi'));
     await page.goto(`/stats${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
 }

@@ -2,14 +2,12 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new issue page (docs/ui-redesign/pages/magazines.md, identity style) under trial. Tähtivaeltaja 2 / 2000 = 767.
+// The issue page (docs/ui-redesign/pages/magazines.md, identity style). Tähtivaeltaja 2 / 2000 = 767.
 const ISSUE = 767;
 const newPage = (page: Page) => page.locator('[data-issue-page="uusi"]');
 
 async function openNew(page: Page, id = ISSUE) {
     const response = page.waitForResponse(r => new URL(r.url()).pathname.endsWith(`/api/issues/${id}`)).then(r => r.json());
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.issuePageVersion', 'uusi'));
     await page.goto(`/issues/${id}`);
     await expect(newPage(page).locator('h1')).toBeVisible({ timeout: 20000 });
     return response;

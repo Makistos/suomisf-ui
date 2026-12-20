@@ -2,19 +2,13 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new profile, user list and admin page (docs/ui-redesign/pages/users-admin.md, identity style) under trial. The profile's
-// lists come from GET /api/users/:id/books, paged on the server. User 2 has a large collection in the test data.
+// The profile, user list and admin page (docs/ui-redesign/pages/users-admin.md, identity style). The profile's lists
+// come from GET /api/users/:id/books, paged on the server. User 2 has a large collection in the test data.
 const rows = (page: Page) => page.locator('.usr-table tbody tr');
-
-async function open(page: Page, key: 'profile' | 'users' | 'admin', url: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(`suomisf.${k}PageVersion`, 'uusi'), key);
-    await page.goto(url);
-}
 
 test('the profile: facts and tab counts from the API; the collection 25 a page with written-out printings and prices in words', async ({ adminPage: page }) => {
     const response = page.waitForResponse(r => r.url().includes('/api/users/2/books?')).then(r => r.json());
-    await open(page, 'profile', '/users/2');
+    await page.goto('/users/2');
     const data = await response;
     await expect(page.locator('.usr-facts')).toContainText(`${data.counts.owned.toLocaleString('fi-FI').replace(/\s/g, ' ')} painosta kokoelmassa`);
     await expect(page.getByRole('tab', { name: /^Kokoelma/ })).toHaveAttribute('aria-selected', 'true');
@@ -31,7 +25,7 @@ test('the profile: facts and tab counts from the API; the collection 25 a page w
 });
 
 test('tabs by name in the URL; search, condition chips and sort; paging', async ({ adminPage: page }) => {
-    await open(page, 'profile', '/users/2');
+    await page.goto('/users/2');
     await expect(rows(page).first()).toBeVisible({ timeout: 20000 });
     await page.getByRole('group', { name: 'Kunto' }).getByRole('button', { name: 'K3' }).click();
     await expect(page).toHaveURL(/kunto=3/);
@@ -57,7 +51,7 @@ test('tabs by name in the URL; search, condition chips and sort; paging', async 
 });
 
 test('statistics of the collection: numbers, the value, every bar opening its works, the controls and the years', async ({ adminPage: page }) => {
-    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await page.goto('/users/2?nakyma=tilastot');
     // editions, value, pages, shelf space, short stories in the books
     await expect(page.locator('.usr-numbers > div')).toHaveCount(5, { timeout: 20000 });
     await expect(page.locator('.usr-numbers')).toContainText('novellia kirjoissa');
@@ -112,7 +106,7 @@ test('statistics of the collection: numbers, the value, every bar opening its wo
 });
 
 test('the statistics tab has no accessibility violations and fits a phone', async ({ adminPage: page }) => {
-    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await page.goto('/users/2?nakyma=tilastot');
     await expect(page.locator('.usr-bars h3').first()).toBeVisible({ timeout: 20000 });
     await page.waitForLoadState('networkidle');
     await expectAccessible(page, { include: '[data-profile-page="uusi"]' });
@@ -121,7 +115,7 @@ test('the statistics tab has no accessibility violations and fits a phone', asyn
 });
 
 test('statistics of the read works: a tab of their own in the URL; empty says so', async ({ adminPage: page }) => {
-    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await page.goto('/users/2?nakyma=tilastot');
     await page.getByRole('tab', { name: 'Luetut' }).last().click();
     await expect(page).toHaveURL(/nakyma=tilastot&tilasto=luetut/);
     // the test data has no read marks
@@ -144,7 +138,7 @@ test('statistics of the read works show works, not editions, and no condition or
         works: 3, awarded_works: 1, series: [], series_count: 0, series_complete: 0,
         pubseries: [{ id: 107, name: 'LIKE Scifi', have: 2, total: 69 }], pubseries_count: 1, pubseries_complete: 0,
     })));
-    await open(page, 'profile', '/users/2?nakyma=tilastot&tilasto=luetut');
+    await page.goto('/users/2?nakyma=tilastot&tilasto=luetut');
     await expect(page.locator('.usr-numbers')).toContainText('3luettua teosta', { timeout: 20000 });
     await expect(page.locator('.usr-numbers > div')).toHaveCount(3);
     await expect(page.locator('.usr-bars h3')).toHaveText(['Genret', 'Kustantajat', 'Alkukieli', 'Teostyypit', 'Kirjoittajat',
@@ -155,7 +149,7 @@ test('statistics of the read works show works, not editions, and no condition or
 });
 
 test('the user list: sorted by collection size, search and chips in the URL, "–" for empty counts', async ({ adminPage: page }) => {
-    await open(page, 'users', '/users');
+    await page.goto('/users');
     await expect(rows(page).first()).toBeVisible({ timeout: 20000 });
     const owned = (await page.locator('tbody tr td:nth-child(2)').allInnerTexts()).map(t => Number(t.replace(/\D/g, '')) || 0);
     expect(owned).toEqual([...owned].sort((a, b) => b - a));
@@ -170,7 +164,7 @@ test('the user list: sorted by collection size, search and chips in the URL, "�
 });
 
 test('the admin page: the tool buttons on top, one tool at a time in the URL, quick actions', async ({ adminPage: page }) => {
-    await open(page, 'admin', '/admin');
+    await page.goto('/admin');
     const tools = page.getByRole('navigation', { name: 'Työkalut' }).getByRole('button');
     await expect(tools).toHaveCount(7, { timeout: 20000 });
     // Palaute first, and the tool the page opens with (feedback.md 3)
@@ -200,7 +194,7 @@ test('the admin page: the tool buttons on top, one tool at a time in the URL, qu
 });
 
 test('an unknown user says so; on a phone the pages fit; no accessibility violations', async ({ adminPage: page }) => {
-    await open(page, 'profile', '/users/2');
+    await page.goto('/users/2');
     await expect(rows(page).first()).toBeVisible({ timeout: 20000 });
     const [site, own] = await page.evaluate(() => [
         getComputedStyle(document.body).backgroundColor,
@@ -211,7 +205,7 @@ test('an unknown user says so; on a phone the pages fit; no accessibility violat
     await expectAccessible(page, { include: '[data-profile-page="uusi"]' });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-    await open(page, 'users', '/users');
+    await page.goto('/users');
     await expect(rows(page).first()).toBeVisible({ timeout: 20000 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -223,7 +217,7 @@ test('an unknown user says so; on a phone the pages fit; no accessibility violat
 
 test('statistics: pages per person from the owned printings or the read works, every control', async ({ adminPage: page }) => {
     test.setTimeout(90000);
-    await open(page, 'profile', '/users/2?nakyma=tilastot');
+    await page.goto('/users/2?nakyma=tilastot');
     const card = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Sivumäärät henkilöittäin' }) }).last();
     await expect(card.getByText(/omistamistasi painoksista/)).toBeVisible({ timeout: 20000 });
     const people = card.getByText(/^[\d\s ]+ henkilöä$/);

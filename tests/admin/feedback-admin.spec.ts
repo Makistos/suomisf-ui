@@ -12,8 +12,6 @@ const visitorSends = async (page: Page, text: string, extra: Record<string, unkn
     return (await res.json()) as { id: number; upload_token: string | null };
 };
 const openTool = async (page: Page, query = '') => {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.adminPageVersion', 'uusi'));
     await page.goto(`/admin?tyokalu=palaute${query}`);
     await expect(page.getByRole('region', { name: 'Palaute' })).toBeVisible({ timeout: 20000 });
 };
@@ -149,8 +147,6 @@ test('the tool and the menu show the unread count; the tool has no accessibility
 });
 
 test('a non-admin gets no Palaute tool', async ({ userPage: page }) => {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.adminPageVersion', 'uusi'));
     await page.goto('/admin?tyokalu=palaute');
     await expect(page.getByText('Sivu on vain ylläpitäjille.')).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.fba-view')).toHaveCount(0);

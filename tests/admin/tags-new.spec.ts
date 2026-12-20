@@ -2,15 +2,13 @@ import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
 
-// The new tag list (docs/ui-redesign/pages/tags.md, identity style) under trial: a tab a group, big groups a letter at a time,
-// from GET /api/tagindex. Everyone else gets the current list (tests/anon|user/tags-version.spec.ts).
+// The tag list (docs/ui-redesign/pages/tags.md, identity style): a tab a group, big groups a letter at a time, from GET
+// /api/tagindex.
 const newPage = (page: Page) => page.locator('[data-tags-page="uusi"]');
 const items = (page: Page) => page.locator('.tg-cols li');
 const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) });
 
 async function openNew(page: Page, query = '') {
-    await page.goto('/faq');
-    await page.evaluate(() => localStorage.setItem('suomisf.tagsPageVersion', 'uusi'));
     await page.goto(`/tags${query}`);
     await expect(newPage(page)).toBeVisible({ timeout: 20000 });
     await expect(page.locator('.tg-status')).toContainText(/asiasana/, { timeout: 20000 });

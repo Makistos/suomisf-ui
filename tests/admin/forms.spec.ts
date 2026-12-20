@@ -1,15 +1,10 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { expectAccessible } from '../fixtures/axe';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 // The admin edit dialogs, step 1 of docs/ui-redesign/pages/forms.md: nothing unsaved is lost without asking, a failed save keeps the
 // dialog and what was typed, one click is one save, and the story form has no Poista (the story page's menu has it).
 
-async function trial(page: Page, key: string) {
-    await page.goto('/faq');
-    await page.evaluate(k => localStorage.setItem(k, 'uusi'), key);
-}
 async function dial(page: Page, label: string) {
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await page.locator(`a.p-speeddial-action[aria-label="${label}"]`).click();
@@ -30,25 +25,24 @@ async function ready(page: Page, header: string | RegExp, save: RegExp = /^(Tall
 }
 
 const openers: [string, string | RegExp, (page: Page) => Promise<void>][] = [
-    ['work, new page', 'Muokkaa teosta', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
-    ['work, current page', 'Muokkaa teosta', async page => { await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
+    ['work', 'Muokkaa teosta', async page => { await page.goto('/works/2952'); await dial(page, 'Muokkaa'); }],
     ['new work from the main menu', 'Uusi teos', async page => {
         await page.goto('/faq');
         await page.getByRole('menuitem', { name: 'Ylläpito' }).click();
         await page.getByRole('menuitem', { name: 'Uusi teos' }).click();
     }],
     ['printing', 'Muokkaa painosta', async page => {
-        await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/10');
+        await page.goto('/works/10');
         await page.locator('.wn-kebab').first().click({ timeout: 20000 });
         await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
     }],
-    ['person', 'Muokkaa henkilöä', async page => { await trial(page, 'suomisf.personPageVersion'); await page.goto('/people/368'); await dial(page, 'Muokkaa'); }],
+    ['person', 'Muokkaa henkilöä', async page => { await page.goto('/people/368'); await dial(page, 'Muokkaa'); }],
     ['short story', 'Muokkaa novellia', async page => {
         const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(d => d.shorts[0].id);
-        await trial(page, 'suomisf.shortPageVersion'); await page.goto(`/shorts/${id}`); await dial(page, 'Muokkaa');
+        await page.goto(`/shorts/${id}`); await dial(page, 'Muokkaa');
     }],
-    ['awards of a work', 'Palkinnot', async page => { await trial(page, 'suomisf.workPageVersion'); await page.goto('/works/10'); await dial(page, 'Palkinnot'); }],
-    ['tag', 'Muokkaa', async page => { await trial(page, 'suomisf.tagPageVersion'); await page.goto('/tags/303'); await dial(page, 'Muokkaa'); }],
+    ['awards of a work', 'Palkinnot', async page => { await page.goto('/works/10'); await dial(page, 'Palkinnot'); }],
+    ['tag', 'Muokkaa', async page => { await page.goto('/tags/303'); await dial(page, 'Muokkaa'); }],
 ];
 
 for (const [name, header, open] of openers) {
@@ -97,7 +91,6 @@ for (const [name, header, open] of openers.filter(([n]) => ['work, new page', 'p
 }
 
 async function openWork(page: Page) {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/10');
     await dial(page, 'Muokkaa');
     return ready(page, 'Muokkaa teosta');
@@ -169,7 +162,6 @@ test('a failed save keeps the dialog and the text and says why; two clicks send 
 });
 
 test('the awards form (TanStack Form) also keeps its dialog when the save fails', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/10');
     await dial(page, 'Palkinnot');
     const d = await ready(page, 'Palkinnot');
@@ -182,7 +174,6 @@ test('the awards form (TanStack Form) also keeps its dialog when the save fails'
 
 test('the story form has no Poista; the story page deletes from its admin menu', async ({ adminPage: page }) => {
     const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(d => d.shorts[0].id);
-    await trial(page, 'suomisf.shortPageVersion');
     await page.goto(`/shorts/${id}`);
     await page.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await expect(page.locator('a.p-speeddial-action[aria-label="Poista"]')).toBeAttached();
@@ -224,7 +215,6 @@ test('the work form: sections, the record in the title, type and genres as chips
 });
 
 test('the printing form: sections, the record in the title, chips for binding and covers, Lähde as it renders', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/10');
     await page.locator('.wn-kebab').first().click({ timeout: 20000 });
     await page.locator('.p-menu li[role="menuitem"][aria-label="Muokkaa"]').click();
@@ -245,7 +235,6 @@ test('the printing form: sections, the record in the title, chips for binding an
 
 // Step 4: the other forms.
 test('the person and story forms: sections and the record in the title; the story type as chips', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.personPageVersion');
     await page.goto('/people/368');
     await dial(page, 'Muokkaa');
     let d = await ready(page, 'Muokkaa henkilöä');
@@ -258,11 +247,11 @@ test('the person and story forms: sections and the record in the title; the stor
     await page.keyboard.press('Escape');
 
     const id = await page.request.get('http://localhost:5001/api/shortindex?rows=20').then(r => r.json()).then(x => x.shorts[0].id);
-    await trial(page, 'suomisf.shortPageVersion');
     await page.goto(`/shorts/${id}`);
     await dial(page, 'Muokkaa');
     d = await ready(page, 'Muokkaa novellia');
-    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Tekijät', 'Luokittelu', 'Muistiinpanot']);
+    // Linkit since the story Sovitukset (adaptation links)
+    expect(await d.locator('.form-section-title').allInnerTexts()).toEqual(['Perustiedot', 'Tekijät', 'Luokittelu', 'Linkit', 'Muistiinpanot']);
     const type = d.getByRole('group', { name: 'Tyyppi', exact: true });
     expect(await type.getByRole('button').count()).toBeGreaterThan(5);
     await expect(type.locator('[aria-pressed="true"]')).toHaveCount(1);
@@ -270,7 +259,6 @@ test('the person and story forms: sections and the record in the title; the stor
 });
 
 test('the awards form: rows with column names, a named delete and Lisää palkinto under them', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/10');
     await dial(page, 'Palkinnot');
     const d = await ready(page, 'Palkinnot');
@@ -282,7 +270,6 @@ test('the awards form: rows with column names, a named delete and Lisää palkin
 });
 
 test('the tag form saves with Tallenna like every form; its type is chips', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.tagPageVersion');
     await page.goto('/tags/303');
     await dial(page, 'Muokkaa');
     const d = await ready(page, 'Muokkaa asiasanaa');
@@ -292,7 +279,6 @@ test('the tag form saves with Tallenna like every form; its type is chips', asyn
 
 // Issue #104: the typed name stayed only until the search results arrived.
 test('the story picker keeps the typed person name while it searches, then shows the chosen one', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/50');
     await dial(page, 'Muokkaa novelleja');
     const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Novellit' }) });
@@ -308,7 +294,6 @@ test('the story picker keeps the typed person name while it searches, then shows
 
 // Step 4b: the pickers and the prices dialog.
 test('a picker: labelled search fields and named row buttons; closing with a changed list asks; a failed save stays in the dialog', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/50');
     await dial(page, 'Muokkaa novelleja');
     const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Novellit' }) });
@@ -342,7 +327,6 @@ test('a picker: labelled search fields and named row buttons; closing with a cha
 
 // Same as #104, in the Kokoomateos dialog.
 test('the omnibus picker keeps the typed person name while it searches, then shows the chosen one', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/11');
     await dial(page, 'Muokkaa kokoomateosta');
     const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Kokoomateos' }) });
@@ -356,7 +340,6 @@ test('the omnibus picker keeps the typed person name while it searches, then sho
 });
 
 test('the omnibus picker: named fields; a changed explanation counts as unsaved', async ({ adminPage: page }) => {
-    await trial(page, 'suomisf.workPageVersion');
     await page.goto('/works/11');
     await dial(page, 'Muokkaa kokoomateosta');
     const d = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: 'Kokoomateos' }) });
@@ -366,12 +349,15 @@ test('the omnibus picker: named fields; a changed explanation counts as unsaved'
     await expect(d).toHaveCount(0);
 });
 
-test('the prices dialog: a half-filled price counts as unsaved', async ({ adminPage: page }) => {
-    await oldPages(page, 'work');
-    // the work pricing.spec uses, on the page that has the price buttons
+// A printing's prices open from its admin menu on the work page.
+async function openPrices(page: Page) {
     await page.goto('/works/10');
-    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
-    await page.locator('button:has(.pi-euro)').first().click();
+    await page.locator('.wn-kebab').first().click({ timeout: 20000 });
+    await page.locator('.p-menu li[role="menuitem"][aria-label="Hinnat"]').click();
+}
+
+test('the prices dialog: a half-filled price counts as unsaved', async ({ adminPage: page }) => {
+    await openPrices(page);
     const prices = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: /^Hinnat/ }) });
     await prices.getByRole('button', { name: 'Lisää hinta' }).click({ timeout: 20000 });
     await prices.getByPlaceholder('esim. 640332182').fill('e2e-unsaved');
@@ -475,10 +461,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('the prices dialog keeps its own buttons and has no empty footer', async ({ adminPage: page }) => {
-    await oldPages(page, 'work');
-    await page.goto('/works/10');
-    await expect(page.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
-    await page.locator('button:has(.pi-euro)').first().click();
+    await openPrices(page);
     const prices = page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: /^Hinnat/ }) });
     await expect(prices.getByRole('button', { name: 'Lisää hinta' })).toBeVisible({ timeout: 20000 });
     await expect(prices.locator('.p-dialog-footer')).toBeHidden();

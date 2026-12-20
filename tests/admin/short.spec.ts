@@ -1,29 +1,21 @@
 import { test, expect } from '../fixtures/auth';
 import { Page } from '@playwright/test';
 import { selectOption } from '../fixtures/dropdown';
-import { oldPages } from '../fixtures/new-ui-pages';
 
 const dialAction = (page: Page, label: string) =>
     page.locator(`a.p-speeddial-action[aria-label="${label}"]`);
-
-// tests of the old pages (admins can still switch to them with Shift+U)
-test.beforeEach(async ({ adminPage }) => { await oldPages(adminPage, 'work'); });
 
 test('admin can create a new short story via the work shorts picker', async ({ adminPage }) => {
     const title = `E2E_TEST_short_${Date.now()}`;
 
     await adminPage.goto('/works/2');
-    await expect(adminPage.getByRole('progressbar')).not.toBeVisible({ timeout: 20000 });
-
-    await adminPage.locator('.fixed-dial .p-speeddial-button').click();
+    await adminPage.locator('.fixed-dial .p-speeddial-button').click({ timeout: 20000 });
     await dialAction(adminPage, 'Muokkaa novelleja').click();
 
     const pickerDialog = adminPage.getByRole('dialog').filter({ hasText: 'Novellit' });
     await pickerDialog.getByRole('button', { name: 'Uusi' }).click();
 
-    // No header text to filter on (Dialog has no header prop) - it's the
-    // second dialog now open, nested alongside the picker.
-    const shortDialog = adminPage.getByRole('dialog').nth(1);
+    const shortDialog = adminPage.getByRole('dialog').filter({ has: adminPage.locator('.p-dialog-title', { hasText: 'Uusi novelli' }) });
     await shortDialog.locator('input[name="title"]').fill(title);
     // the story type is a choice in view (forms.md step 4)
     await shortDialog.getByRole('group', { name: 'Tyyppi', exact: true }).getByRole('button', { name: 'Novelli', exact: true }).click();

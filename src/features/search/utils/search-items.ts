@@ -1,5 +1,5 @@
 import { htmlToText } from "@utils/safe-html";
-/** One hit from GET /api/search/<term>. */
+/** The fields every search hit has; GET /api/searchhits adds facts (search-hits.ts). */
 export interface SearchItem {
     id: number;
     type: string;

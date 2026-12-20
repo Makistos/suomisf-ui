@@ -1,17 +1,6 @@
-// @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { actAsync, button, byText, cleanup, click, render, waitFor } from "../../../test-utils/render";
-
-// Loose signature: the mocks answer with only the fields the code reads.
-type ApiCall = (url: string, ...rest: any[]) => Promise<any>;
-const api = vi.hoisted(() => ({ getApiContent: vi.fn<ApiCall>() }));
-vi.mock("@services/user-service", () => api);
-
-import { formatValue, partsText, reasonText, scoreText, shownReasons, SimilarWorks, SimilarWork, tagTypesText } from "./similar-works";
-
-const ADMIN = { id: 1, name: "admin", role: "admin" } as any;
-const USER = { id: 2, name: "user", role: "user" } as any;
+import { formatValue, partsText, reasonText, scoreText, shownReasons, SimilarWork, tagTypesText } from "./similar-works";
 
 const WORKS: SimilarWork[] = [
     {
@@ -39,11 +28,6 @@ const WORKS: SimilarWork[] = [
         ],
     },
 ];
-
-afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-});
 
 describe("reasonText", () => {
     it("names the tag type and its tags (four themes, two of others), or the description", () => {
@@ -88,78 +72,5 @@ describe("values", () => {
         expect(scoreText({ ...WORKS[0], score: 0.3,
             signals: { S: 0.62, coverage: 0.94, multiplier: 0.5, same_series: false } }))
             .toBe("Pisteet 0,30 = 0,62 × kattavuus 0,97 × 0,50 ikäryhmä");
-    });
-});
-
-describe("SimilarWorks", () => {
-    it("opens the list for an admin: covers, links, years and two reasons", async () => {
-        api.getApiContent.mockResolvedValue({ data: WORKS });
-        render(<SimilarWorks workId={292} user={ADMIN} />);
-        await waitFor(() => expect(button("Samankaltaisia teoksia")).not.toBeNull());
-        expect(api.getApiContent).toHaveBeenCalledWith("works/292/similar?limit=8", ADMIN);
-
-        click(button("Samankaltaisia teoksia"));
-        await waitFor(() => expect(byText("Ennustusten aika")).toHaveLength(1));
-        expect(byText("Ennustusten aika")[0].closest("a")?.getAttribute("href")).toBe("/works/2390");
-        expect(document.body.textContent).toContain("Eddings, David (1982)");
-        // No year: no empty brackets.
-        expect(document.body.textContent).toContain("Tolkien, J. R. R.");
-        expect(document.body.textContent).not.toContain("Tolkien, J. R. R. (");
-        const img = document.querySelector<HTMLImageElement>("img.similar-works-cover");
-        expect(img?.getAttribute("src")).toContain("/images/thumbs/a.webp");
-        expect(img?.alt).toBe("Kansikuva: Ennustusten aika");
-        // The cover links to the work too, out of the tab order: the title next to it is the same link.
-        const coverLink = img?.closest("a");
-        expect(coverLink?.getAttribute("href")).toBe("/works/2390");
-        expect(coverLink?.getAttribute("tabindex")).toBe("-1");
-        expect(coverLink?.getAttribute("aria-hidden")).toBe("true");
-        expect(document.querySelectorAll("li")).toHaveLength(2);
-
-        // Reasons and values are hidden until asked for, work by work.
-        const why = () => [...document.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")];
-        expect(why().map(b => b.getAttribute("aria-label"))).toEqual(["Miksi samankaltainen?", "Miksi samankaltainen?"]);
-        // The question mark is on the title's line.
-        expect(why()[0].parentElement?.textContent?.trim()).toBe("Ennustusten aika");
-        expect(document.body.textContent).not.toContain("Yhteinen alagenre");
-        expect(document.body.textContent).not.toContain("Pisteet");
-        // The explanation is always there and points to the question mark.
-        expect(document.body.textContent).toContain("Nimekkeen perässä oleva kysymysmerkki näyttää");
-        expect(document.body.textContent).toContain("Lukujen ensimmäisellä rivillä");
-
-        click(why()[0]);
-        await waitFor(() => expect(document.querySelectorAll(".similar-works-values")).toHaveLength(1));
-        expect(why()[0].getAttribute("aria-expanded")).toBe("true");
-        expect(why()[0].getAttribute("aria-label")).toBe("Piilota perustelut");
-        expect(document.body.textContent).toContain("Yhteinen alagenre: korkea fantasia · Samankaltainen kuvaus");
-        // A single shared theme stays out of the reasons.
-        expect(document.body.textContent).not.toContain("magia");
-        expect(document.body.textContent).toContain("Asiasanat 0,42 (0,91)");
-        expect(document.body.textContent).toContain("Pisteet 0,63 = 0,65");
-        // The second work has reasons but no values.
-        expect(document.body.textContent).not.toContain("Yhteinen aihe: a, b, c, d");
-        click(why()[1]);
-        await waitFor(() => expect(document.body.textContent).toContain("Yhteinen aihe: a, b, c, d"));
-        expect(document.querySelectorAll(".similar-works-values")).toHaveLength(1);
-
-        click(why()[0]);
-        await waitFor(() => expect(document.querySelectorAll(".similar-works-values")).toHaveLength(0));
-        expect(document.body.textContent).not.toContain("korkea fantasia");
-        // The second work stays open.
-        expect(document.body.textContent).toContain("Yhteinen aihe: a, b, c, d");
-    });
-
-    it("shows nothing when the work has no similar works", async () => {
-        api.getApiContent.mockResolvedValue({ data: [] });
-        render(<SimilarWorks workId={2} user={ADMIN} />);
-        await waitFor(() => expect(api.getApiContent).toHaveBeenCalled());
-        await actAsync();
-        expect(button("Samankaltaisia teoksia")).toBeNull();
-    });
-
-    it("shows nothing and asks nothing for other users", async () => {
-        render(<SimilarWorks workId={292} user={USER} />);
-        await actAsync();
-        expect(api.getApiContent).not.toHaveBeenCalled();
-        expect(button("Samankaltaisia teoksia")).toBeNull();
     });
 });

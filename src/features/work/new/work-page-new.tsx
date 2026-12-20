@@ -461,7 +461,7 @@ export const WorkPageNew = ({ id }: { id?: string | null }) => {
 
             {adaptations.length > 0 && (
                 <section id="sovitukset" className="wn-adaptations" aria-labelledby="sovitukset-h">
-                    <OwnerAdaptations lines={adaptations} variant="identity"
+                    <OwnerAdaptations lines={adaptations}
                         action={admin && (
                             <span className="sv-ed-actionrow">
                                 <EditAdaptationsButton owner={owner!} onChanged={() => queryClient.invalidateQueries({ queryKey: ["work", workId] })} />

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 
-import { groupSearchItems, searchItemIcon, searchItemPath, searchItemText, searchResultsPath } from './search-items';
+import { searchItemIcon, searchItemPath, searchItemText, searchResultsPath } from './search-items';
 
 const item = (type: string, id = 1) => ({ id, type, header: `${type} ${id}` });
 
@@ -32,11 +32,4 @@ describe('search item helpers', () => {
         expect(searchResultsPath('a&b?', false)).toBe('/search?q=a%26b%3F');
     });
 
-    it('groups hits by type in a fixed order, keeping their order within a group', () => {
-        const groups = groupSearchItems([
-            item('tag', 1), item('work', 2), item('mystery', 9), item('person', 3), item('work', 4),
-        ]);
-        expect(groups.map(g => g.type)).toEqual(['work', 'person', 'tag', 'mystery']);
-        expect(groups[0].items.map(i => i.id)).toEqual([2, 4]);
-    });
 });

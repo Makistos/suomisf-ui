@@ -11,7 +11,6 @@ const LEFT = new Set([
     "features/award/components/award-panel.tsx",
     "features/feedback/feedback-dialog.tsx",
     "features/feedback/my-feedback-page.tsx",
-    "features/suggestion/routes/suggestion-page.tsx",
 ]);
 
 const root = join(__dirname, "..");

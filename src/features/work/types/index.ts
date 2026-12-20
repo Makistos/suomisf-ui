@@ -65,6 +65,14 @@ export interface Work {
     parts_tags?: SfTag[],
 }
 
+/** Props of the components that show one work (summary, details, tooltip). */
+export interface WorkProps {
+    work: Work,
+    detailLevel?: string,
+    orderField?: string,
+    authorPrefix?: React.ReactNode
+}
+
 export interface WorkFormData {
     [index: string]: any,
     id: number | null,

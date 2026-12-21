@@ -33,6 +33,8 @@ import { AboutList, AwardRows, BookList, MagazineList, naturalName, StoryList, t
 import { PersonAdminTools } from "./person-admin-tools";
 import { useAutoPortrait } from "./use-auto-portrait";
 import type { WikiImageInfo } from "../hooks/use-wikimedia-image";
+import { adaptationCount, PersonAdaptations, personAdaptationCount, usePersonAdaptations } from "@features/adaptations/person-adaptations";
+import type { AdaptationItem } from "@features/adaptations/types";
 
 const fetchJson = async <T,>(url: string): Promise<T> => (await getApiContent(url, getCurrenUser())).data;
 
@@ -49,7 +51,9 @@ const names = (list: { id: number; name: string; alt_name?: string }[], one: str
 
 const lifespan = (p: Person) => p.dob ? `${p.dob}–${p.dod ?? ""}` : p.dod ? `?–${p.dod}` : "";
 
-const PersonRecord = ({ person, roles, output, found }: { person: Person; roles: string[]; output: string; found: WikiImageInfo | null }) => {
+const PersonRecord = ({ person, roles, output, found, adaptations, onAdaptations }: {
+    person: Person; roles: string[]; output: string; found: WikiImageInfo | null; adaptations: AdaptationItem[]; onAdaptations: () => void;
+}) => {
     // The stored picture, or one the Wikimedia lookup just found for an admin (useAutoPortrait).
     const stored = person.images?.find(i => i.src);
     const image = stored ?? (found ? { src: found.url, attr: found.credit ?? "", license: found.license ?? "" } : undefined);
@@ -80,6 +84,9 @@ const PersonRecord = ({ person, roles, output, found }: { person: Person; roles:
                     {lifespan(person) && <><dt>Elinvuodet</dt><dd>{lifespan(person)}</dd></>}
                     {roles.length > 0 && <><dt>Roolit</dt><dd>{roles.map(r => r.toLowerCase()).join(", ")}</dd></>}
                     {output && <><dt>Tuotanto</dt><dd>{output}</dd></>}
+                    {adaptations.length > 0 && <><dt>Sovitukset</dt><dd>
+                        <a href="?osio=sovitukset" onClick={e => { e.preventDefault(); onAdaptations(); }}>{personAdaptationCount(adaptations)} ↓</a>
+                    </dd></>}
                 </dl>
             </div>
         </section>
@@ -207,14 +214,22 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
     }, [person, issues]);
 
     const foundPortrait = useAutoPortrait(person, admin, user);
+    // Asked with the person, not after it; an alias id is asked again with the real person's id. The page waits for
+    // the answer: a Sovitukset tab and fact appearing later would push the lists down under a click.
+    const adaptations = usePersonAdaptations(person?.id ?? (/^\d+$/.test(thisId) ? Number(thisId) : undefined));
 
     if (error) return <LoadError error={error} notFoundTitle="Henkilöä ei löytynyt" onRetry={() => refetch()} />;
-    if (!person || !derived) {
+    if (!person || !derived || adaptations.loading) {
         return <div className="flex justify-content-center p-5"><ProgressSpinner /></div>;
     }
 
-    const tabs = personTabs(person, awards, issues.length);
+    const tabs = personTabs(person, awards, issues.length, adaptationCount(adaptations.items));
     const active: PersonTab | undefined = tabs.find(t => t.key === state.osio) ?? tabs[0];
+    // the facts line: open the tab and bring the tabs into view
+    const openAdaptations = () => {
+        update({ osio: "sovitukset" });
+        document.querySelector(".pn-biblio")?.scrollIntoView({ block: "start" });
+    };
     const name = person.alt_name || person.name;
 
     const ids = ownIds(person);
@@ -238,6 +253,7 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
             case "tietokirjat": return <BookList groups={derived.books.tietokirjat} state={listState} update={update} user={user} onEditWork={onEditWork} person={person} />;
             case "novellit": return <StoryList groups={derived.stories} state={listState} update={update} person={person} />;
             case "sarjat": return <div className="pn-panel-legacy"><BookSeriesList works={seriesWorks} seriesType="bookseries" /></div>;
+            case "sovitukset": return <PersonAdaptations items={adaptations.items} />;
             case "lehdet": return <MagazineList issues={issues} personId={person.id} state={listState} update={update} />;
             case "palkinnot": return <AwardRows awards={awards} />;
             case "muut": return (
@@ -261,7 +277,8 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
             <nav className="pn-crumbs" aria-label="Murupolku"><Link to="/people">Henkilöt</Link> / {name}</nav>
             <div className="pn-page">
                 <div>
-                    <PersonRecord person={person} roles={derived.roles} output={outputSummary(person, awards)} found={foundPortrait} />
+                    <PersonRecord person={person} roles={derived.roles} output={outputSummary(person, awards)} found={foundPortrait}
+                        adaptations={adaptations.items} onAdaptations={openAdaptations} />
                     {derived.printings < SUMMARY_BELOW && <SparseSummary entries={derived.allBooks} />}
                     {person.bio && (
                         <div className="pn-bio">

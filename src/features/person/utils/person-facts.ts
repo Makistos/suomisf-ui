@@ -291,7 +291,7 @@ export const storiesByRole = (person: Person, keep: (s: Short) => boolean): Reco
     };
 };
 
-export type TabKey = "teokset" | "tietokirjat" | "novellit" | "sarjat" | "lehdet" | "palkinnot" | "muut" | "henkilosta";
+export type TabKey = "teokset" | "tietokirjat" | "novellit" | "sarjat" | "sovitukset" | "lehdet" | "palkinnot" | "muut" | "henkilosta";
 export type PersonTab = { key: TabKey; label: string; count: number; roles?: [string, number][] };
 
 const roleCounts = (groups: Record<string, unknown[]>, labels: { key: string; label: string }[]): [string, number][] =>
@@ -299,8 +299,8 @@ const roleCounts = (groups: Record<string, unknown[]>, labels: { key: string; la
 
 const STORY_ROLE_TABS = ROLE_TABS.filter(r => ["kirjoittaja", "toimittaja", "kaantaja"].includes(r.key));
 
-/** The page's main tabs with fixed counts, in order, only those with content. */
-export const personTabs = (person: Person, awards: Awarded[], issueCount: number): PersonTab[] => {
+/** The page's main tabs with fixed counts, in order, only those with content. `adaptations`: the Sovitukset tab's count (#112). */
+export const personTabs = (person: Person, awards: Awarded[], issueCount: number, adaptations = 0): PersonTab[] => {
     const ids = ownIds(person);
     const teokset = booksByRole(person, FICTION_TYPES, w => !isNonSfWork(w.genres));
     const tietokirjat = booksByRole(person, NONFICTION_TYPES, () => true);
@@ -319,6 +319,7 @@ export const personTabs = (person: Person, awards: Awarded[], issueCount: number
         { key: "tietokirjat", label: "Tietokirjat", count: total(tietokirjat), roles: roleCounts(tietokirjat, ROLE_TABS) },
         { key: "novellit", label: "Novellit ja artikkelit", count: storyTotal, roles: roleCounts(stories, STORY_ROLE_TABS) },
         { key: "sarjat", label: "Sarjat", count: series.size },
+        { key: "sovitukset", label: "Sovitukset", count: adaptations },
         { key: "lehdet", label: "Lehdet", count: issueCount },
         { key: "palkinnot", label: "Palkinnot", count: awards.length },
         { key: "muut", label: "Muu tuotanto", count: total(muut) + otherStories.length },

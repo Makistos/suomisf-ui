@@ -112,6 +112,14 @@ describe("personTabs", () => {
             .toEqual([["Teokset", 1], ["Novellit ja artikkelit", 1], ["Palkinnot", 1], ["Henkilöstä", 2]]);
     });
 
+    it("has a Sovitukset tab after Sarjat when the person's books have adaptations (#112)", () => {
+        const series = { id: 1, name: "Sarja 1" };
+        const a = work({ id: 8, work_type: type(1), genres: [genre("F")], bookseries: series, contributions: [contribution(ME, 1)] } as never);
+        expect(personTabs(person({ works: [a] }), [{} as Awarded], 0, 3).map(t => [t.label, t.count]))
+            .toEqual([["Teokset", 1], ["Sarjat", 1], ["Sovitukset", 3], ["Palkinnot", 1]]);
+        expect(personTabs(person({ works: [a] }), [], 0, 0).map(t => t.key)).not.toContain("sovitukset");
+    });
+
     it("lists non-SF books and stories under Muu tuotanto, not Teokset", () => {
         const nonSf = work({ id: 7, work_type: type(1), genres: [genre("eiSF")], contributions: [contribution(ME, 1)] });
         const nonSfStory = short({ id: 3, type: type(1), genres: [genre("eiSF")], contributors: [contribution(ME, 1)] });

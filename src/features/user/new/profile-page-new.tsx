@@ -12,6 +12,7 @@ import { ProfileStats } from "./profile-stats";
 import {
     booksQuery, CONDITIONS, OPINIONS, parseProfileState, printing, ProfileState, ROWS, SORTS, TABS, withProfileState,
 } from "./user-state";
+import { download, listColumns, listUrl, OPINION_LABEL } from "./list-export";
 
 interface Book {
     edition_id: number; work_id: number; title: string; author_str: string | null; pubyear: number | null; version: number | null;
@@ -29,21 +30,21 @@ const plural = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? on
 const natural = (s: string | null) => (s ?? "").split(" & ").map(p => (p.includes(", ") ? p.split(", ").reverse().join(" ") : p)).join(" & ");
 // the price's match quality in words, not colour alone (users-admin.md: the colours weren't explained)
 const QUALITY: Record<string, string> = { Perfect: "täsmälleen sama painos", Good: "hyvä vastine", Decent: "kohtalainen vastine", Poor: "heikko vastine" };
-const OPINION_LABEL: Record<string, string> = { "1": "Pidin", "0": "Ihan ok", "-1": "En pitänyt" };
 
 /** The whole list for the owner's CSV, from the current page's endpoints. */
 const exportCsv = async (userId: string, list: string) => {
-    const url = list === "read" ? `works/read/${userId}` : list === "wishlist" ? `editions/wishlist/${userId}` : `editions/owned/${userId}`;
-    const rows: Record<string, unknown>[] = await fetchJson(url);
-    const cols = list === "read" ? ["author_str", "title", "pubyear", "opinion", "description"]
-        : ["author_str", "title", "publisher_name", "pubyear", "version", "editionnum", "condition_name", "best_price", "description"];
+    const rows: Record<string, unknown>[] = await fetchJson(listUrl(userId, list));
+    const cols = listColumns(list).map(([key]) => key);
     const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const csv = [cols.join(";"), ...rows.map(r => cols.map(c => cell(r[c])).join(";"))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `${list}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    download(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), `${list}.csv`);
+};
+
+/** The same list as a printable PDF; jsPDF and the font load only on the click. */
+const exportPdf = async (userId: string, list: string) => {
+    const rows: Record<string, unknown>[] = await fetchJson(listUrl(userId, list));
+    const { downloadListPdf } = await import("./list-pdf");
+    await downloadListPdf(list, rows);
 };
 
 /** A user's profile in the identity style, under trial for admins (users-admin.md). */
@@ -137,7 +138,8 @@ export const ProfilePageNew = () => {
                                             ))}
                                         </div>
                                     )}
-                                    {owner && <span className="usr-export"><button type="button" className="usr-link" onClick={() => exportCsv(userId, listTab!)}>Lataa CSV</button></span>}
+                                    {owner && <span className="usr-export"><button type="button" className="usr-link" onClick={() => exportCsv(userId, listTab!)}>Lataa CSV</button>
+                                        <button type="button" className="usr-link" onClick={() => exportPdf(userId, listTab!)}>Lataa PDF</button></span>}
                                 </form>
                                 <div className="usr-list" aria-busy={books.isFetching}>
                                     <div className="usr-rhead">

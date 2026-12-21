@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { test, expect } from '../fixtures/auth';
 
 test('profile stats and collection value load without error once a book is owned', async ({ userPage }) => {
@@ -24,4 +26,18 @@ test('profile stats and collection value load without error once a book is owned
     await expect(userPage.getByRole('dialog').getByText('Kokoelman arvo')).toBeVisible({ timeout: 20000 });
 
     expect(errors).toEqual([]);
+});
+
+test('the owner downloads each list as a PDF', async ({ userPage }) => {
+    await userPage.goto('/');
+    const userId = await userPage.evaluate(() => JSON.parse(localStorage.getItem('user') || '{}').id);
+    for (const [tab, file] of [['kokoelma', 'owned.pdf'], ['muistilista', 'wishlist.pdf'], ['luetut', 'read.pdf']]) {
+        await userPage.goto(`/users/${userId}?nakyma=${tab}`);
+        const [download] = await Promise.all([
+            userPage.waitForEvent('download'),
+            userPage.getByRole('button', { name: 'Lataa PDF' }).click(),
+        ]);
+        expect(download.suggestedFilename()).toBe(file);
+        expect(readFileSync(await download.path()).subarray(0, 5).toString()).toBe('%PDF-');
+    }
 });

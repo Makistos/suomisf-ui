@@ -22,6 +22,7 @@ test('the profile: facts and tab counts from the API; the collection 25 a page w
     // another user's profile: no owner note, no export
     await expect(page.locator('.usr-note')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Lataa CSV' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Lataa PDF' })).toHaveCount(0);
 });
 
 test('tabs by name in the URL; search, condition chips and sort; paging', async ({ adminPage: page }) => {

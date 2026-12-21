@@ -81,7 +81,8 @@ Built to the [build rules](../README.md#rules-for-every-redesigned-page-decided-
   sort, condition chips K5–K1 (collection) or opinion chips (Luetut); a table of book (title linked to the work, author in natural
   order), publisher (linked) and year, printing written out ("2. laitos, 9. painos"), condition, price with its match in words
   ("täsmälleen sama painos", "hyvä vastine"…) instead of unexplained colours, and note; the wishlist has no condition column. Paged on
-  the server. *Lataa CSV* for the owner (the whole list, from the current endpoints); the PDF export is not carried over yet.
+  the server. *Lataa CSV* and *Lataa PDF* for the owner (the whole list, from the current endpoints; the PDF is landscape A4 in an
+  embedded Noto Sans subset, so č, ł and я print).
   **Tilastot:** four numbers (editions, value, pages, shelf space), the value line with *Kokoelman arvon erittely* (the current dialog),
   and bars for genres (genre colours), the ten biggest publishers, printing decades, and read genres when there are any. Cards on a
   phone. URL: `nakyma`, `haku`, `jarjestys`, `kunto`, `mielipide`, `sivu`, `riveja`. Finnish loading and error texts.

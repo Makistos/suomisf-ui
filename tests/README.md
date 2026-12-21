@@ -71,7 +71,7 @@ dev servers on `:3000`/`:5000` are never touched.
 | `no-admin-ui.spec.ts` | On a work page and a magazine page, confirms no `.fixed-dial` (admin SpeedDial) and no "Ylläpito" text anywhere. |
 | `ownership.spec.ts` | Marks an edition owned via the `Rating` widget on `/works/63`, confirms it appears under the profile's "Omistetut" tab. |
 | `read-status.spec.ts` | Marks a work read+liked via the thumbs `SelectButton` on `/works/2`, confirms it appears under "Luetut". |
-| `profile.spec.ts` | After owning a book, confirms the profile's "Tilastoja" tab renders a chart and "Kokoelman arvo" dialog opens without error. |
+| `profile.spec.ts` | After owning a book, confirms the profile's "Tilastoja" tab renders a chart and "Kokoelman arvo" dialog opens without error; the owner downloads each list (Kokoelma, Muistilista, Luetut) as a PDF. |
 | `admin-page-access.spec.ts` | `/admin` shows "Ei käyttöoikeutta" and none of the tools to a regular user and to an anonymous visitor; the profile page no longer has the "Satunnainen keskeneräinen teos" search. |
 | `suggestion.spec.ts` | Walks the `/suggestions` stepper by skipping every step, confirms it reaches results. |
 | `a11y.spec.ts` | axe on a work page and the profile, logged in. |

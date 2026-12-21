@@ -3,8 +3,8 @@
 **Status (2026-12-20):** carried out the same day on `feature/retire-old-pages`
 in both repos (the owner: "remove the old version now"), not yet merged.
 Steps 1 and 4 went into the deletion (old-only CSS deleted, not moved).
-Gap left open: the owned-books PDF export (the new profile page has
-"Lataa CSV" only).
+The owned-books PDF export moved to the new profile page as *Lataa PDF*
+(every list, the CSV's columns, an embedded font).
 
 **Goal:** remove the old pages and the version switch once the new identity
 pages have proven themselves. Since 2026-12-08 (merge `691b06e`) the new

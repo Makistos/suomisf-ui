@@ -109,7 +109,7 @@ Each domain entity has its own folder with typed fetch/mutation functions. These
 | Method | Path | Description |
 |---|---|---|
 | GET | `/shorts/:id` | Get short story details |
-| POST | `/searchshorts` | Search short stories |
+| GET | `/shortindex` | Short story index: filtered, sorted, paged |
 
 ### Magazines & Issues
 | Method | Path | Description |
@@ -121,7 +121,7 @@ Each domain entity has its own folder with typed fetch/mutation functions. These
 ### People
 | Method | Path | Description |
 |---|---|---|
-| GET | `/people` | List people |
+| GET | `/peopleindex` | People list: filtered, sorted, paged |
 | GET | `/people/:id` | Get person details |
 
 ### Search

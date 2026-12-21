@@ -1,7 +1,8 @@
 # Retiring the old pages
 
 **Status (2026-12-20):** carried out the same day on `feature/retire-old-pages`
-in both repos (the owner: "remove the old version now"), not yet merged.
+in both repos (the owner: "remove the old version now"), merged to master
+the same day (ui `a1d6dc5`, suomisf `7e8a2bd1`).
 Steps 1 and 4 went into the deletion (old-only CSS deleted, not moved).
 The owned-books PDF export moved to the new profile page as *Lataa PDF*
 (every list, the CSV's columns, an embedded font).

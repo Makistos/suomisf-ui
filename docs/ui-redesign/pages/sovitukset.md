@@ -466,6 +466,14 @@ without the elokuva / tv-sarja / kuunnelma tag.
 Plays and musicals (the design leaves room: a tag in `ADAPTATION_TAGS`, a chip); an admin "read again" button; other
 sources; a sort control on the page.
 
+## Person page (owner, 2026-12-21, issue #112)
+
+The person page has a Sovitukset tab among the Tuotanto tabs (after Sarjat) and a facts line "Sovitukset: N sovitusta ↓" that
+opens it (each adaptation once):
+the items of `GET /api/people/:id/adaptations` (works and stories the person or a pen name of theirs wrote, role Kirjoittaja;
+book series with such a work) in this page's rows (`blocksOf`, `AdaptationBlocks`), without author headings; the TMDb credit and
+"Kaikki sovitukset →" at the foot. No admin controls there. Plan: `../implementation/2026-12-21-person-adaptations.md`.
+
 ## Implementation steps
 
 1. **Backend: table and link parsing.** `055_adaptation.sql`, the ORM model, `parse_adaptation_link(url)` with tests on real link shapes.

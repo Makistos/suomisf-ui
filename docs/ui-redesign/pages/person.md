@@ -340,3 +340,9 @@ _None._
 
 2026-11-24, project owner (trial):
 - A person's books are sorted by title by default (was original year).
+
+2026-12-21, project owner (issue #112):
+- A **Sovitukset** tab (after Sarjat, count = adaptations) lists the films, TV series and radio plays of the person's books and
+  stories (and their book series) in the Sovitukset page's rows, one list without author headings; a facts line "Sovitukset: N
+  sovitusta ↓" opens it. Only the person's own writing (role Kirjoittaja, pen names included) counts; nothing is shown without
+  adaptations. Plan: `../implementation/2026-12-21-person-adaptations.md`.

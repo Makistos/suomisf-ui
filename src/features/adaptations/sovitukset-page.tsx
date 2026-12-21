@@ -10,16 +10,14 @@ import { Button } from "primereact/button";
 
 import { getApiContent } from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
-import { thumbUrl } from "@utils/cover-url";
 import { useDocumentTitle } from "../../components/document-title";
 import { CoverGallery, type CoverGalleryHandle, type GalleryItem } from "../work/new/cover-gallery";
-import type { AdaptationItem, AdaptationWork } from "./types";
-import { AdaptationLineView } from "./adaptation-line";
+import type { AdaptationItem } from "./types";
+import { AdaptationBlocks, adaptationCovers, type OnCover } from "./adaptation-blocks";
 import { TmdbCredit } from "./tmdb-credit";
-import { StoryIcon } from "./tv-icon";
 import {
     countLines, filterItems, groupByAuthor, readFilters, writeFilters,
-    type AdaptationFilters, type AuthorGroup, type StoryBlock,
+    type AdaptationFilters, type AuthorGroup,
 } from "./utils/adaptation-rows";
 import type { YearRange } from "@features/person/utils/list-state";
 
@@ -71,70 +69,10 @@ const Filters = ({ f, update, genres }: { f: AdaptationFilters; update: Update; 
     </>
 );
 
-/** Opens the cover gallery at the image. */
-type OnCover = (imageSrc: string) => void;
-
-/** A work's or series' cover opening the gallery; the grey box when there is none. A series cover's alt text is its name. */
-const CoverOrPlaceholder = ({ title, cover, alt = "", onCover }:
-    { title: string; cover: AdaptationWork["cover"] | undefined; alt?: string; onCover: OnCover }) =>
-    cover ? (
-        <button type="button" className="sv-cover-btn" aria-label={`Suurenna kansikuva: ${title}`} onClick={() => onCover(cover.image_src)}>
-            <img className="sv-thumb" src={thumbUrl(cover)} alt={alt} loading="lazy" />
-        </button>
-    ) : <span className="sv-thumb sv-none" />;
-
-const genreAbbrs = (w: Pick<AdaptationWork, "genres">) => [...new Set(w.genres.map(g => g.abbr))].join(", ");
-
-/** "Kokoelmissa: Kauhun vuodenajat 1982, …": a story row's collections, each linked, with its year. */
-const Collections = ({ story }: { story: StoryBlock["story"] }) => story.collections.length === 0 ? null : (
-    <p className="sv-based sv-coll">Kokoelmissa:{" "}
-        {story.collections.map((w, i) => (
-            <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
-        ))}
-    </p>
-);
-
 const Group = ({ group, onCover }: { group: AuthorGroup; onCover: OnCover }) => (
     <section className="sv-group" aria-label={group.label}>
         <h2 className="sv-author">{group.label}</h2>
-        {group.blocks.map(b => b.kind === "story" ? (
-            <div className="sv-work sv-story" key={`n${b.story.id}`}>
-                <span className="sv-thumb sv-story-thumb" aria-hidden="true"><StoryIcon /></span>
-                <div>
-                    <div className="sv-wt"><Link to={`/shorts/${b.story.id}`}>{b.story.title}</Link>{" "}
-                        <span className="sv-meta">{[b.story.pubyear, "novelli", genreAbbrs(b.story)].filter(Boolean).join(" · ")}</span></div>
-                    <Collections story={b.story} />
-                    {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
-                </div>
-            </div>
-        ) : b.kind === "work" ? (
-            <div className="sv-work" key={`w${b.work.id}`}>
-                <CoverOrPlaceholder title={b.work.title} cover={b.work.cover} onCover={onCover} />
-                <div>
-                    <div className="sv-wt"><Link to={`/works/${b.work.id}`}>{b.work.title}</Link>{" "}
-                        <span className="sv-meta">{[b.work.pubyear, genreAbbrs(b.work)].filter(Boolean).join(" · ")}</span></div>
-                    {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
-                </div>
-            </div>
-        ) : (
-            <div className="sv-series" key={`s${b.series.id}-${b.lines[0].key}`}>
-                <CoverOrPlaceholder title={b.series.name} cover={b.cover} alt={b.series.name} onCover={onCover} />
-                <div>
-                    <div className="sv-wt"><Link to={`/bookseries/${b.series.id}`}>{b.series.name}</Link>{" "}
-                        <span className="sv-meta">{["kirjasarja", b.workCount === null ? "" : plural(b.workCount, "teos", "teosta"),
-                            b.genres.join(", ")].filter(Boolean).join(" · ")}</span></div>
-                    {b.lines.map(l => <AdaptationLineView key={l.key} line={l} />)}
-                    {/* a series item is based on the series as a whole: only books sharing a film of their own are listed */}
-                    {b.based.length > 0 && (
-                        <p className="sv-based">Perustuu teoksiin:{" "}
-                            {b.based.map((w, i) => (
-                                <span key={w.id}>{i > 0 && ", "}<Link to={`/works/${w.id}`}>{w.title}</Link>{w.pubyear ? ` ${w.pubyear}` : ""}</span>
-                            ))}
-                        </p>
-                    )}
-                </div>
-            </div>
-        ))}
+        <AdaptationBlocks blocks={group.blocks} onCover={onCover} />
     </section>
 );
 
@@ -162,11 +100,7 @@ export const SovituksetPage = () => {
         .sort((a, b) => a.name.localeCompare(b.name, "fi")).map(g => ({ label: g.name, value: g.abbr })), [works]);
 
     // works' and series items' covers; a series' image id is negative so it never clashes with a work's in the gallery
-    const covers: GalleryItem[] = useMemo(() => shown.flatMap(w => {
-        if (w.owner_kind === "story" || !w.cover) return [];
-        const [id, caption] = w.owner_kind === "work" ? [w.id, w.title] : [-w.id, w.name];
-        return [{ image: { id, image_src: w.cover.image_src, thumb_src: w.cover.thumb_src }, caption }];
-    }), [shown]);
+    const covers: GalleryItem[] = useMemo(() => adaptationCovers(shown), [shown]);
     const gallery = useRef<CoverGalleryHandle>(null);
     // by the image: a series block may show the series' cover or a shared book's
     const onCover: OnCover = src => gallery.current?.open(covers, Math.max(0, covers.findIndex(c => c.image.image_src === src)));

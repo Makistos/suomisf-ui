@@ -153,11 +153,8 @@ const authorKey = (item: AdaptationItem) => (item.owner_kind === "bookseries" ? 
 const abbrs = (genres: { abbr: string }[]) => [...new Set(genres.map(g => g.abbr))];
 
 /**
- * Authors (as stored, "Herbert, Frank"), then works and series blocks in Finnish order. A book series item (it holds the
- * adaptation links itself) is a series block under its first author, counting every work of it and its sub-series. An
- * adaptation shared by two or more works of the same book series becomes one series block listing them (the series' own
- * block when it has one: the line is added to it), and leaves those works' own rows; a work left with no lines of its own
- * has no row. A story item is a story row among the works, by title.
+ * Authors (as stored, "Herbert, Frank"), then each author's blocks (blocksOf). A book series item goes under its first
+ * author.
  */
 export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
     const byAuthor = new Map<string, AdaptationItem[]>();
@@ -165,60 +162,69 @@ export const groupByAuthor = (items: AdaptationItem[]): AuthorGroup[] => {
         const key = authorKey(item);
         byAuthor.set(key, [...(byAuthor.get(key) ?? []), item]);
     }
-    return [...byAuthor.entries()].sort(([a], [b]) => fi(a, b)).map(([sortKey, group]) => {
-        const ws = group.filter((i): i is AdaptationWork => i.owner_kind === "work");
-        // works of a series sharing an adaptation, by "series id|line key"
-        const shared = new Map<string, AdaptationWork[]>();
-        for (const w of ws) {
-            if (!w.bookseries) continue;
-            for (const l of w.lines) {
-                const k = `${w.bookseries.id}|${l.key}`;
-                shared.set(k, [...(shared.get(k) ?? []), w]);
-            }
+    return [...byAuthor.entries()].sort(([a], [b]) => fi(a, b))
+        .map(([sortKey, group]) => ({ sortKey, label: naturalName(sortKey), blocks: blocksOf(group) }));
+};
+
+/**
+ * Works and series blocks in Finnish order, whoever wrote them (one author on Sovitukset, one person's page). A book series
+ * item (it holds the adaptation links itself) is a series block counting every work of it and its sub-series. An
+ * adaptation shared by two or more works of the same book series becomes one series block listing them (the series' own
+ * block when it has one: the line is added to it), and leaves those works' own rows; a work left with no lines of its own
+ * has no row. A story item is a story row among the works, by title.
+ */
+export const blocksOf = (group: AdaptationItem[]): Block[] => {
+    const ws = group.filter((i): i is AdaptationWork => i.owner_kind === "work");
+    // works of a series sharing an adaptation, by "series id|line key"
+    const shared = new Map<string, AdaptationWork[]>();
+    for (const w of ws) {
+        if (!w.bookseries) continue;
+        for (const l of w.lines) {
+            const k = `${w.bookseries.id}|${l.key}`;
+            shared.set(k, [...(shared.get(k) ?? []), w]);
         }
-        const seriesBlocks: SeriesBlock[] = group.flatMap(i => i.owner_kind !== "bookseries" ? [] : [{
-            kind: "series" as const, series: { id: i.id, name: i.name }, lines: i.lines, works: i.works, based: [],
-            workCount: i.works.length, cover: i.cover ?? null, genres: abbrs(i.genres),
-        }]);
-        const taken = new Set<string>();
-        for (const [k, sws] of shared) {
-            if (sws.length < 2) continue;
-            taken.add(k);
-            const lineKey = k.slice(k.indexOf("|") + 1);
-            // the books by year, then title
-            const books = [...sws].sort((x, y) => (x.pubyear ?? 9999) - (y.pubyear ?? 9999) || fi(x.title, y.title));
-            // one line with the links of every book (one may have the IMDb link, another not)
-            const sharedLines = sws.map(w => w.lines.find(l => l.key === lineKey)!);
-            const order = ["tmdb", "wikidata", "imdb"];
-            const links = [...new Map(sharedLines.flatMap(l => l.links).map(x => [x.url, x])).values()]
-                .sort((x, y) => order.indexOf(x.source) - order.indexOf(y.source));
-            const sharedLine = { ...sharedLines[0], links };
-            // the series' own item is the block: the shared line and books join it
-            const own = seriesBlocks.find(b => b.series.id === sws[0].bookseries!.id);
-            if (own) {
-                if (!own.lines.some(l => l.key === lineKey)) own.lines = [...own.lines, sharedLine];
-                const byId = new Map(books.map(w => [w.id, w]));
-                own.works = [...own.works.map(w => (byId.has(w.id) ? { ...w, cover: byId.get(w.id)!.cover } : w)),
-                    ...books.filter(w => !own.works.some(x => x.id === w.id))];
-                // the shared books have a film of their own: they are listed, with their links
-                own.based = [...own.based, ...books.filter(w => !own.based.some(x => x.id === w.id))];
-                own.cover ??= books.find(w => w.cover)?.cover ?? null;
-                continue;
-            }
-            seriesBlocks.push({
-                kind: "series", series: sws[0].bookseries!, lines: [sharedLine], works: books, based: books, workCount: null,
-                cover: books.find(w => w.cover)?.cover ?? null, genres: abbrs(books.flatMap(w => w.genres)),
-            });
+    }
+    const seriesBlocks: SeriesBlock[] = group.flatMap(i => i.owner_kind !== "bookseries" ? [] : [{
+        kind: "series" as const, series: { id: i.id, name: i.name }, lines: i.lines, works: i.works, based: [],
+        workCount: i.works.length, cover: i.cover ?? null, genres: abbrs(i.genres),
+    }]);
+    const taken = new Set<string>();
+    for (const [k, sws] of shared) {
+        if (sws.length < 2) continue;
+        taken.add(k);
+        const lineKey = k.slice(k.indexOf("|") + 1);
+        // the books by year, then title
+        const books = [...sws].sort((x, y) => (x.pubyear ?? 9999) - (y.pubyear ?? 9999) || fi(x.title, y.title));
+        // one line with the links of every book (one may have the IMDb link, another not)
+        const sharedLines = sws.map(w => w.lines.find(l => l.key === lineKey)!);
+        const order = ["tmdb", "wikidata", "imdb"];
+        const links = [...new Map(sharedLines.flatMap(l => l.links).map(x => [x.url, x])).values()]
+            .sort((x, y) => order.indexOf(x.source) - order.indexOf(y.source));
+        const sharedLine = { ...sharedLines[0], links };
+        // the series' own item is the block: the shared line and books join it
+        const own = seriesBlocks.find(b => b.series.id === sws[0].bookseries!.id);
+        if (own) {
+            if (!own.lines.some(l => l.key === lineKey)) own.lines = [...own.lines, sharedLine];
+            const byId = new Map(books.map(w => [w.id, w]));
+            own.works = [...own.works.map(w => (byId.has(w.id) ? { ...w, cover: byId.get(w.id)!.cover } : w)),
+                ...books.filter(w => !own.works.some(x => x.id === w.id))];
+            // the shared books have a film of their own: they are listed, with their links
+            own.based = [...own.based, ...books.filter(w => !own.based.some(x => x.id === w.id))];
+            own.cover ??= books.find(w => w.cover)?.cover ?? null;
+            continue;
         }
-        const workBlocks: WorkBlock[] = ws.flatMap(w => {
-            const lines = w.lines.filter(l => !(w.bookseries && taken.has(`${w.bookseries.id}|${l.key}`)));
-            return lines.length ? [{ kind: "work" as const, work: w, lines }] : [];
+        seriesBlocks.push({
+            kind: "series", series: sws[0].bookseries!, lines: [sharedLine], works: books, based: books, workCount: null,
+            cover: books.find(w => w.cover)?.cover ?? null, genres: abbrs(books.flatMap(w => w.genres)),
         });
-        const storyBlocks: StoryBlock[] = group.flatMap(i => i.owner_kind !== "story" ? [] : [{ kind: "story" as const, story: i, lines: i.lines }]);
-        const blocks = [...workBlocks, ...storyBlocks, ...seriesBlocks].sort((a, b) => fi(blockName(a), blockName(b))
-            || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
-        return { sortKey, label: naturalName(sortKey), blocks };
+    }
+    const workBlocks: WorkBlock[] = ws.flatMap(w => {
+        const lines = w.lines.filter(l => !(w.bookseries && taken.has(`${w.bookseries.id}|${l.key}`)));
+        return lines.length ? [{ kind: "work" as const, work: w, lines }] : [];
     });
+    const storyBlocks: StoryBlock[] = group.flatMap(i => i.owner_kind !== "story" ? [] : [{ kind: "story" as const, story: i, lines: i.lines }]);
+    return [...workBlocks, ...storyBlocks, ...seriesBlocks].sort((a, b) => fi(blockName(a), blockName(b))
+        || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
 };
 
 /** Works and stories shown and adaptations, each adaptation once however many works share it. */

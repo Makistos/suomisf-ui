@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AdaptationItem, AdaptationLine, AdaptationSeries, AdaptationStory } from '../types';
 import {
-    adaptationLineText, adaptationTitle, adaptationYears, countLines, emptyFilters, filterItems, groupByAuthor, readFilters, writeFilters,
+    adaptationLineText, adaptationTitle, adaptationYears, blocksOf, countLines, emptyFilters, filterItems, groupByAuthor, readFilters, writeFilters,
     type SeriesBlock, type StoryBlock, type WorkBlock,
 } from './adaptation-rows';
 // Hand-made in the shape of GET /api/adaptations (works 2949, 2950, 5332 Dyyni series 620; Hohto; Linnunradan käsikirja
@@ -102,6 +102,35 @@ describe('groupByAuthor', () => {
     it('blocks in Finnish title order, series by their name', () => {
         const herbert = groups.find(g => g.label === 'Frank Herbert')!;
         expect(herbert.blocks.map(b => (b.kind === 'series' ? `S:${b.series.name}` : b.kind === 'work' ? b.work.title : b.story.title))).toEqual(['Dyyni', 'S:Dyyni']);
+    });
+});
+
+describe('blocksOf', () => {
+    // one person's items (the person page): Dyyni, its two parts and the 1984 film they share
+    const dyyni = works.filter(w => w.owner_kind === 'work' && [2949, 2950, 5332].includes(w.id));
+    const shape = (blocks: ReturnType<typeof blocksOf>) => blocks.map(b => b.kind === 'series'
+        ? ['series', b.series.id, b.based.map(w => w.id), b.lines.map(l => l.key)]
+        : b.kind === 'work' ? ['work', b.work.id, b.lines.map(l => l.key)] : ['story', b.story.id]);
+
+    it('builds the shared series block', () => {
+        expect(dyyni).toHaveLength(3);
+        expect(shape(blocksOf(dyyni))).toEqual([
+            ['work', 5332, ['tmdb:tv/19566']],
+            ['series', 620, [5332, 2949, 2950], ['tmdb:movie/841']],
+        ]);
+    });
+
+    it('ignores the author: a co-written book stays in the block', () => {
+        const coWritten = dyyni.map(w => (w.id !== 2950 ? w : { ...w, author_str: 'Herbert, Frank & Anderson, Kevin J.' }));
+        expect(groupByAuthor(coWritten)).toHaveLength(2);
+        expect(shape(blocksOf(coWritten))).toEqual(shape(blocksOf(dyyni)));
+    });
+
+    it('groupByAuthor is blocksOf per author', () => {
+        for (const g of groupByAuthor(works)) {
+            const items = works.filter(w => (w.owner_kind === 'bookseries' ? w.authors[0] : w.author_str) === g.sortKey);
+            expect(shape(g.blocks)).toEqual(shape(blocksOf(items)));
+        }
     });
 });
 

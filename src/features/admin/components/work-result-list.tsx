@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 
-import { Work } from "@features/work/types";
-import { IncompleteWorksResult } from "../api/incomplete-works";
+import { IncompleteWork, IncompleteWorksResult } from "../api/incomplete-works";
 
-const authors = (work: Work) =>
+const authors = (work: IncompleteWork) =>
     work.contributions
         .filter(c => c.role.id === 1)
         .map(c => c.person.name)

@@ -2,8 +2,11 @@ import { postApiContent } from "@services/user-service";
 import { User } from "@features/user";
 import { Work } from "@features/work/types";
 
+/** What the search gives of each work (INCOMPLETE_WORK_FIELDS in the backend). */
+export type IncompleteWork = Pick<Work, "id" | "title" | "work_type" | "contributions" | "editions" | "tags">;
+
 export interface IncompleteWorksResult {
-    works: Work[];
+    works: IncompleteWork[];
     total: number;
 }
 

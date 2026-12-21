@@ -21,9 +21,20 @@ Application uses PrimeReact component library. Always suggest components in it i
   (`getApiContent` / `postApiContent` / … in `user-service.tsx`) and `src/api`.
 - Run `npx tsc --noEmit` to typecheck before committing.
 - Lint with `npm run lint` (oxlint, config in `.oxlintrc.json`; ESLint/typescript-eslint
-  can't parse with TypeScript 7). Unit tests: `npm test` (Vitest, `src/**/*.test.ts(x)`);
+  can't parse with TypeScript 7). Unit tests: `npm test` (Vitest, `src/**/*.test.ts(x)` and `scripts/**/*.test.ts`);
   E2E: `npm run test:e2e` (Playwright, `tests/`). All checks run locally, no hosted CI.
 - Admin-only UI is gated with `isAdmin(user)` (role === 'admin').
+
+## E2E test descriptions
+
+- Every Playwright test has a description, `docs/e2e-tests/<role>/<spec>/<test>.md`
+  (aim, page, data, checks, steps). Adding, changing, renaming or deleting a test
+  includes its file, in the same commit; `npm test` fails when they differ.
+- New or renamed test: `npm run docs:e2e new` writes a skeleton to fill in (after a
+  rename move the old text over and delete the old file). Changed test: correct the
+  text, then `npm run docs:e2e accept <file>`. Deleted test: delete its file.
+- `npm run docs:e2e` rewrites the index (`docs/e2e-tests/README.md`) and lists what
+  is missing. Before writing a test, look in the index for one that already does it.
 
 ## Search
 

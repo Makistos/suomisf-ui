@@ -54,7 +54,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       // Unit tests only; Playwright E2E specs live in tests/.
-      include: ['src/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],

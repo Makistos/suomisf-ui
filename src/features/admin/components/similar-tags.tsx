@@ -64,6 +64,10 @@ const VIEWS: { label: string; value: View }[] = [
     { label: "Hylätyt", value: "dismissed" },
 ];
 
+type ViewOption = (typeof VIEWS)[number] & { count?: number };
+
+const viewText = ({ label, count }: ViewOption) => (count === undefined ? label : `${label} (${count})`);
+
 const REASONS = SIMILAR_REASONS;
 
 const SIMILAR_KEY = ["tags-similar"];
@@ -130,10 +134,7 @@ export const SimilarTags = () => {
         placeholderData: keepPreviousData,
     });
 
-    const viewOptions = VIEWS.map(v => ({
-        ...v,
-        label: data?.counts ? `${v.label} (${data.counts[v.value]})` : v.label,
-    }));
+    const viewOptions: ViewOption[] = VIEWS.map(v => ({ ...v, count: data?.counts?.[v.value] }));
 
     const allRows: PairRow[] = useMemo(() => (data?.pairs ?? []).map(p => ({
         ...p,
@@ -212,7 +213,10 @@ export const SimilarTags = () => {
 
     const header = (
         <div className="flex justify-content-between align-items-center flex-wrap gap-2">
+            {/* The count is not in the label: PrimeReact replaces a button whose label changes, and a click under way is lost. */}
             <SelectButton value={view} options={viewOptions} allowEmpty={false}
+                itemTemplate={(option: ViewOption) => <span className="p-button-label p-c">{viewText(option)}</span>}
+                pt={{ button: options => ({ "aria-label": viewText(options?.context.option) }) }}
                 onChange={e => setView(e.value as View)} />
             {view !== "dismissed" && (
                 <div className="flex align-items-center gap-2">

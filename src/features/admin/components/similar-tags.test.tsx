@@ -100,6 +100,24 @@ describe("SimilarTags", () => {
             .toEqual(["Kaksoiskappaleet (3)", "Liittyvät (1)", "Hylätyt (1)"]);
     });
 
+    // A button replaced between press and release loses the click.
+    it("keeps the same view buttons when a save changes their counts", async () => {
+        const buttons = () => [...document.querySelectorAll(".p-selectbutton .p-button")];
+        render(<SimilarTags />);
+        const first = buttons();
+        await waitFor(() => row("yhdysvallat"));
+        expect(buttons().every((b, i) => b === first[i])).toBe(true);
+
+        const answer = await api.getApiContent("tags/similar?kind=duplicate");
+        api.getApiContent.mockResolvedValue({ data: { ...answer.data, counts: { duplicate: 2, related: 2, dismissed: 1 } } });
+        click(button("Merkitse liittyväksi", row("robotti")));
+        await waitFor(() => expect(buttons().map(b => b.textContent))
+            .toEqual(["Kaksoiskappaleet (2)", "Liittyvät (2)", "Hylätyt (1)"]));
+        expect(buttons().every((b, i) => b === first[i])).toBe(true);
+        // the screen reader name has the count too
+        expect(buttons().map(b => b.getAttribute("aria-label"))).toEqual(buttons().map(b => b.textContent));
+    });
+
     it("sorts by tag name in Finnish order", async () => {
         await renderLoaded();
         const firstTags = () => [...document.querySelectorAll("tbody tr")]

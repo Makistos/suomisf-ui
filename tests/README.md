@@ -26,6 +26,10 @@ dev servers on `:3000`/`:5000` are never touched.
   `localStorage` injection, not the login form) for `Test User` / `Test Admin`.
 - Plain `page` (`guard.ts`) — anonymous, or used by the two specs that need
   to drive the real login form.
+- `PAGES` and `watchApi()` (`pages.ts`): an address of every page type, and a
+  check that no API request failed. Most pages show their frame and heading
+  even without data. Used by `anon/a11y` (visitor) and `user/pages`; a new page
+  type goes into both.
 - All three are guarded by `guardPage()` (`guard.ts`): a test fails on any
   uncaught page error or unhandled rejection, React's "Maximum update depth
   exceeded", or the same API request (method + URL + body) 15 times within

@@ -6,6 +6,7 @@ import { User } from "@features/user";
 import { saveToWishlist } from "@api/edition/save-to-wishlist";
 import { getWishlistStatus } from "@api/edition/get-wishlist-status";
 import { removeFromWishlist } from "@api/edition/remove-from-wishlist";
+import { useSaveErrorToast } from "@components/use-save-error-toast";
 
 interface EditionWishlistProps {
     editionId: number,
@@ -25,6 +26,7 @@ export const EditionWishlist = (props: EditionWishlistProps) => {
 // come before hooks (hooks must run unconditionally, in the same order).
 const EditionWishlistContent = ({ editionId, workId, user, initial, prefetched }: EditionWishlistProps & { user: User }) => {
     const queryClient = useQueryClient();
+    const showSaveError = useSaveErrorToast();
 
     const updateStatus = (value: boolean) => {
         let retval: Promise<HttpStatusResponse>;
@@ -37,25 +39,18 @@ const EditionWishlistContent = ({ editionId, workId, user, initial, prefetched }
     }
 
     const { mutate } = useMutation({
-        mutationFn: (values: boolean) => updateStatus(values),
-        onSuccess: (data: HttpStatusResponse) => {
-            if (data.status === 200 || data.status === 201) {
-                queryClient.invalidateQueries({ queryKey: ['edition', editionId] });
-                if (workId) {
-                    queryClient.invalidateQueries({ queryKey: ['work', workId] });
-                }
-            } else {
-                if (JSON.parse(data.response).data["msg"] !== undefined) {
-                    const errMsg = JSON.parse(data.response).data["msg"];
-                    console.log(errMsg);
-                } else {
-                }
+        mutationFn: async (value: boolean) => {
+            const result = await updateStatus(value);
+            // removing resolves also when it fails
+            return result.status === 200 || result.status === 201 ? result : Promise.reject(result);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['edition', editionId] });
+            if (workId) {
+                queryClient.invalidateQueries({ queryKey: ['work', workId] });
             }
         },
-        onError: (error: any) => {
-            console.log(error.message);
-        }
-
+        onError: showSaveError,
     })
 
     const fetchWishlistStatus = async (id: number, user: User | null): Promise<any | null> => {

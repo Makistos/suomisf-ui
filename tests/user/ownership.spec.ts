@@ -81,3 +81,47 @@ test('an edition whose ownership cannot be removed stays owned, with a message',
     await clear(stars).click();
     await expect(stars.locator('.p-rating-item-active')).toHaveCount(0);
 });
+
+// Works 14 and 16: no other spec marks them.
+test('a wishlist mark that is not saved or removed says so', async ({ userPage: page }) => {
+    await page.goto('/works/14');
+    const add = page.getByTitle('Lisää muistilistalle');
+    const remove = page.getByTitle('Poista muistilistalta');
+    await expect(add).toBeVisible({ timeout: 20000 });
+    const save = await breakSaving(page, 'PUT', '**/api/editions/*/wishlist/*');
+    await add.click();
+    await expect(failure(page)).toHaveCount(1);
+    await expect(failure(page)).toContainText('Tietokantavirhe.');
+    await expect(add).toBeVisible();
+
+    save.broken = false;
+    await add.click();
+    await expect(remove).toBeVisible();
+
+    const removal = await breakSaving(page, 'DELETE', '**/api/editions/*/wishlist/*');
+    await remove.click();
+    await expect(failure(page)).toHaveCount(2);
+    await expect(remove).toBeVisible();
+
+    removal.broken = false;
+    await remove.click();
+    await expect(add).toBeVisible();
+});
+
+test('an owned edition cannot be wishlisted, and the page says why', async ({ userPage: page }) => {
+    await page.goto('/works/16');
+    const stars = page.locator('.p-rating').first();
+    await expect(stars).toBeVisible({ timeout: 20000 });
+    await star(stars, 3).click();
+    await page.locator('.p-dialog').getByRole('button', { name: 'Tallenna' }).click();
+    await expect(stars.locator('.p-rating-item-active')).toHaveCount(3);
+    await expect(page.locator('.p-dialog')).toHaveCount(0);
+
+    await page.getByTitle('Lisää muistilistalle').click();
+    await expect(failure(page)).toContainText('Painos on jo kokoelmassa.');
+    await expect(stars.locator('.p-rating-item-active')).toHaveCount(3);
+
+    // leave the edition unowned
+    await clear(stars).click();
+    await expect(stars.locator('.p-rating-item-active')).toHaveCount(0);
+});

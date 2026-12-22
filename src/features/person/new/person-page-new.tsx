@@ -178,7 +178,7 @@ export const PersonPageNew = ({ id }: { id: string | null }) => {
         queryKey: ["person", thisId], queryFn: () => fetchJson<Person>("people/" + thisId), enabled: !editing,
     });
     const { data: awards = [] } = useQuery({
-        queryKey: ["workAwards", thisId], queryFn: () => fetchJson<Awarded[]>(`people/${thisId}/awarded`).catch(() => []),
+        queryKey: ["person", thisId, "awards"], queryFn: () => fetchJson<Awarded[]>(`people/${thisId}/awarded`).catch(() => []),
     });
     const { data: issues = [] } = useQuery<Issue[]>({
         queryKey: ["person", thisId, "magazineContributions"],

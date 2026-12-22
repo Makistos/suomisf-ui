@@ -6,11 +6,14 @@ import { Locator, Page } from '@playwright/test';
 
 const API = 'http://localhost:5001/api/';
 // Works no other spec saves: stories (318, 319: three stories each), omnibus (12), awards (13), tags (14), prices (7).
+// For awards also a person (Rintala, Paavo) and a story (Shoredanin kellot) without any.
 const STORIES_WORK = 318;
 const PRICES_WORK = 7;
 const EDITION_WORK = 319;
 const OMNIBUS_WORK = 12;
 const AWARDS_WORK = 13;
+const AWARDS_PERSON = 453;
+const AWARDS_STORY = 1500;
 const TAG_WORK = 14;
 const AUTHOR = { id: 15, name: 'Vaara, Maria' };
 
@@ -39,6 +42,36 @@ async function pickFromPerson(page: Page, d: Locator, person: string, nth = 0) {
     await d.getByRole('button', { name: 'Lisää', exact: true }).click();
     return text;
 }
+
+/** The award form (work, person, story): add a row, with the first category offered for that kind, and save. */
+async function addAward(page: Page, year: string, name: string) {
+    await dial(page, 'Palkinnot');
+    const d = dialog(page, 'Palkinnot');
+    await d.getByRole('button', { name: 'Lisää palkinto' }).click({ timeout: 20000 });
+    // typed: .fill() does not register on this InputNumber
+    const yearInput = d.locator('input[name="year"]').last();
+    await yearInput.click();
+    await yearInput.pressSequentially(year, { delay: 30 });
+    const award = d.locator('input[aria-label="Palkinto"]').last();
+    await award.click();
+    await award.pressSequentially(name, { delay: 60 });
+    await page.locator('.p-autocomplete-item', { hasText: name }).first().click({ timeout: 10000 });
+    await d.locator('.form-rows-row').last().locator('.p-dropdown').click();
+    await page.locator('.p-dropdown-item').first().click();
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d).toHaveCount(0, { timeout: 20000 });
+}
+/** Remove the first award row and save. */
+async function removeAward(page: Page) {
+    await dial(page, 'Palkinnot');
+    const d = dialog(page, 'Palkinnot');
+    await d.locator('.form-rows-remove').first().click({ timeout: 20000 });
+    await d.getByRole('button', { name: 'Tallenna' }).click();
+    await expect(d).toHaveCount(0, { timeout: 20000 });
+}
+/** The saved awards: "2020 Hugo, Paras romaani". */
+const savedAwards = async (page: Page, path: string) => (await getJson(page, `${path}/awarded`))
+    .map((a: { year: number; award: { name: string }; category: { name: string } }) => `${a.year} ${a.award.name}, ${a.category.name}`);
 
 test('a story: update from its page, then delete it from the admin menu', async ({ adminPage: page }) => {
     const title = `E2E_TEST_story_${Date.now()}`;
@@ -123,28 +156,15 @@ test('an issue: update, add and remove a story in its contents, then delete it',
     expect((await api(page, 'DELETE', `magazines/${magazineId}`)).ok()).toBe(true);
 });
 
-test('an award row: change an existing row and save it', async ({ adminPage: page }) => {
-    await page.goto(`/works/${AWARDS_WORK}`);
-    await dial(page, 'Palkinnot');
-    let d = dialog(page, 'Palkinnot');
-    await d.getByRole('button', { name: 'Lisää palkinto' }).click({ timeout: 20000 });
-    const year = d.locator('input[name="year"]').last();
-    await year.click();
-    await year.pressSequentially('2020', { delay: 30 });
-    const award = d.locator('input[aria-label="Palkinto"]').last();
-    await award.click();
-    await award.pressSequentially('Hugo', { delay: 60 });
-    await page.locator('.p-autocomplete-item').first().click({ timeout: 10000 });
-    await d.locator('.form-rows-row').last().locator('.p-dropdown').click();
-    await page.locator('.p-dropdown-item').first().click();
-    await d.getByRole('button', { name: 'Tallenna' }).click();
-    await expect(d).toHaveCount(0, { timeout: 20000 });
-    const years = async () => ((await getJson(page, `works/${AWARDS_WORK}`)).awards ?? []).map((a: { year: number }) => a.year);
-    await expect.poll(years, { timeout: 20000 }).toContain(2020);
+test('an award on a work: add, change and remove', async ({ adminPage: page }) => {
+    const work = `works/${AWARDS_WORK}`;
+    await page.goto(`/${work}`);
+    await addAward(page, '2020', 'Hugo');
+    await expect.poll(() => savedAwards(page, work), { timeout: 20000 }).toEqual([expect.stringMatching(/^2020 Hugo, Paras /)]);
 
-    // the change this test is about: an existing row's year
+    // a saved row's year
     await dial(page, 'Palkinnot');
-    d = dialog(page, 'Palkinnot');
+    const d = dialog(page, 'Palkinnot');
     const saved = d.locator('input[name="year"]').first();
     await expect(saved).toHaveValue('2020', { timeout: 20000 });
     await saved.click({ clickCount: 3 });
@@ -154,15 +174,37 @@ test('an award row: change an existing row and save it', async ({ adminPage: pag
     await d.getByRole('button', { name: 'Tallenna' }).click();
     await expect(d.getByRole('alert')).toHaveCount(0);
     await expect(d).toHaveCount(0, { timeout: 20000 });
-    await expect.poll(years, { timeout: 20000 }).toContain(2021);
-    expect(await years()).not.toContain(2020);
+    await expect.poll(() => savedAwards(page, work), { timeout: 20000 }).toEqual([expect.stringMatching(/^2021 Hugo, Paras /)]);
 
-    // put it back: no awards on this work
-    await dial(page, 'Palkinnot');
-    d = dialog(page, 'Palkinnot');
-    await d.locator('.form-rows-remove').first().click({ timeout: 20000 });
-    await d.getByRole('button', { name: 'Tallenna' }).click();
-    await expect.poll(years, { timeout: 20000 }).toEqual([]);
+    await removeAward(page);
+    await expect.poll(() => savedAwards(page, work), { timeout: 20000 }).toEqual([]);
+});
+
+test('an award on a person: add and remove, shown on the page at once', async ({ adminPage: page }) => {
+    const person = `people/${AWARDS_PERSON}`;
+    await page.goto(`/${person}`);
+    await addAward(page, '2020', 'Kosmoskynä');
+    await expect.poll(() => savedAwards(page, person), { timeout: 20000 }).toEqual(['2020 Kosmoskynä, Elämäntyöpalkinto']);
+    const tab = page.getByRole('tab', { name: /^Palkinnot/ });
+    await tab.click({ timeout: 10000 });
+    await expect(page.locator('.pn-r-t', { hasText: 'Kosmoskynä 2020' })).toBeVisible();
+
+    await removeAward(page);
+    await expect.poll(() => savedAwards(page, person), { timeout: 20000 }).toEqual([]);
+    await expect(tab).toHaveCount(0);
+});
+
+test('an award on a story: add and remove, shown on the page at once', async ({ adminPage: page }) => {
+    const story = `shorts/${AWARDS_STORY}`;
+    await page.goto(`/${story}`);
+    await addAward(page, '2020', 'Nova-novellikilpailu');
+    await expect.poll(() => savedAwards(page, story), { timeout: 20000 }).toEqual([expect.stringMatching(/^2020 Nova-novellikilpailu, Paras /)]);
+    const award = page.locator('.sn-award', { hasText: 'Nova-novellikilpailu 2020' });
+    await expect(award).toBeVisible({ timeout: 10000 });
+
+    await removeAward(page);
+    await expect.poll(() => savedAwards(page, story), { timeout: 20000 }).toEqual([]);
+    await expect(award).toHaveCount(0);
 });
 
 test('a new subject tag from the work form (Lisää uusi), then removed and deleted', async ({ adminPage: page }) => {

@@ -8,8 +8,8 @@ import { useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { EditionCondition, EditionOwnershipStatus } from "../types";
 import { saveOwnership } from "@api/edition/save-ownership";
-import { HttpStatusResponse } from "@services/user-service";
 import { FormInputText } from "@components/forms/field/form-input-text";
+import { useSaveErrorToast } from "@components/use-save-error-toast";
 import { Button } from "primereact/button";
 
 interface EditionOwnershipProps {
@@ -130,6 +130,7 @@ const EditionOwnershipContent = ({ editionId, workId, user, prefetched }: Editio
     const [, setValue] = useState(0);
 
     const queryClient = useQueryClient();
+    const showSaveError = useSaveErrorToast();
 
     const updateStatus = (data: OwnershipFormData) => {
         const saveData: EditionOwnershipStatus = {
@@ -142,28 +143,20 @@ const EditionOwnershipContent = ({ editionId, workId, user, prefetched }: Editio
     }
 
     const { mutate } = useMutation({
-        mutationFn: (values: OwnershipFormData) => updateStatus(values),
-        onSuccess: (data: HttpStatusResponse) => {
-
-            if (data.status === 200 || data.status === 201) {
-                queryClient.invalidateQueries({ queryKey: ['edition', 'owner', editionId] });
-                queryClient.invalidateQueries({ queryKey: ['edition', editionId] });
-                if (workId) {
-                    queryClient.invalidateQueries({ queryKey: ['work', workId] });
-                }
-            } else {
-                if (JSON.parse(data.response).data["msg"] !== undefined) {
-                    const errMsg = JSON.parse(data.response).data["msg"];
-                    console.log(errMsg);
-                } else {
-                }
+        mutationFn: async (values: OwnershipFormData) => {
+            const result = await updateStatus(values);
+            // removing resolves also when it fails
+            return result.status === 200 || result.status === 201 ? result : Promise.reject(result);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['edition', 'owner', editionId] });
+            queryClient.invalidateQueries({ queryKey: ['edition', editionId] });
+            if (workId) {
+                queryClient.invalidateQueries({ queryKey: ['work', workId] });
             }
             onHide();
         },
-        onError: (error: any) => {
-            console.log(error.message);
-        }
-
+        onError: showSaveError,
     })
     const fetchOwnership = async (id: number, user: User | null): Promise<EditionOwnershipStatus | null> => {
         if (!user) return null;

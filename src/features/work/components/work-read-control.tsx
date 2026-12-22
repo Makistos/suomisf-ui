@@ -39,12 +39,15 @@ export const WorkReadControl = ({ workId }: WorkReadControlProps) => {
     const { isRead, opinionOf, descriptionOf, setRead, unsetRead } = useReadWorks();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [draft, setDraft] = useState("");
+    // the dialog's own: if saving it failed, the note's save sends it again
+    const [opinion, setOpinion] = useState<number | null>(null);
 
     const read = isRead(workId);
     const value = read ? opinionOf(workId) : null;
     const note = read ? descriptionOf(workId) : null;
 
-    const openDialog = () => {
+    const openDialog = (chosen: number | null) => {
+        setOpinion(chosen);
         setDraft(descriptionOf(workId) ?? "");
         setDialogOpen(true);
     };
@@ -55,7 +58,7 @@ export const WorkReadControl = ({ workId }: WorkReadControlProps) => {
         } else {
             // The opinion is saved at once; the dialog only adds the note.
             setRead(workId, e.value);
-            openDialog();
+            openDialog(e.value);
         }
         // Drop focus from the clicked thumb so the theme's focus/active
         // background doesn't linger and keep it looking selected.
@@ -63,10 +66,9 @@ export const WorkReadControl = ({ workId }: WorkReadControlProps) => {
         target?.blur?.();
     };
 
-    const saveNote = (e: React.FormEvent) => {
+    const saveNote = async (e: React.FormEvent) => {
         e.preventDefault();
-        setRead(workId, opinionOf(workId), draft);
-        setDialogOpen(false);
+        if (await setRead(workId, opinion, draft)) setDialogOpen(false);
     };
 
     const itemTemplate = (option: ReadOption) => (
@@ -99,7 +101,7 @@ export const WorkReadControl = ({ workId }: WorkReadControlProps) => {
                         className="work-read-note"
                         data-pr-tooltip={note ?? "Lisää lisätietoja"}
                         aria-label={note ? `Lisätietoja: ${note}` : "Lisää lisätietoja"}
-                        onClick={openDialog}
+                        onClick={() => openDialog(value)}
                     />
                 )}
             </div>

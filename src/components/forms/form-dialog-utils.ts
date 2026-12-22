@@ -30,12 +30,18 @@ export const changesMessage = (labels: string[]) => {
 export const failSentence = (message: string) =>
     `${message.trim().replace(/[.!?…]+$/, "")}. Muutoksesi ovat yhä tässä ikkunassa; yritä uudelleen.`;
 
+/** A save answered with 401: the login has expired and could not be renewed. */
+export const LOGIN_EXPIRED = "Kirjautuminen on vanhentunut.";
+export const LOGIN_AGAIN = "Kirjaudu uudelleen";
+export const isLoginExpired = (error: unknown) => (error as { status?: number } | null)?.status === 401;
+
 /**
  * Why a save failed, in words: the server's own message when it sent one ({"msg": …} or a plain text), else its status.
- * The API helpers reject with {response: JSON of axios' error response, status}; other errors carry a message.
+ * The API helpers reject with {response: JSON of the server's {data, status}, status}; other errors carry a message.
  */
 export const saveErrorMessage = (error: unknown): string => {
     const e = error as { response?: unknown; status?: number; message?: string } | null;
+    if (isLoginExpired(e)) return `${LOGIN_EXPIRED} ${LOGIN_AGAIN}.`;
     if (e && typeof e.response === "string" && e.response) {
         try {
             const parsed = JSON.parse(e.response);

@@ -39,4 +39,10 @@ describe('saveErrorMessage', () => {
         expect(saveErrorMessage(new Error('verkko katkesi'))).toBe('verkko katkesi');
         expect(saveErrorMessage(undefined)).toBe('tuntematon virhe');
     });
+
+    it('says in Finnish that the login has expired, whether the answer is JSON or a plain text', () => {
+        const expired = 'Kirjautuminen on vanhentunut. Kirjaudu uudelleen.';
+        expect(saveErrorMessage({ response: JSON.stringify({ data: { msg: 'Token has expired' }, status: 401 }), status: 401 })).toBe(expired);
+        expect(saveErrorMessage({ response: 'Token has expired', status: 401 })).toBe(expired);
+    });
 });

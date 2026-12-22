@@ -40,12 +40,21 @@ export const getApiContent = (url: string, user: User | null, newApi?: boolean) 
     }
 }
 
+/**
+ * A failed call for the caller and the log: the server's answer and status only. Axios' error also holds the request, with
+ * the login token and the data sent.
+ */
+const failure = (err: any, call: string): HttpStatusResponse => {
+    const data = err?.response?.data;
+    const status: number = err?.response?.status ?? 0;
+    console.log(`${call} failed: ${status || "no answer"} ${data?.msg ?? err?.message ?? ""}`.trim());
+    return { response: err?.response ? JSON.stringify({ data, status }) : "{}", status };
+};
+
 const postContent = async (url: string, dataOut: any, callback: cbType | null, user: User | null, newApi?: boolean): Promise<HttpStatusResponse> => {
     // If newApi is not explicitly specified, use the automatic routing logic
     const useNewApi = newApi !== undefined ? newApi : shouldUseNewApi(url, 'POST');
     const addr = (useNewApi ? newBaseURL : baseURL) + url;
-    let error_msg = "";
-    let status = 0;
     try {
         const response = await axios.post(addr, dataOut, { headers: authHeader() });
         const retval: HttpStatusResponse = {
@@ -58,34 +67,14 @@ const postContent = async (url: string, dataOut: any, callback: cbType | null, u
             throw new Error(response.data);
         }
     } catch (err: any) {
-        if (err.response) {
-            error_msg = JSON.stringify(err.response, null, 2);
-            status = err.response.status;
-            console.log("server error: " + error_msg);
-        } else if (err.request) {
-            error_msg = JSON.stringify(err.request, null, 2);
-            status = err.request.status;
-            console.log("no response: " + error_msg);
-        } else {
-            error_msg = JSON.stringify(err, null, 2);
-            console.log("other error: " + error_msg);
-        }
+        return Promise.reject(failure(err, `POST ${url}`));
     }
-    return new Promise<HttpStatusResponse>((resolve, reject) => {
-        const retval: HttpStatusResponse = {
-            response: error_msg,
-            status: status
-        }
-        reject(retval);
-    })
 }
 
 export const putContent = async (url: string, data: any, user: User | null, newApi?: boolean): Promise<HttpStatusResponse> => {
     // If newApi is not explicitly specified, use the automatic routing logic
     const useNewApi = newApi !== undefined ? newApi : shouldUseNewApi(url, 'PUT');
     const addr = (useNewApi ? newBaseURL : baseURL) + url;
-    let error_msg = "";
-    let status = 0;
     try {
         const response = await axios.put(addr, data, { headers: authHeader() });
         const retval: HttpStatusResponse = {
@@ -98,34 +87,14 @@ export const putContent = async (url: string, data: any, user: User | null, newA
             throw new Error(response.data);
         }
     } catch (err: any) {
-        if (err.response) {
-            error_msg = JSON.stringify(err.response, null, 2);
-            status = err.response.status;
-            console.log("server error: " + error_msg);
-        } else if (err.request) {
-            error_msg = JSON.stringify(err.request, null, 2);
-            status = err.request.status;
-            console.log("no response: " + error_msg);
-        } else {
-            error_msg = JSON.stringify(err, null, 2);
-            console.log("other error: " + error_msg);
-        }
+        return Promise.reject(failure(err, `PUT ${url}`));
     }
-    return new Promise<HttpStatusResponse>((resolve, reject) => {
-        const retval: HttpStatusResponse = {
-            response: error_msg,
-            status: status
-        }
-        reject(retval);
-    })
 }
 
 export const deleteApiContent = async (url: string, newApi?: boolean): Promise<HttpStatusResponse> => {
     // If newApi is not explicitly specified, use the automatic routing logic
     const useNewApi = newApi !== undefined ? newApi : shouldUseNewApi(url, 'DELETE');
     const addr = (useNewApi ? newBaseURL : baseURL) + url;
-    let error_msg = "";
-    let status = 0;
     try {
         const response = await axios.delete(addr, { headers: authHeader() });
         const retval: HttpStatusResponse = {
@@ -138,25 +107,9 @@ export const deleteApiContent = async (url: string, newApi?: boolean): Promise<H
             throw new Error(response.data);
         }
     } catch (err: any) {
-        if (err.response) {
-            error_msg = err.response["data"]["msg"];
-            status = err.response.status;
-            console.log("server error: " + error_msg);
-        } else if (err.request) {
-            error_msg = JSON.stringify(err.request, null, 2);
-            status = err.request.status;
-            console.log("no response: " + error_msg);
-        } else {
-            error_msg = JSON.stringify(err, null, 2);
-            console.log("other error: " + error_msg);
-        }
+        // a failed delete resolves, with the server's message as it is: the pages show it
+        return { ...failure(err, `DELETE ${url}`), response: err.response?.data?.msg ?? "" };
     }
-    return new Promise<HttpStatusResponse>((resolve) => {
-        resolve({
-            response: error_msg,
-            status: status
-        })
-    })
 }
 
 export const postApiContent = (url: string, data: any, user: User | null, newApi?: boolean) => {

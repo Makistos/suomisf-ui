@@ -76,7 +76,7 @@ test('a save with an expired login renews the login and goes through', async ({ 
     }
 });
 
-test('a save whose login cannot be renewed saves nothing and tries the renewal once', async ({ userPage: page }) => {
+test('a save whose login cannot be renewed says so, saves nothing and tries the renewal once', async ({ userPage: page }) => {
     const userId = await openUnread(page, REFUSED);
     const { access_token } = await expireLogin(page);
     let renewals = 0;
@@ -84,12 +84,18 @@ test('a save whose login cannot be renewed saves nothing and tries the renewal o
         renewals += 1;
         await route.fulfill(EXPIRED);
     });
+    const logged: string[] = [];
+    page.on('console', message => logged.push(message.text()));
     const refreshed = page.waitForResponse(`**/api/works/read/${userId}`);
     await readMark(page).getByRole('button', { name: 'Pidin' }).click();
+    const message = page.locator('.p-toast-message').filter({ hasText: 'Tallennus epäonnistui' });
+    await expect(message).toContainText('Kirjautuminen on vanhentunut. Kirjaudu uudelleen.');
+    await expect(message.getByRole('link', { name: 'Kirjaudu uudelleen' })).toHaveAttribute('href', `/login?paluu=${encodeURIComponent(`/works/${REFUSED}`)}`);
     // the marks are read again after the failed save, and the page goes back to what is saved
     await refreshed;
     await expect(readMark(page).locator('.p-highlight')).toHaveCount(0);
     expect(renewals).toBe(1);
     expect((await stored(page)).access_token).toBe(access_token);
     expect(await savedMark(page, userId, REFUSED)).toBeUndefined();
+    expect(logged.filter(text => text.includes(access_token))).toEqual([]);
 });

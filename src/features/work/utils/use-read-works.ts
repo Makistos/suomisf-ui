@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useSaveErrorToast } from "@components/use-save-error-toast";
 import { getApiContent, postApiContent, deleteApiContent }
     from "@services/user-service";
 import { getCurrenUser } from "@services/auth-service";
@@ -25,6 +26,7 @@ export const useReadWorks = () => {
     const user = getCurrenUser();
     const userId = user?.id ?? null;
     const queryClient = useQueryClient();
+    const showSaveError = useSaveErrorToast();
 
     const query = useQuery({
         queryKey: ["readworks", userId],
@@ -46,9 +48,10 @@ export const useReadWorks = () => {
 
     /**
      * Mark a work read (or update its opinion). Pass description to set the
-     * note; leave it out to keep the current one.
+     * note; leave it out to keep the current one. Resolves to whether it was
+     * saved; a failure is shown to the user.
      */
-    const setRead = async (workId: number, opinion: number | null, description?: string) => {
+    const setRead = async (workId: number, opinion: number | null, description?: string): Promise<boolean> => {
         const note = description === undefined ? undefined : (description.trim() || null);
         // Optimistic: update the cache synchronously so the UI redraws at
         // once instead of waiting for the request and refetch.
@@ -67,15 +70,18 @@ export const useReadWorks = () => {
                 title: "", author_str: "", pubyear: 0,
             }];
         });
+        let saved = true;
         try {
             await postApiContent("works/read", {
                 work_id: workId, user_id: userId, opinion,
                 ...(note === undefined ? {} : { description: note ?? "" }),
             }, user);
         } catch (err) {
-            console.error("Failed to set read status", err);
+            saved = false;
+            showSaveError(err);
         }
         invalidate();
+        return saved;
     };
 
     /** Unmark a work as read. */
@@ -83,11 +89,8 @@ export const useReadWorks = () => {
         // Optimistic: drop it from the cache immediately (see setRead).
         queryClient.setQueryData<ReadWork[]>(["readworks", userId], (old) =>
             (old ?? []).filter(w => w.work_id !== workId));
-        try {
-            await deleteApiContent(`works/${workId}/read/${userId}`);
-        } catch (err) {
-            console.error("Failed to remove read status", err);
-        }
+        const result = await deleteApiContent(`works/${workId}/read/${userId}`);
+        if (result.status !== 200) showSaveError(result);
         invalidate();
     };
 

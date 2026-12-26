@@ -5,10 +5,10 @@
 - **Role:** visitor
 - **Data:** none of its own
 - **Checks:** no access for a visitor
-- **Code:** `6686baad`
+- **Code:** `64b235d6`
 
 **Aim:** the admin tools are for admins only.
 
 **Steps:**
 
-1. Open `/admin` without signing in: *Ei käyttöoikeutta* is shown and the work search is not there.
+1. Open `/admin` without signing in: *Ei käyttöoikeutta* is shown and the row of tool buttons (*Työkalut*) is not there.

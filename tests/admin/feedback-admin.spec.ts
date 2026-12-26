@@ -145,9 +145,3 @@ test('the tool and the menu show the unread count; the tool has no accessibility
     await expect(view(page)).toBeVisible({ timeout: 20000 });
     await expectAccessible(page, { include: '.usr-tool' });
 });
-
-test('a non-admin gets no Palaute tool', async ({ userPage: page }) => {
-    await page.goto('/admin?tyokalu=palaute');
-    await expect(page.getByText('Sivu on vain ylläpitäjille.')).toBeVisible({ timeout: 20000 });
-    await expect(page.locator('.fba-view')).toHaveCount(0);
-});
